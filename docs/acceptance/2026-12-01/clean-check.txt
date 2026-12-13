@@ -1,0 +1,97 @@
+
+> bpq@0.2.0 check
+> node scripts/check.mjs
+
+PASS: 137 reference files checked against 472cd7a5891a1a1bd22247a53197c78dc637d452, with 16 documented local fixes; no extra subsystem source files.
+
+> workflow-orchestrator@0.2.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.renderer.json --noEmit
+
+
+> workflow-orchestrator@0.2.0 build
+> node scripts/build.mjs
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 50 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/renderer/index.html                   0.68 kB │ gzip:   0.42 kB
+dist/renderer/assets/index-af_1p89u.css   25.67 kB │ gzip:   5.18 kB
+dist/renderer/assets/index-B4m8Z41g.js   580.57 kB │ gzip: 176.68 kB │ map: 2,408.87 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 279ms
+
+> workflow-orchestrator@0.2.0 verify:gates
+> node scripts/run-verify.mjs
+
+
+>>> Running verification gate: fullstack-smoke.verify.ts
+[PASS] fullstack-smoke: HTTP Bearer Auth + SSE + PRD->Trial->Version->Run + Static Bundle
+
+>>> Running verification gate: orchestrator-and-sandbox.verify.ts
+[PASS] orchestrator-and-sandbox: Worktree + HumanGate + GhostNode + Rework + Constitution + Cleanup
+
+>>> Running verification gate: planner-and-validator.verify.ts
+[PASS] planner-and-validator: DesignSpec Modules + Customization + DDD Guard + Export + Capsule
+
+ALL VERIFICATION GATES PASSED.
+(node:44235) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ demo requires human gates, resumes after restart, and publishes immutable versions (242.124167ms)
+▶ agent output failures expose validation details and corrected retries can continue
+  ✔ agenda (95.025084ms)
+  ✔ critique (88.340708ms)
+  ✔ schema (82.886708ms)
+  ✔ source (83.609208ms)
+  ✔ json (81.706208ms)
+  ✔ recovery (83.39725ms)
+  ✔ integration-recovery (153.450417ms)
+  ✔ integration-invalid (81.870833ms)
+✔ agent output failures expose validation details and corrected retries can continue (751.675792ms)
+✔ HTTP model adapter, selective A/B/C rework, technical retry, and structured baseline handoff (659.797459ms)
+▶ persistent blocking reviews exhaust the shared budget and route integration defects locally
+  ✔ issue-blocking (175.366625ms)
+  ✔ coverage (115.861584ms)
+  ✔ integration-technical (119.703ms)
+  ✔ human-resolution (154.796375ms)
+  ✔ review-contract (81.745375ms)
+  ✔ zero-budget (78.358625ms)
+✔ persistent blocking reviews exhaust the shared budget and route integration defects locally (726.551875ms)
+(node:44236) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ published PRD → generated design → confirmed revision → real PM receipt across projects and baseline revisions (1269.965709ms)
+(node:44237) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ reference validation locates AC gaps, NFR coverage, unsafe paths, overlapping writes, assumptions and dependency failures (6.886833ms)
+✔ real no-tool model adapter and HTTP generation: new CLI, existing service, failed attempts and feedback retry (288.564042ms)
+(node:44238) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ baseline digest, approval references and AC provenance reject corrupt input (3.545ms)
+✔ committed inventory, conceptual drafts, failures, immutable source facts and recovery (478.419959ms)
+(node:44239) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ canonical hash, durable review, technical rework, rollback, immutable history and cross-baseline lineage (335.212667ms)
+✔ HTTP revisions: adoption, concurrent stale decisions, blockers, concept commit binding and reopening after host restart (306.15975ms)
+(node:44240) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ atomic HTTP handoff: failed ledger write rolls back all PM artifacts; concurrent retries commit once, broadcast after commit, and recover after source drift/restart (936.129333ms)
+✔ missing reports and input mismatches keep a pending ledger; queries recover the original workflow without another import (431.31525ms)
+(node:44241) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ legacy confirmed snapshots project without changing frozen body, digest or confirmation Markdown (6.023542ms)
+✔ design checks validate their source and ownership; changes require a new confirmed digest (5.573583ms)
+✔ HTTP PM input preserves original IDs, priority projection, cross-module NFR, contracts and check provenance without creating workflows (370.983833ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2776.111

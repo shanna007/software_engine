@@ -1,0 +1,31 @@
+# Dependencies & Build Outputs
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+renderer/dist/
+**/renderer/dist/
+release/
+**/release/
+
+# Runtime State & Local Databases
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+.orchestrator/
+**/.orchestrator/
+tmp/
+**/tmp/
+
+# Secrets & Logs
+.env
+.env.*
+*.log
+npm-debug.log*
+*.tsbuildinfo
+
+# Local verification evidence
+work/
+docs/orchestration-prompts/runs/
+.DS_Store

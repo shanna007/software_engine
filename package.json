@@ -1,0 +1,25 @@
+{
+  "name": "bpq",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "BPQ：需求工程、软件设计与工作流编排工作台",
+  "engines": {
+    "node": ">=24.4.0"
+  },
+  "scripts": {
+    "setup": "npm --prefix workflow-orchestrator ci",
+    "typecheck": "npm --prefix workflow-orchestrator run typecheck",
+    "build": "npm --prefix workflow-orchestrator run build",
+    "start": "npm --prefix workflow-orchestrator run start:web",
+    "start:web": "npm --prefix workflow-orchestrator run start:web",
+    "start:desktop": "npm --prefix workflow-orchestrator start",
+    "dev": "npm --prefix workflow-orchestrator run dev",
+    "test": "node scripts/check.mjs tests",
+    "check": "node scripts/check.mjs",
+    "verify:reference": "node scripts/verify-reference.mjs",
+    "verify:parity": "node scripts/verify-parity.mjs",
+    "package:release": "npm --prefix workflow-orchestrator run package:release",
+    "verify:gates": "npm --prefix workflow-orchestrator run verify:gates"
+  }
+}

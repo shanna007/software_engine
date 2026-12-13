@@ -1,0 +1,938 @@
+{
+  "replacementCredentialProbe": {
+    "time": "2026-12-03T04:56:34.809132+00:00",
+    "provider": "DeepSeek Official",
+    "model": "deepseek-flash",
+    "credentialFingerprint": "7d368bd8e5b0",
+    "httpStatus": 402,
+    "errorCode": "insufficient_balance_error",
+    "runtimeConfigurationChanged": false
+  },
+  "earlierCredentialFingerprint": "7d368bd8e5b0",
+  "rechargeRecovery": {
+    "provider": "DeepSeek Official",
+    "model": "deepseek-flash",
+    "credentialFingerprint": "7d368bd8e5b0",
+    "probeHttpStatus": 200,
+    "runId": "run-466728bf",
+    "nodeCode": "P2.STD",
+    "method": "Actual browser Retry node click after updating provider secret; no database status edits",
+    "sameCredentialAsEarlier": true,
+    "finalStatus": "succeeded",
+    "verifiedPhysicalCheckpoints": 4,
+    "evidenceFile": "recharge-recovery.json"
+  },
+  "date": "2026-12-03T05:14:26.611Z",
+  "sourceCommit": "4e0fc86e4dc031300c067fe98fbde426ca1bf4a9",
+  "provider": "DeepSeek Official",
+  "model": "deepseek-flash",
+  "baseUrl": "https://api.deepseek.com/v1",
+  "credentialSource": "The existing BPQ configuration and user-supplied, provider-confirmed key have the same SHA-256 fingerprint. After recharge, a real HTTP 200 probe succeeded; the runtime vault was updated and the P2.STD retry plus downstream checks completed using DeepSeek Official.",
+  "credentialFingerprint": "7d368bd8e5b0",
+  "hama": [
+    {
+      "id": "run-e821f984",
+      "projectId": "campus-final-3",
+      "title": "校园服务平台活动报名",
+      "mode": "demo",
+      "status": "succeeded",
+      "baselineId": "baseline-run-e821f984",
+      "hash": "a859efb6fb18427f33aeaf956f17ba9114a3004e84fedcbc32e1adc193f145d5",
+      "requirements": 4,
+      "acceptance": 4,
+      "model": "",
+      "decisions": [
+        {
+          "id": "int-91ceb497",
+          "gate": "clarification",
+          "action": "clarify",
+          "actor": "Codex最终代码demo",
+          "time": "2026-12-03T04:33:11.303Z"
+        },
+        {
+          "id": "int-931b6f6f",
+          "gate": "approval",
+          "action": "approve",
+          "actor": "Codex最终代码demo",
+          "time": "2026-12-03T04:33:43.825Z"
+        },
+        {
+          "id": "int-70b893cc",
+          "gate": "confirmation",
+          "action": "confirm",
+          "actor": "Codex最终代码demo",
+          "time": "2026-12-03T04:34:07.206Z"
+        }
+      ],
+      "discussionRounds": [
+        {
+          "issue": "issue-browse",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-register",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-capacity",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-mobile",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        }
+      ],
+      "calls": 53,
+      "callOutcomes": {
+        "completed": 53
+      }
+    },
+    {
+      "id": "run-eb668030",
+      "projectId": "reading-list-final-3",
+      "title": "个人读书清单·最终代码复跑",
+      "mode": "live",
+      "status": "succeeded",
+      "baselineId": "baseline-run-eb668030",
+      "hash": "6a40be3dfd6b3151f75da821f0f183943ec8dadb2675025edd6707243bb697cf",
+      "requirements": 5,
+      "acceptance": 23,
+      "model": "deepseek-flash",
+      "decisions": [
+        {
+          "id": "int-9c119886",
+          "gate": "clarification",
+          "action": "clarify",
+          "actor": "Codex最终代码复跑",
+          "time": "2026-12-03T04:12:20.337Z"
+        },
+        {
+          "id": "int-ee17ed68",
+          "gate": "approval",
+          "action": "conditional_approve",
+          "actor": "Codex最终代码复跑",
+          "time": "2026-12-03T04:15:35.038Z"
+        },
+        {
+          "id": "int-97fa8e06",
+          "gate": "conditions",
+          "action": "release_conditions",
+          "actor": "Codex最终代码复跑",
+          "time": "2026-12-03T04:15:56.073Z"
+        },
+        {
+          "id": "int-fff2bc28",
+          "gate": "confirmation",
+          "action": "confirm",
+          "actor": "Codex最终代码复跑",
+          "time": "2026-12-03T04:17:07.189Z"
+        }
+      ],
+      "discussionRounds": [
+        {
+          "issue": "issue-req-add-book",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-req-mark-read",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-req-filter",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-req-local-persist",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        }
+      ],
+      "calls": 55,
+      "callOutcomes": {
+        "completed": 53,
+        "invalid_output": 2
+      }
+    },
+    {
+      "id": "run-320ae65e",
+      "projectId": "campus-final-2",
+      "title": "校园服务平台活动报名",
+      "mode": "demo",
+      "status": "succeeded",
+      "baselineId": "baseline-run-320ae65e",
+      "hash": "6a03e49796b85e76c512e1650bbadf75997456b11bb9efa776087185d26d4cc0",
+      "requirements": 4,
+      "acceptance": 4,
+      "model": "",
+      "decisions": [
+        {
+          "id": "int-b6cfc834",
+          "gate": "clarification",
+          "action": "clarify",
+          "actor": "Codex校园回归二",
+          "time": "2026-12-03T03:59:00.409Z"
+        },
+        {
+          "id": "int-e25fa67f",
+          "gate": "approval",
+          "action": "approve",
+          "actor": "Codex校园回归二",
+          "time": "2026-12-03T03:59:23.416Z"
+        },
+        {
+          "id": "int-a5c8834a",
+          "gate": "confirmation",
+          "action": "confirm",
+          "actor": "Codex校园回归二",
+          "time": "2026-12-03T03:59:52.227Z"
+        }
+      ],
+      "discussionRounds": [
+        {
+          "issue": "issue-browse",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-register",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-capacity",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-mobile",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        }
+      ],
+      "calls": 53,
+      "callOutcomes": {
+        "completed": 53
+      }
+    },
+    {
+      "id": "run-9b91e4bf",
+      "projectId": "reading-list-final-2",
+      "title": "个人读书清单·最终验收二",
+      "mode": "live",
+      "status": "succeeded",
+      "baselineId": "baseline-run-9b91e4bf",
+      "hash": "d42fa5e3f4da99b73be3d839682ecf10c9083d3de382ffcacc23b2317e20d69f",
+      "requirements": 7,
+      "acceptance": 27,
+      "model": "deepseek-flash",
+      "decisions": [
+        {
+          "id": "int-edc321d9",
+          "gate": "clarification",
+          "action": "clarify",
+          "actor": "Codex最终真实验收二",
+          "time": "2026-12-03T03:44:02.485Z"
+        },
+        {
+          "id": "int-203dea26",
+          "gate": "discussion",
+          "action": "resolve_issue",
+          "actor": "Codex最终真实验收二",
+          "time": "2026-12-03T03:47:33.712Z"
+        },
+        {
+          "id": "int-2cb7f3dc",
+          "gate": "approval",
+          "action": "conditional_approve",
+          "actor": "Codex最终真实验收二",
+          "time": "2026-12-03T03:52:04.637Z"
+        },
+        {
+          "id": "int-2628a845",
+          "gate": "conditions",
+          "action": "release_conditions",
+          "actor": "Codex最终真实验收二",
+          "time": "2026-12-03T03:52:20.061Z"
+        },
+        {
+          "id": "int-9a93a1a3",
+          "gate": "confirmation",
+          "action": "confirm",
+          "actor": "Codex最终真实验收二",
+          "time": "2026-12-03T03:54:11.406Z"
+        }
+      ],
+      "discussionRounds": [
+        {
+          "issue": "issue-add-book",
+          "round": 1,
+          "state": "discussing",
+          "blockers": []
+        },
+        {
+          "issue": "issue-add-book",
+          "round": 2,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-mark-read",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-filter-by-status",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-local-persistence",
+          "round": 1,
+          "state": "discussing",
+          "blockers": []
+        },
+        {
+          "issue": "issue-local-persistence",
+          "round": 2,
+          "state": "discussing",
+          "blockers": []
+        },
+        {
+          "issue": "issue-empty-title-rule",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-duplicate-title-rule",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-storage-unavailable",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        }
+      ],
+      "calls": 110,
+      "callOutcomes": {
+        "completed": 108,
+        "invalid_output": 2
+      }
+    },
+    {
+      "id": "run-bff416df",
+      "projectId": "campus-final-1",
+      "title": "校园服务平台活动报名",
+      "mode": "demo",
+      "status": "succeeded",
+      "baselineId": "baseline-run-bff416df",
+      "hash": "b68ad1f664815a1b623e562c22b76f39ff3924ad9a127698e661689eff0c65f2",
+      "requirements": 4,
+      "acceptance": 4,
+      "model": "",
+      "decisions": [
+        {
+          "id": "int-2142bf15",
+          "gate": "clarification",
+          "action": "clarify",
+          "actor": "Codex校园回归一",
+          "time": "2026-12-03T03:24:04.335Z"
+        },
+        {
+          "id": "int-d60ffcda",
+          "gate": "approval",
+          "action": "request_changes",
+          "actor": "Codex校园回归一",
+          "time": "2026-12-03T03:24:30.965Z"
+        },
+        {
+          "id": "int-b1fba58c",
+          "gate": "approval",
+          "action": "conditional_approve",
+          "actor": "Codex校园回归一",
+          "time": "2026-12-03T03:24:52.990Z"
+        },
+        {
+          "id": "int-b3c616bd",
+          "gate": "conditions",
+          "action": "release_conditions",
+          "actor": "Codex校园回归一",
+          "time": "2026-12-03T03:26:08.586Z"
+        },
+        {
+          "id": "int-6057618b",
+          "gate": "confirmation",
+          "action": "request_changes",
+          "actor": "Codex校园回归一",
+          "time": "2026-12-03T03:26:36.182Z"
+        },
+        {
+          "id": "int-89ff3c28",
+          "gate": "confirmation",
+          "action": "confirm",
+          "actor": "Codex校园回归一",
+          "time": "2026-12-03T03:26:57.149Z"
+        }
+      ],
+      "discussionRounds": [
+        {
+          "issue": "issue-browse",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-register",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-capacity",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-mobile",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-browse",
+          "round": 2,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-register",
+          "round": 2,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-capacity",
+          "round": 2,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-mobile",
+          "round": 2,
+          "state": "resolved",
+          "blockers": []
+        }
+      ],
+      "calls": 103,
+      "callOutcomes": {
+        "completed": 103
+      }
+    },
+    {
+      "id": "run-09a90a40",
+      "projectId": "reading-list-final-1",
+      "title": "个人读书清单·最终验收一",
+      "mode": "live",
+      "status": "succeeded",
+      "baselineId": "baseline-run-09a90a40",
+      "hash": "78e5c9de23ae834ad80cf38f051ce2f6678b658402376d6a0c1045914880d462",
+      "requirements": 6,
+      "acceptance": 18,
+      "model": "deepseek-flash",
+      "decisions": [
+        {
+          "id": "int-de72272e",
+          "gate": "clarification",
+          "action": "clarify",
+          "actor": "Codex最终真实验收一",
+          "time": "2026-12-03T03:14:10.715Z"
+        },
+        {
+          "id": "int-e01fb2ff",
+          "gate": "approval",
+          "action": "conditional_approve",
+          "actor": "Codex最终真实验收一",
+          "time": "2026-12-03T03:18:41.313Z"
+        },
+        {
+          "id": "int-3289c4d7",
+          "gate": "conditions",
+          "action": "release_conditions",
+          "actor": "Codex最终真实验收一",
+          "time": "2026-12-03T03:18:53.502Z"
+        },
+        {
+          "id": "int-ecca9394",
+          "gate": "confirmation",
+          "action": "confirm",
+          "actor": "Codex最终真实验收一",
+          "time": "2026-12-03T03:21:07.793Z"
+        }
+      ],
+      "discussionRounds": [
+        {
+          "issue": "issue-add-book",
+          "round": 1,
+          "state": "discussing",
+          "blockers": []
+        },
+        {
+          "issue": "issue-add-book",
+          "round": 2,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-mark-read",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-filter-status",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-local-persist",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        },
+        {
+          "issue": "issue-duplicate-handling",
+          "round": 1,
+          "state": "resolved",
+          "blockers": []
+        }
+      ],
+      "calls": 75,
+      "callOutcomes": {
+        "completed": 75
+      }
+    }
+  ],
+  "workflows": [
+    {
+      "id": "wf-7195f98f",
+      "code": "WF-021",
+      "title": "个人读书清单·最终代码复跑 技术设计",
+      "status": "trial_passed",
+      "requirements": 5,
+      "acceptance": 23,
+      "valid": true,
+      "trial": true,
+      "pmMode": "structural_pm"
+    },
+    {
+      "id": "wf-140542bd",
+      "code": "WF-020",
+      "title": "个人读书清单·最终代码复跑",
+      "status": "trial_passed",
+      "requirements": 5,
+      "acceptance": 23,
+      "valid": true,
+      "trial": true,
+      "pmMode": "structural_pm"
+    },
+    {
+      "id": "wf-42be26b6",
+      "code": "WF-019",
+      "title": "个人读书清单·最终代码复跑 技术设计",
+      "status": "locked",
+      "requirements": 5,
+      "acceptance": 23,
+      "valid": true,
+      "trial": true,
+      "pmMode": "structural_pm"
+    },
+    {
+      "id": "wf-c6d1e5a8",
+      "code": "WF-017",
+      "title": "个人读书清单设计（原生 HTML/JavaScript，本地单键持久化）",
+      "status": "locked",
+      "requirements": 7,
+      "acceptance": 27,
+      "valid": true,
+      "trial": true,
+      "pmMode": "structural_pm"
+    },
+    {
+      "id": "wf-18b62e51",
+      "code": "WF-016",
+      "title": "个人读书清单最终验收一设计：数据与操作模块 + 页面模块",
+      "status": "trial_passed",
+      "requirements": 6,
+      "acceptance": 18,
+      "valid": true,
+      "trial": true,
+      "pmMode": "structural_pm"
+    },
+    {
+      "id": "wf-3360a355",
+      "code": "WF-015",
+      "title": "个人读书清单·最终验收一",
+      "status": "trial_passed",
+      "requirements": 6,
+      "acceptance": 18,
+      "valid": true,
+      "trial": true,
+      "pmMode": "structural_pm"
+    },
+    {
+      "id": "wf-351628da",
+      "code": "WF-014",
+      "title": "第二轮手工规格",
+      "status": "trial_passed",
+      "requirements": 2,
+      "acceptance": 2,
+      "valid": true,
+      "trial": true,
+      "pmMode": "structural_pm"
+    },
+    {
+      "id": "wf-a6440b9a",
+      "code": "WF-013",
+      "title": "Design Spec: Multi-Agent SE Workflow Workbench",
+      "status": "trial_passed",
+      "requirements": 5,
+      "acceptance": 3,
+      "valid": true,
+      "trial": true,
+      "pmMode": "structural_pm"
+    },
+    {
+      "id": "wf-a823a443",
+      "code": "WF-011",
+      "title": "个人读书清单最终验收一设计：数据与操作模块 + 页面模块",
+      "status": "locked",
+      "requirements": 6,
+      "acceptance": 18,
+      "valid": true,
+      "trial": true,
+      "pmMode": "structural_pm"
+    },
+    {
+      "id": "wf-93cab135",
+      "code": "WF-010",
+      "title": "个人读书清单最终验收一设计：数据与操作模块 + 页面模块",
+      "status": "locked",
+      "requirements": 6,
+      "acceptance": 18,
+      "valid": true,
+      "trial": true,
+      "pmMode": "structural_pm"
+    },
+    {
+      "id": "wf-93e3858c",
+      "code": "WF-008",
+      "title": "Design Spec: Multi-Currency Clearing & Settlement Ledger",
+      "status": "trial_passed",
+      "requirements": 4,
+      "acceptance": 3,
+      "valid": true,
+      "trial": true,
+      "pmMode": "structural_pm"
+    },
+    {
+      "id": "wf-1010af37",
+      "code": "WF-007",
+      "title": "Design Spec: Smart Campus Course Enrollment & Scheduling Platform",
+      "status": "trial_passed",
+      "requirements": 5,
+      "acceptance": 3,
+      "valid": true,
+      "trial": true,
+      "pmMode": "structural_pm"
+    },
+    {
+      "id": "wf-176182c4",
+      "code": "WF-006",
+      "title": "个人读书清单·最终验收一",
+      "status": "trial_passed",
+      "requirements": 6,
+      "acceptance": 18,
+      "valid": true,
+      "trial": true,
+      "pmMode": "structural_pm"
+    },
+    {
+      "id": "wf-2cef926a",
+      "code": "WF-004",
+      "title": "手工读书清单规格",
+      "status": "trial_passed",
+      "requirements": 2,
+      "acceptance": 2,
+      "valid": true,
+      "trial": true,
+      "pmMode": "structural_pm"
+    },
+    {
+      "id": "wf-0178a529",
+      "code": "WF-003",
+      "title": "Design Spec: Multi-Agent SE Workflow Workbench",
+      "status": "trial_passed",
+      "requirements": 5,
+      "acceptance": 3,
+      "valid": true,
+      "trial": true,
+      "pmMode": "structural_pm"
+    }
+  ],
+  "runs": [
+    {
+      "id": "run-466728bf",
+      "workflowId": "wf-42be26b6",
+      "status": "succeeded",
+      "completed": 15,
+      "skipped": 2,
+      "checkpoints": [
+        {
+          "id": "cp-a33d2a50",
+          "commitSha": "e06915aa9b3e7fdb6f1b636f0d6ad724f759dd64"
+        },
+        {
+          "id": "cp-cccdb39e",
+          "commitSha": "27cf90cf54ab1a873654a658b8babedef23ebfa4"
+        },
+        {
+          "id": "cp-a62516e0",
+          "commitSha": "6d935c67aa92a692c730c392b456263e45df02ea"
+        },
+        {
+          "id": "cp-8c115a81",
+          "commitSha": "8e6278541ab216496c91a68085ce33d1b6db2d0c"
+        }
+      ],
+      "logs": 80,
+      "models": [
+        "deepseek-flash"
+      ],
+      "inputTokens": 2061668,
+      "outputTokens": 168379,
+      "cost": 1.720073,
+      "failures": [
+        {
+          "node": "P2.STD",
+          "error": "HTTP 402: {\"error\":{\"message\":\"Insufficient Balance (request_id: f84e62d3-e8b7-4ea5-8111-be9ee2f71475)\",\"type\":\"insufficient_balance_error\",\"param\":null,\"code\":\"insufficient_balance_error\"}}"
+        }
+      ],
+      "offline": false
+    },
+    {
+      "id": "run-f57c9550",
+      "workflowId": "wf-a823a443",
+      "status": "succeeded",
+      "completed": 15,
+      "skipped": 2,
+      "checkpoints": [
+        {
+          "id": "cp-edb3ec66",
+          "commitSha": "da67d65aa5779815a004738bf7c86669babb3d0e"
+        },
+        {
+          "id": "cp-ea67dda1",
+          "commitSha": "a870e6acd516fe1ba24378f1191f154dd9db283b"
+        },
+        {
+          "id": "cp-e271790e",
+          "commitSha": "dc57a163d7bb8bb65da52ddd1476143eb6e0ba4c"
+        },
+        {
+          "id": "cp-48caf91a",
+          "commitSha": "8e6278541ab216496c91a68085ce33d1b6db2d0c"
+        }
+      ],
+      "logs": 80,
+      "models": [
+        "deepseek-flash"
+      ],
+      "inputTokens": 1193100,
+      "outputTokens": 60721,
+      "cost": 0.927813,
+      "failures": [],
+      "offline": false
+    },
+    {
+      "id": "run-21cc2adf",
+      "workflowId": "wf-c6d1e5a8",
+      "status": "succeeded",
+      "completed": 15,
+      "skipped": 2,
+      "checkpoints": [
+        {
+          "id": "cp-d44198cd",
+          "commitSha": "4022f17f92eea5748cbd8cbef07309446e61a184"
+        },
+        {
+          "id": "cp-31d44d95",
+          "commitSha": "92b9e5f20493852eecfe2241ccc05ec2d374b5bd"
+        },
+        {
+          "id": "cp-a1db7a46",
+          "commitSha": "762eebeed5d70a53bd931ca19775f4a307e5c731"
+        },
+        {
+          "id": "cp-b463a2e9",
+          "commitSha": "8e6278541ab216496c91a68085ce33d1b6db2d0c"
+        }
+      ],
+      "logs": 80,
+      "models": [
+        "deepseek-flash"
+      ],
+      "inputTokens": 2438145,
+      "outputTokens": 183577,
+      "cost": 2.024393,
+      "failures": [
+        {
+          "node": "P2.T2",
+          "error": "Model invocation timed out (including resource wait)"
+        }
+      ],
+      "offline": false
+    },
+    {
+      "id": "run-f84a11dd",
+      "workflowId": "wf-a823a443",
+      "status": "failed",
+      "completed": 4,
+      "skipped": 0,
+      "checkpoints": [
+        {
+          "id": "cp-8e622e2e",
+          "commitSha": "915293f9c8ebfd64e97009ff50213ff1362aef25"
+        },
+        {
+          "id": "cp-bfea3439",
+          "commitSha": "8e6278541ab216496c91a68085ce33d1b6db2d0c"
+        }
+      ],
+      "logs": 67,
+      "models": [
+        "deepseek-flash"
+      ],
+      "inputTokens": 573474,
+      "outputTokens": 38182,
+      "cost": 0.459707,
+      "failures": [
+        {
+          "node": "P2.T1",
+          "error": "模型未写入任务交付文件，请重试此节点 / Model produced no deliverable files; retry this node."
+        }
+      ],
+      "offline": false
+    },
+    {
+      "id": "run-18298651",
+      "workflowId": "wf-a823a443",
+      "status": "failed",
+      "completed": 12,
+      "skipped": 1,
+      "checkpoints": [
+        {
+          "id": "cp-140a9307",
+          "commitSha": "d0ffc8c297101f70d3b712f64070f7d8a259f8f1"
+        },
+        {
+          "id": "cp-2aa3a17e",
+          "commitSha": "926a81df950c9311bafaad279e3b92d6c550d89a"
+        },
+        {
+          "id": "cp-750d3a74",
+          "commitSha": "8e6278541ab216496c91a68085ce33d1b6db2d0c"
+        }
+      ],
+      "logs": 80,
+      "models": [
+        "deepseek-flash"
+      ],
+      "inputTokens": 98846,
+      "outputTokens": 10588,
+      "cost": 0.086942,
+      "failures": [
+        {
+          "node": "P3.RST",
+          "error": "Bounded rework budget exhausted (3/3)."
+        },
+        {
+          "node": "P3.QA",
+          "error": "Only shared contracts/schemas plus a self-test were delivered; no data & operations module (src/store.js) exists, and no page module exists — 0 of 20 acceptance criteria are implementable or verifiable.; Completed phase deliverables explicitly report P2.T1 (data/ops module), P2.T2 (page module) and P2.STD as NOT delivered; src/store.js and page files are absent on disk.; No UI exists, so AC-4b2bd446 (blank input rejection), AC-e7b42e87 (add 三体 + refresh persistence), AC-969b66a7/aa8d8c8e (one-way mark-read), AC-2ad8cb81/9f7331bc/bfad9b00 (three filter modes, reset to all) cannot be satisfied.; No localStorage read/write logic, so write-first persistence (AC-b452e6d4, AC-dafbaf15, AC-4b21db79), read-only fallback, and AC-9f7ea632/696f2544/a1594720 load-state handling are unimplemented.; AC-ef9ea173 (case-insensitive duplicate) and AC-80c7c642/AC-e3d4375c (trailing-space duplicate) are only covered partially by contracts.normalizeTitle (trim+lowercase); no addTitle duplicate-enforcement path exists.; Contracts include a positive artifact but define aspirational APIs (DATA_MODULE_API strings) rather than working implementations; contracts.test.js only validates the contracts themselves.; No index.html or page rendering/input/filter/message-priority wiring; ErrorOverEmptyState is only a contract (pickMessage), not applied in any UI.; Scope compliance looks clean (out-of-scope governance contexts explicitly excluded, no extra features added), but functional delivery is incomplete for this iteration."
+        },
+        {
+          "node": "P3.QA",
+          "error": "Diff delivers only shared contracts (glossary, schema, result, data-api) and a self-test; no actual feature implementation (src/store.js data module and page module) is present, and phase deliverables P2.T1/P2.T2/P2.STD report '未交付'.; None of the acceptance criteria behaviors (add title, blank rejection, duplicate rejection incl. case-insensitive/trim, mark-read one-way, 3-way filter, localStorage persistence write-first, read-only on setItem throw, malformed JSON vs structural error tiers, error-over-empty priority) are implementable/verifiable from changed files.; AC-e7b42e878542c4b793ca, AC-969b66a78609a8ff7446, AC-b452e6d4f906ba87aadc, AC-dafbaf15d78dfbb6b15b, AC-9f7331bcaca0a9597293, AC-bfad9b00f342895ff0ea, AC-696f25440d12c383bb16, AC-a1594720e361eac8fe01, AC-4b21db799160961e1463 are entirely unmet: no UI, no storage read/write, no read-only flow.; Contracts do define useful primitives consistent with the plan (STORAGE_KEY, FILTER_MODES ['all','unread','read'], judgeEntry strict legality, normalizeTitle trim+lowercase, MESSAGE_PRIORITY with error>readonly>empty, DATA_MODULE_API boundary excluding localStorage), but they are scaffolding, not the feature.; assertDataModuleShape only checks for a 'localStorage' own property; it cannot prevent the page module from touching localStorage indirectly, so the architectural constraint (AC-0c856041e641b96c52a1 / module boundary) is unenforced.; contracts.test.js requires '../../src/shared/index.js' which is outside its own directory (src/shared/__tests__/), i.e. resolves to a non-existent path; the self-test would fail to load, so the claimed gate is dubious.; No NFR/performance or manual verification evidence, and no page module file in the worktree; scope completion is far below the approved FR set."
+        },
+        {
+          "node": "P3.QA",
+          "error": "Only shared contract/typing files were delivered (src/shared/**); the actual feature is absent. No data/operation module (src/store.js) exists and no page module exists, so not a single acceptance criterion can be satisfied.; AC-e7b42e878542c4b793ca (add '三体', unread, persists after refresh): no addTitle implementation or UI — unimplemented.; AC-4b2bd4460aec9632a01a (whitespace-only rejected with prompt): only contract-level validation constants exist; no submit path implemented.; AC-80c7c64280d234fb913c / AC-ef9ea173ad0c5e717f95 (trim+case duplicate handling): normalizeTitle is defined but never invoked by any write path.; AC-b452e6d4f906ba87aadc / AC-4b21db799160961e1463 / AC-dafbaf15d78dfbb6b15b (setItem throw → write-failed message, full-table read-only, no auto-retry): ERROR_CODES.WRITE_FAILED is declared but no try/catch persistence logic exists.; AC-969b66a78609a8ff7446 / AC-aa8d8c8e3aab8b342be5 (mark-read one-way, no unread revert entry): markRead is only a string signature in DATA_MODULE_API; no implementation.; AC-2ad8cb81535f0aaeedf9 / AC-9f7331bcaca0a9597293 / AC-bfad9b00f342895ff0ea (filter default 'all', no counts, switch to unread, reset on refresh): FILTER_MODES constant only; no rendering or filter state.; AC-9f7ea632faaa9ce88f84 / AC-696f25440d12c383bb16 / AC-a1594720e361eac8fe01 (absent key, malformed JSON, mixed-invalid entries with preserved raw storage and error-over-empty): STRUCTURE_STATE enums exist but no load() implementation reads localStorage or preserves raw values.; AC-0c856041e641b96c52a1 (read-only disables add/mark-read while filter stays usable) and AC-32ac0e29d6342551dd0a (normal usage): no page module/read-only UI exists.; Delivered artifacts are internal design scaffolding (glossary, schema, Result envelope, API shape, priority helper); tests only self-verify these contracts. No end-to-end behavior, no index.html/page wiring, so the iterative prototype goal is not met.; Deterministic gate PASSED (git diff --check exit 0) is the only positive signal; it validates formatting, not functionality."
+        },
+        {
+          "node": "P3.QA",
+          "error": "The diff contains only shared contracts (glossary, schema, result, data-api) and a contract self-test; the actual data/operation module (src/store.js) and page module are absent, so none of the ~17 acceptance criteria are implemented or demonstrable.; AC-e7b42e878542c4b793ca (add \"三体\" persists as unread), AC-4b2bd4460aec9632a01a (whitespace rejection), AC-80c7c64280d234fb913c (trailing-space duplicate) and others require runtime behavior that does not exist in the changed files.; Contradictions with ACs: data-api.js ViewModel declares a `counts` field and 'normal' message kind, but AC-2ad8cb81535f0aaeedf9 requires the page show no counts; the contract implies counts are exposed, risking scope creep.; glossary.js DuplicateTitle documents case-insensitive dedupe, matching AC-ef9ea173ad0c5e717f95, but no implementation consumes it; also schema.judgeEntry does not detect duplicate ids required by AC-a1594720e361eac8fe01.; No page module, no HTML entry, no localStorage integration, no readonly fallback implementation, no error-over-empty rendering — the core write-first/readonly/illegal-JSON behaviors are unimplemented.; The contract self-test requires paths like '../../src/shared/index.js' from within src/shared/__tests__ which resolves to src/src/shared/... (likely broken test path).; Deterministic shell gate passing and additive contracts are positive, but this iteration delivers scaffolding only and cannot satisfy the acceptance criteria."
+        }
+      ],
+      "offline": false
+    },
+    {
+      "id": "run-5db79ec0",
+      "workflowId": "wf-93cab135",
+      "status": "succeeded",
+      "completed": 15,
+      "skipped": 2,
+      "checkpoints": [
+        {
+          "id": "cp-53b21e1f",
+          "commitSha": "d871748b4c5a867539e22368ba30878f8f222be6"
+        },
+        {
+          "id": "cp-19dd30b1",
+          "commitSha": "79e297557f4716b8f952ccc7275dd1f16ce1ce6f"
+        },
+        {
+          "id": "cp-215581af",
+          "commitSha": "b9fe254fd5bba4dd01db280c6005645e0b26b13d"
+        },
+        {
+          "id": "cp-b82c00ee",
+          "commitSha": "8e6278541ab216496c91a68085ce33d1b6db2d0c"
+        }
+      ],
+      "logs": 63,
+      "models": [
+        "deepseek-flash"
+      ],
+      "inputTokens": 126706,
+      "outputTokens": 13580,
+      "cost": 0.109088,
+      "failures": [],
+      "offline": false
+    }
+  ]
+}

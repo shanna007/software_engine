@@ -1,0 +1,70 @@
+{
+  "runId": "run-466728bf",
+  "status": "succeeded",
+  "finishedAt": "2026-12-03T05:12:32.109Z",
+  "completed": 15,
+  "skipped": 2,
+  "checkpoints": [
+    {
+      "id": "cp-a33d2a50",
+      "sha": "e06915aa9b3e7fdb6f1b636f0d6ad724f759dd64",
+      "type": "commit"
+    },
+    {
+      "id": "cp-cccdb39e",
+      "sha": "27cf90cf54ab1a873654a658b8babedef23ebfa4",
+      "type": "commit"
+    },
+    {
+      "id": "cp-a62516e0",
+      "sha": "6d935c67aa92a692c730c392b456263e45df02ea",
+      "type": "commit"
+    },
+    {
+      "id": "cp-8c115a81",
+      "sha": "8e6278541ab216496c91a68085ce33d1b6db2d0c",
+      "type": "commit"
+    }
+  ],
+  "logs": 80,
+  "qa": {
+    "model": "deepseek-flash",
+    "createdAt": "2026-12-03T05:12:31.966Z",
+    "result": {
+      "passed": true,
+      "score": 0.87,
+      "findings": [
+        "store.js 独占单键（STORAGE_KEY = reading-list.books.v1）全量读写：persistAll 是唯一写入点，load/addBook/markRead 均无部分写入，符合 C1/AC-dadf8ff6062a7ce53359、AC-aa20251f72bd7063186c。",
+        "先写后渲染：store 仅 setItem 成功后返回 nextEntries；app.js 的 applyAddOutcome/applyMarkReadOutcome 仅在 ok===true && kind 匹配且 nextEntries 为数组时更新 state.entries，符合 AC-dadf8ff6062a7ce53359、AC-1ce08cd7b72b7a257fd6。",
+        "setItem 抛异常被 persistAll 捕获并归类 SET_FAILED，返回 currentEntries 原清单 + readOnly:true；app 的 enterReadOnlyTable 保留原 entries 并置 persistMessage，禁用新增与标记已读（filterEnabled 恒 true），符合 AC-559cd07e4daf0f5a497f、AC-b172c1fec35ac6e8ce06、AC-476f150dafbe3c956bc0、AC-9709b025515785608d51。",
+        "非法 JSON（含空字符串）由 parseStoredRaw 归类 INVALID_JSON，entries 为空、hasError=true、原文从不覆盖；deriveControlState 的 showEmpty = !hasError && visibleCount===0 保证错误时不叠加普通空态，符合 AC-0b1b22c103fbd630710f、AC-d33ffdf87c213e087f2c、AC-3bc435cd7eb4216c466a。",
+        "结构异常：scanRawArray 过滤非法条目并按书名/id 去重（非法条目仍参与占位），SCHEMA_ANOMALY 时只返回 validEntries、readOnly=true、原始数据保留；app 只在 state.entries 上筛选，符合 AC-ba7e41b23ead79315ea6、AC-1ff996c6ad8b459bc643。",
+        "刷新恢复：load 每次根据当前存储重新判定，readOnly = kind !== ABSENT，存储改为全部合法数据即恢复可写，无自动补存/修复逻辑，符合 AC-131d77e91cb53611c653、AC-f7087990617d57bdc8e7。",
+        "新增校验：normalizeTitle trim 空 → EMPTY_TITLE 拒绝且不写；hasDuplicateTitle 区分大小写精确比较；generateId 不可用/异常/碰撞返回 null → ID_UNAVAILABLE 拒绝且 readOnly:false，符合 AC-424ba96131c2284734a3、AC-5384d96c67cea2c58d8e、AC-b2760e5cac03b01e413c、AC-21e991e2068c2ffa1faf。",
+        "XSS 防护：app.js 全部使用 document.createTextNode / textEl 渲染书名与提示，无 innerHTML/eval；index.html 无注入点，符合 AC-3be20f8906b7bf1a0c79。",
+        "筛选：buildFilterControls 由 READ_FILTER_ORDER 构建，state.filter 初始为 DEFAULT_READ_FILTER('all')，applyLoadResult 每次重置为 ALL 且不读取任何持久化筛选；onFilterClick 仅修改内存 state.filter 后 render，无存储写入，符合 AC-b3f5bd53338b659d757d、AC-fe122fce392c8ca9d750、AC-899e04e1e8966d086ab7、AC-4a74cc043ceb1e1c1906。",
+        "已读单向：renderBookItem 对 read===true 仅渲染静态状态文本，不渲染任何切换/改回未读控件；store 未导出 unmarkRead/toggleRead 等（verifyStoreInterface 显式拒绝），符合 AC-1ce08cd7b72b7a257fd6。",
+        "边界清晰：store.js 无 DOM 引用，app.js 无 localStorage 直接访问，均通过 shared/contracts.js 消费判定；无新增依赖、无网络/同步/恢复/导入导出入口。",
+        "轻微观察（不影响验收）：两处风险点位于容错路径——(1) addBook 在存储为 INVALID_JSON/SCHEMA_ANOMALY 时会以当前合法条目为基底整份写入，覆盖异常原文，但此路径仅在 readOnly=true 时被 app 二次拦截（state.readOnly 检查 + 控件禁用），正常 UI 流程不可达；(2) 若 store 真抛异常，app 走 persistFailedOutcome 转只读，属 fail-closed 的安全方向。",
+        "轻微观察：src/index.ts 与 docs/security/** 属偏离「两个最小原生模块」的额外产物（约 2000+ 行），但不影响运行时行为与验收，未引入依赖；验证由 docs/security/guardrail-scan.mjs 静态扫描承担，属自建工具而非产品代码。"
+      ]
+    }
+  },
+  "retry": [
+    {
+      "number": 2,
+      "status": "succeeded",
+      "error": "",
+      "startedAt": "2026-12-03T05:07:33.396Z",
+      "finishedAt": "2026-12-03T05:09:57.714Z"
+    },
+    {
+      "number": 1,
+      "status": "failed",
+      "error": "HTTP 402: {\"error\":{\"message\":\"Insufficient Balance (request_id: f84e62d3-e8b7-4ea5-8111-be9ee2f71475)\",\"type\":\"insufficient_balance_error\",\"param\":null,\"code\":\"insufficient_balance_error\"}}",
+      "startedAt": "2026-12-03T04:30:14.775Z",
+      "finishedAt": "2026-12-03T04:31:59.200Z"
+    }
+  ],
+  "offline": false
+}

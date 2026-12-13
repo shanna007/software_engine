@@ -1,0 +1,476 @@
+{
+  "repository": "https://github.com/ycwang-April/SE-TeamPrjoect",
+  "commit": "472cd7a5891a1a1bd22247a53197c78dc637d452",
+  "subsystems": [
+    "requirements-engineering",
+    "software-design",
+    "workflow-orchestrator"
+  ],
+  "files": {
+    ".env_example": "1f6d695e9845a74ea35442d09dd688ab09c20f7883b448ee318ea0999771a767",
+    ".gitattributes": "4fad9a1e6fca681e77a3839f92927f3116cde3b5e2da1381d4bce857c501e994",
+    "requirements-engineering/README.md": "e7828fcc22289da8e70843d84bacd1d57a43e866f3baffe503808c44b4b0ddf9",
+    "requirements-engineering/package.json": "7b77cf524e8ad8d9222b43798c8c5255dc4a204052d6f6fc1792eec3d09eeb45",
+    "requirements-engineering/src/agents.ts": "3feb88f775ff018b50fe8dcb71bf6da3c5f810c6c2b74b6249b68fbb54e6ee79",
+    "requirements-engineering/src/contracts.ts": "2d9ad38e841c0fef101df582b43772d64e0d18431feba979aa7856991c093867",
+    "requirements-engineering/src/demo.ts": "385fb78ef4c8f970ea85f22afb91b33f20d252f8d60fd35545f3261599c73e66",
+    "requirements-engineering/src/graph.ts": "b1a150cfe2db50324a53e7a85275255f2df4aff70b80cc2d06102760c5016528",
+    "requirements-engineering/src/markdown.ts": "9b6d0d0c452e48404ef04fa883770e98ce2493f9f94cc1597539b55c33a3c81f",
+    "requirements-engineering/src/pipeline.ts": "60df7eca4b5b2144e88d9e07d5d11ce5d57146aef8c6497aa83520a855a0d7a0",
+    "requirements-engineering/src/repository.ts": "97a695edbff74ea9271fb4aed495c381f15cdc790f4306d8337932b7d389ec3d",
+    "requirements-engineering/src/schema.ts": "acddbdb65ac90a5939cdf24b97571ab8d3e4dfc2791aa32ba880ba132c9c10bd",
+    "requirements-engineering/src/service.ts": "0de70b9a9946c8ac8fb057de9e247a0693c1cf0447c25c4b5c8c5b1feb6650aa",
+    "requirements-engineering/verify/hama.test.ts": "3798b17d2d8a8ba5f1e9cc3128688db510670e92ca8afeb097d362b1f0fbe72f",
+    "software-design/README.md": "b523b4a9e7a9393bc65083c6b64d50eec0f8fa0ac5618283f142e9888cd30331",
+    "software-design/campus-design-review.md": "b9800518d9424f8060707df1a3343b54d66bbcd6ab68ec1e7abf0a29cb54eae9",
+    "software-design/campus-design-spec.md": "f8c1ba01a15138b473f0beb20907244585493c2b6645cbfc331367ac95deee43",
+    "software-design/checkoutlist.md": "ebdedbfa62f22601bf971d89ac61e43dea2ceaf5417373754b9d7d25a3b168dc",
+    "software-design/design-spec-template.md": "4bd583a760861b746d3ddd1158b88b9d818f6c863455037ba3413aed4a332496",
+    "software-design/implementation-plan.md": "fc71cd02b2ab0afa4cc09704218dc1183fd60516e04f4dd78c850e23ca4201b1",
+    "software-design/package.json": "2c97538b8dc04f7f1fcf20d8076d55225c1043fd168aab4ea54cdb658e941b88",
+    "software-design/src/baseline.ts": "c5fbe425901eb641a18776de6689f0760b83b619132e4da335c7f31e15abf378",
+    "software-design/src/contracts.ts": "bb340ca826f045b8be734e1e4689d679fbb0645e86ae9f1f7855b38e1afd4f8e",
+    "software-design/src/design-render.ts": "6ce302cddd3ecf6ced128747f3f3725e01b2be3c956d6f5032aac2bcd1d9fe6a",
+    "software-design/src/design-schema.ts": "9aa35f7b34dffb9dbaaade299e97c96b04d2592e2707c3eca671fc7113600af0",
+    "software-design/src/design-validation.ts": "dc3a6d8b28bd6526be5d1683dd40acf66991b3546a620bc5456c2ecc8c646296",
+    "software-design/src/generator.ts": "5ec3708c46bb6d6ed1d8e1971b5cdb6e820d7df38acea21311fba37100c59bdc",
+    "software-design/src/handoff.ts": "717b4f8447d2e9a6e8b785f3afd050347ddc5a8fa13cee2563daa1532b09ca6a",
+    "software-design/src/pm-input.ts": "43b11b7d69ed73d11f553b37edd02198a4a127f8c43a275e751a74c99a8f2111",
+    "software-design/src/reviews.ts": "9a3822c800a9d9a172b292214962faf7e4d8fd3c491eb9d5dd036878d6cb9ba8",
+    "software-design/src/service.ts": "f7581631e216c40f9c18f1a0d76458ff6ae2d4a2201d22bfe5f69c1aa9c80408",
+    "software-design/subsystem-design.md": "910e6b6ac5f6b85b5150c35652011084325b698807351d52cf0e4d5d63225a54",
+    "software-design/verify/acceptance-fixtures.ts": "b6a5913439b7d39ec71e13cd00ec99d63a13b2b02e8849794f0c035078ac67a6",
+    "software-design/verify/acceptance.test.ts": "dd9d2fdefd5ce2e4f66b009cf33db0172fd51f7a749532324ac24a7f081725fc",
+    "software-design/verify/design-generation.test.ts": "2c854ebc51a60c86180c1adc3baed79ff7423975627081322ce839ccde3931c7",
+    "software-design/verify/design-input.test.ts": "ee04905f2bd4ca26d1c610bfb07927025d6f16f57ee7619858b46c50332ee4f3",
+    "software-design/verify/design-review.test.ts": "6ab07f107767ea76d7862d7588d069d71819c37023ffbd0b5818c1709f4a86b0",
+    "software-design/verify/handoff.test.ts": "6e4d147b98794a1bb661a1cd96efad72e2c1a4a7da63608bcdfbbb62021d6cad",
+    "software-design/verify/pm-input.test.ts": "3760c2a046eeeb6e085d6d0370c189d339d58d092a501085237b3cd91dd94e64",
+    "software-design/verify/step1-evidence.json": "f979a684ee9ac822e61d9c6dfedfc517042dd868b4a72a93d56a7bbec19f6179",
+    "software-design/verify/step1-verification.md": "0ae6509e3721e858cb99fd4031e1f2c4280a0268f291607fd8882207c7cd3649",
+    "software-design/verify/step2-evidence/cli.json": "9447d8cb5c686f52524c3d6ff517c1c8e2186506f0e77db74ebbe5673082de92",
+    "software-design/verify/step2-evidence/service.json": "588c1ce9ff6864972915488a1fabc5372b6d9eb24b7b233f80b15a450a84094f",
+    "software-design/verify/step2-verification.md": "1574578647dd11bd1e207674812843e9fbd17e1ad295a2f235b5bb8c64dea5d1",
+    "software-design/verify/step3-evidence.json": "db2bf097316f2e7b8e756552b741cc8accc51f04556561f06f2f330f7d321a92",
+    "software-design/verify/step3-verification.md": "27a5dd5465ddc9b024c87a40038cfe2d5efb2b3e9056e0a50f60fae0e3e6bb55",
+    "software-design/verify/step4-evidence.json": "96ea3d67d4799f47173b1b589d6d99f3287d02b0de63b944bd58e4f5136d2ca6",
+    "software-design/verify/step4-verification.md": "0c9609dab42bcee06263853045dd0c3c3bbde21c3e972e19bd4afc2c725a712d",
+    "software-design/verify/step5-evidence.json": "b27a353c79399811a361b7342a29838fce470b79e92d73bf9b7d2bf70cf8ed24",
+    "software-design/verify/step5-verification.md": "9f0bec843188442de89f7f459a8619205855782a67f852a7ffa8a8296c447ce7",
+    "software-design/verify/step6-evidence/campus-demo.json": "fef30a0db7039794ad6d2242f1b9d0e7d9acfaaf4090b5f707f12d7b98ba9387",
+    "software-design/verify/step6-evidence/counter-v1.json": "abcdab31feb1ec60c9960cdf34ce2b9e3feb039f324fd167fafe6611faa0e3aa",
+    "software-design/verify/step6-evidence/counter-v2.json": "626c9da3b302a5d959ee3136e0414548f010bd5b9edadf8d9e1c49fa3b4d6e6a",
+    "software-design/verify/step6-evidence/ledger.json": "a4a59a4c4bc7283b62493436cf1936c6ba4a568d98a3a6fea389df64865ec1b0",
+    "software-design/verify/step6-evidence/summary.json": "a6dde0bdf19b074083d96dbfbcc2e44c784fcae53516b3f211aef8d57bc0eb88",
+    "software-design/verify/step6-evidence/summary.md": "995cc0893a9249a02d22a447d9e660e15cc7e7c0f7de76a6715fb9cbfd691fda",
+    "software-design/verify/step6-verification.md": "1f8e8fc7fb1a88ad8412193105f805db5130fa128285851efafc81f56aee023d",
+    "workflow-orchestrator/.prettierrc.json": "b357428f050c618a700d28bdc6792376d875bd7bc12984cb53249197a9fd90cf",
+    "workflow-orchestrator/README.md": "5577bc07c1cd59b4640e89a6b0d441c3e2880c18f3febf7e1003799f3073b7ac",
+    "workflow-orchestrator/docs/CHANGELOG.md": "afade1b49b7350bf58ce0df904a8283bf83f63454de2ca815bc0543171822f82",
+    "workflow-orchestrator/docs/CHECKLIST.md": "3dd501fe6627cb6296f25a42f2458dd5523a3b059ad061591a4499005122c3a0",
+    "workflow-orchestrator/docs/DESIGN-ALIGNMENT.md": "65aaddcf9c6ab15392e55309ab3923ab7659b409217f4ccdc4506f89ef1f8b4d",
+    "workflow-orchestrator/docs/SPEC.md": "d753da262df687c2cb44e164b6b81602ed5659fdb66a048a4748344ffb68ec20",
+    "workflow-orchestrator/eslint.config.mjs": "600b52f3f0b480f270ec776a8e6ee3b76202669e6a46dfdef8647932d5bedb55",
+    "workflow-orchestrator/package-lock.json": "7fc45df1527f9870b45921135ebfb4d66d01d8089bb7b4fe24cc0625aae8885d",
+    "workflow-orchestrator/package.json": "dee4b2c37141466af0b2ee85e1c770c23b93918996791183aac0e0989b7b41eb",
+    "workflow-orchestrator/renderer/index.html": "81f0addf1c85737746d57fc76ce938a537f614a7c2ea56f444a95645b8b6ae79",
+    "workflow-orchestrator/renderer/src/App.tsx": "fafd05a1465c6c993b6caa57c18cc99c7e00c2b151e9aa66ef41c6f74f8c1ea6",
+    "workflow-orchestrator/renderer/src/api/client.ts": "d8267325401e7f8036ef51958d15821447e1da66221e6c60b3b2e70b82cdc442",
+    "workflow-orchestrator/renderer/src/components/DesignHandoffPanel.tsx": "8ea61041f612466290dd9b3dc77f70d41273edef534cbbfc08c2df76ef9a8725",
+    "workflow-orchestrator/renderer/src/components/DesignReviewPanel.tsx": "09919eed74afaea0ef5df90fab1f5e6fff643fdb610530dcfc25e5fa9e371002",
+    "workflow-orchestrator/renderer/src/components/DesignStart.tsx": "b60fb208d129dc1751f1927b652ed1139b57177a4b50a1b06fa11c27709f825f",
+    "workflow-orchestrator/renderer/src/components/Icons.tsx": "26ee9c30e636544bf4d68cc1c26277a3ffcc08423d16cd43998d823571d0fe6c",
+    "workflow-orchestrator/renderer/src/components/TwinGraphCanvas.tsx": "538442693f184efd437f0d1483a100802d50bfa9659eadb7ab32d17af7777710",
+    "workflow-orchestrator/renderer/src/i18n.ts": "312bd195d97d0274c1e6db05f80e09b9e192dce779c3d6269a8131a710784a55",
+    "workflow-orchestrator/renderer/src/main.tsx": "40a04d64c22179f4ba622ec5d4031a9e021f0ba3e7403caab3896c74c48b440c",
+    "workflow-orchestrator/renderer/src/styles/theme.css": "822b39f3c6b4c25ae6f6ed05f5a0a3e45a70e58a0f7d3c4ecd1987b6866bd319",
+    "workflow-orchestrator/renderer/src/views/CapabilitiesView.tsx": "7441a82a345fabd0a1d7c757e94c9687fbc885504e3cc6af1e427fd81806ca39",
+    "workflow-orchestrator/renderer/src/views/RequirementsView.tsx": "87bf7d612d8963021358ee70f5eaf9605d55f3f0249a9419ea93878711be950e",
+    "workflow-orchestrator/renderer/src/views/RunsAuditView.tsx": "ae249d497cd708605cc80b6e6cff8adf6b69de5341f0dfb187716df20a2e9c2c",
+    "workflow-orchestrator/renderer/src/views/WorkflowsView.tsx": "82e91dbee0a4c997862766482f877730fb01d4d978e30952fbc67bd19762354a",
+    "workflow-orchestrator/renderer/src/views/WorkstationView.tsx": "5863fb95dbfbaed2e3ebcdda364f86f33f6964c644591d3803e5355a69bda336",
+    "workflow-orchestrator/renderer/src/views/requirements.css": "5154d26144668d65858a615faa7c8e5104e932b04e165da80f4186c470c4c3e6",
+    "workflow-orchestrator/renderer/vite.config.ts": "0d59264b6c586df06cf76f7a4cfd6230b91221a7d1988783c9fc3ef381a6ca50",
+    "workflow-orchestrator/scripts/build.mjs": "349eebf2ab23793ae9726d3d15016ff41c28884c4c1b6406ac2c0d91aee46ea9",
+    "workflow-orchestrator/scripts/dev.mjs": "5782a870fe441141752856cf1ce6f54e684bf633cb5fde66fbf34453a474d928",
+    "workflow-orchestrator/scripts/package-release.mjs": "95d5d75ee03fc53c577df51b84e33d0df654836ebf83845ded0dcd613bce2f21",
+    "workflow-orchestrator/scripts/run-verify.mjs": "1c037506a84c8f0092e1363fdca0436b6015100e740fc720c5dd5182859f1b7f",
+    "workflow-orchestrator/scripts/serve-web.mjs": "e578e96352b9664f83dc87bc11505d781156d462f7662abea41126cc1d7f5384",
+    "workflow-orchestrator/scripts/start.mjs": "ffb21cbccffc79c17e762c04da1c4287fd3a8f69b870e16eedb9392a769ac87f",
+    "workflow-orchestrator/src/adapters/acp-client.ts": "329f2fac3545bdc28c781bf4637c6fff3756d026818c1214f72d46130eb6ff1e",
+    "workflow-orchestrator/src/adapters/cli-stream.ts": "2eb6967d484aa2ddffa14a92d9f1189bbeb541bfb742be5e7c3f525609284614",
+    "workflow-orchestrator/src/adapters/contracts.ts": "6c93eaa40398402b7bf27b1f8eeeb0ffe3a0555d2d0e99ba10a8972d4ef981b2",
+    "workflow-orchestrator/src/adapters/index.ts": "d825b4ddb7428380272ce6fe0c4d5761e9b4c96741468324a39970f436192852",
+    "workflow-orchestrator/src/adapters/native-api.ts": "578873644a469a3c7cb03168d06153945acd923eda9e52d8d2533a56824c7e08",
+    "workflow-orchestrator/src/adapters/resource-broker.ts": "9f44569051a3f6ee9af66fe224d5c68bf15a22f8335790bc652f26aa19a54fb9",
+    "workflow-orchestrator/src/adapters/tool-runner.ts": "6cf57951c3d0a8589073f1b590792d92fc3f55052c313a47a06e5b3753c43c98",
+    "workflow-orchestrator/src/core/cognitive.ts": "bd01a8fe9d8f10beadf0974c3df973aaf87fb7520c704867829613032303fdd6",
+    "workflow-orchestrator/src/core/ddd.ts": "2a28074a4eef3353724ecade15be7feb2f99d5f61f206ae91a3ef258172329d1",
+    "workflow-orchestrator/src/core/index.ts": "302aefcc7cda40eabddfcb4e5cf9538d47e966df5c2e14c938366967a6a9ed64",
+    "workflow-orchestrator/src/core/pm-planner.ts": "3ae434cc99f922d1f6f20920dca691d086dd8b9827c5a14e86097fd705728247",
+    "workflow-orchestrator/src/core/policy.ts": "cdcbee377424a538b3009a0f73ffac82302059d864edf3250d200fd3757589b6",
+    "workflow-orchestrator/src/core/presets.ts": "fe8394af211e33dd9ec61b20134b7c99bd01b2a91caaf4f1ec86c5fd340dd561",
+    "workflow-orchestrator/src/core/spec-parser.ts": "a42c36965f8e655ea5161932ea5a2014559b71ac5966c80724da13ddc621cd71",
+    "workflow-orchestrator/src/core/telemetry.ts": "7532f2c8c63dbe88cb3251e57bcaeb1a185600bc08ce06bbeeb06c027b35c60d",
+    "workflow-orchestrator/src/core/trial-simulator.ts": "1cfcf636a3fa4914c613a96d4003360419e07ee391ec22e54213cd2e4c4a4398",
+    "workflow-orchestrator/src/core/twin-graph.ts": "ad8925c157cf30464e75cde1886cbec2a874d5064ee20d7838aa04ca9b4deca2",
+    "workflow-orchestrator/src/core/validator.ts": "d36d5e04151ce93e1c5fb257627f3ac1c8b4085b0d33a180b6040ba2ef400ce5",
+    "workflow-orchestrator/src/electron/main.ts": "960361b651c7688259cb57b6cbab80d766b4ce905ca61dbb9e21db30a7eeef61",
+    "workflow-orchestrator/src/electron/preload.ts": "608935f2c4dc51d7ed5e9c1421ce5cfcfd499c4159174918e8cb718c69a0e0cd",
+    "workflow-orchestrator/src/engines/certifier.ts": "5aaebc0df49b1a8e5bb77e276c1f793e3c590a8d02a649710d728a5a8d3a8d84",
+    "workflow-orchestrator/src/engines/dreaming.ts": "679c9907ba3f2bd3f83b233d4669748993e00a7aa9e0e6aaee96d508b8b9ae21",
+    "workflow-orchestrator/src/engines/index.ts": "74e7a319f96c37d051ea91bdf89bb028dba7ca514e539e7cee4c276449171ec8",
+    "workflow-orchestrator/src/engines/orchestrator.ts": "4573c493c14d8ec7f472a4dee4581da040853e0a7e6ce52b13765d6f2d896962",
+    "workflow-orchestrator/src/engines/planner.ts": "825cbad35c5a04a5e6da03724d285957e6c6d5ec2411633bf3f7dc34fee4b523",
+    "workflow-orchestrator/src/engines/pm-agent.ts": "9d99e61010d7e6277e2db0fedd9d7c83ef0b7de125c2cc4cae2b7e3e12ba039c",
+    "workflow-orchestrator/src/engines/workflow-handler.ts": "b2e6d49f29fd07582c70c8206a23c065f35a477719dcab4c4f0ac6aa3fa7e9dd",
+    "workflow-orchestrator/src/sandbox/contracts.ts": "e4c7f28e38b629b728c1dac51f92abb5933fd82e4e2365890d59a5254d52b6f9",
+    "workflow-orchestrator/src/sandbox/git-worktree.ts": "6e8695047b8758f9a1f8dae33634a1ab05b34e4ff0d876b8e12188ea531a0f8a",
+    "workflow-orchestrator/src/sandbox/index.ts": "d16d2918ed4babf8669304390cc3d8b7b3851222866faf0982d3ec40ba6f531f",
+    "workflow-orchestrator/src/sandbox/process-runner.ts": "237f75fd72b4664e072a3509c3247adabb1fee8c8fd0c19988d74adadaa3ef3d",
+    "workflow-orchestrator/src/server/http-router.ts": "cc8ce5099ec79262238102078d720b8b0800e2958c65a0400f136d9dabe9ae5c",
+    "workflow-orchestrator/src/server/index.ts": "e650f700700b3fe027ef3fcdaed95e7c8ee6abbd842be3f3499ee48b5096c14c",
+    "workflow-orchestrator/src/server/runtime.ts": "7e55f30a5b71d769b5afb99921d63d1c35fefe07dd62885cffa2a374109b744c",
+    "workflow-orchestrator/src/server/secret-vault.ts": "23cfd2349ef34866af1c875f22e30fc62dd0486b4dab3b4b92bd5bb40166b185",
+    "workflow-orchestrator/src/shared/api.ts": "3aad208593a5a60520711a49a2a1d632366d0f15e33c10e1b640b43479d2b1a1",
+    "workflow-orchestrator/src/shared/errors.ts": "91e0f2db595e7e853115c7de8c354032b8d01d460528fddf5660dbafc42ef628",
+    "workflow-orchestrator/src/shared/types.ts": "5fc4aac3dcc250a44a1b5fcc02475cbc5558cfaeee51b4074f061252b07d7ad7",
+    "workflow-orchestrator/src/shared/validation.ts": "6b3eb7ee7e320f16672a83e2e02fb1db3bc806abb663cc18383b948b61cfc99a",
+    "workflow-orchestrator/src/store/database.ts": "5b23da16049611e6ea0dc8ec044417979940b0aae07c2b67436f5f6487c8f8a8",
+    "workflow-orchestrator/src/store/index.ts": "774af77c12575263124051c10f60e505d05cd3c9797532925c48cceb72aae91e",
+    "workflow-orchestrator/src/store/schema.ts": "dc49820fddb30fb880dceb02eb6c09f2c25e41089d2e529bba251385bc474c11",
+    "workflow-orchestrator/tsconfig.json": "3cb0b87d8b51c80367b25186c88255b129241221747108446cbb19b6fa8d51f4",
+    "workflow-orchestrator/tsconfig.renderer.json": "eda4c120ab487763a5f1734f26e03f944c66a9907cb63cce0a8c88cb47de6c1e",
+    "workflow-orchestrator/verify/fullstack-smoke.verify.ts": "772f9f8711e93b6a8623990e2abeacf826d054d9d92b096038d33ab88566ffe7",
+    "workflow-orchestrator/verify/orchestrator-and-sandbox.verify.ts": "44af7016aeb6c356e81e214e3e409c6ca574a3c41ef2dd028da0859d1befc5cd",
+    "workflow-orchestrator/verify/planner-and-validator.verify.ts": "6765d36ee265bc9a25362d9651ecf468db7db70f22aab0f0ac54c219e77714ee"
+  },
+  "localFixes": {
+    "software-design/src/handoff.ts": {
+      "sha256": "c7c79130468de96a64b594d5ff3fb45e6a635fe0522d89e668e75f4747823b34",
+      "reason": "正式交接支持严格 DeepSeek PM；事务外完成模型规划，事务内重验确认稿、源提交和回执并原子写入，保留结构化路径与幂等回执。；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
+    },
+    "software-design/verify/handoff.test.ts": {
+      "sha256": "817bed19698d0cf4f4ea61dd3346c04f7f6d3b55f8cf07ef0e4542e75614f9f6",
+      "reason": "新增正式 PM 协议夹具，验证模型、JSON、60000ms、三次错误反馈与耗尽拒绝、事务外网络、FR/AC/模块覆盖、并发幂等和源提交漂移回滚；不冒充 live 验收。；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
+    },
+    "workflow-orchestrator/renderer/src/api/client.ts": {
+      "sha256": "69c263b9168e610b2028bf2e890ef97ec128ba905fb9099efee3479c2eec5efb",
+      "reason": "正式交接客户端传递显式 deepseek/structural PM 模式。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+    },
+    "workflow-orchestrator/src/shared/api.ts": {
+      "sha256": "87e5448ac9247c633c32692145b36a065d7d48fe0fbe4509c51ca72438902c3c",
+      "reason": "密钥接口增加兼容的可选 memory/persistent 保存方式。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+    },
+    "requirements-engineering/README.md": {
+      "sha256": "767d54ca9cb4776392ad79d61c88f1d7d24e28f98bcaeea41b0ff938e5b4a9a7",
+      "reason": "说明当前 DeepSeek 模型配置、密钥存放和真实运行方式。"
+    },
+    "requirements-engineering/src/agents.ts": {
+      "sha256": "65247124da4212b05719b3f49ab4a9ef0ca66f80f6c2775d994b0fdaa9a15e4b",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "requirements-engineering/src/pipeline.ts": {
+      "sha256": "2176fb492f99b1fa75b1966a188fdcdfb7329bf5338a493c7454f8c4b47a4132",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
+    },
+    "requirements-engineering/verify/hama.test.ts": {
+      "sha256": "3526c77c6fde514ab2a69633648203cce7e03d7838170fe7f84e350d2c47e922",
+      "reason": "保留既有需求工程、门禁及工具预算测试；将纯文本必须失败的旧断言替换为当前要求的有界纠正后保底落盘，检查精确文件内容、modifiedFiles 与透明记录。"
+    },
+    "workflow-orchestrator/src/adapters/contracts.ts": {
+      "sha256": "267eeea93db9d9d02a8a9e57b77d88a5c3dd333dce1b2dc22044fa4001684a9d",
+      "reason": "新增可选的内部 JSON 输出请求选项，不修改公开 HTTP API。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
+    },
+    "workflow-orchestrator/src/adapters/native-api.ts": {
+      "sha256": "5804d2f8b79ea527e0a48d6b280f5a2910ed0fd34c7e2d87480146d0d704180c",
+      "reason": "保留既有工具预算、中文文案及离线行为；首轮强制写入、无工具回合有界纠正、参数与路径纠错；模型有文本但未写文件时在 fileScope 内确定性落盘并明确记录适配器行为，仍须通过后续门禁。正式 PM 可指定单次传输；Hub 对已识别 HAMA/设计外层重试传入单次传输，OpenAI/Anthropic 均遵循上限，其他调用保持原重试默认值。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+    },
+    "requirements-engineering/src/service.ts": {
+      "sha256": "8bf7d1ed07b84556e55559c038bbf62573138e7410f186ed5f81d31a327746f6",
+      "reason": "Clear active blockers when a human resolves the bound issue; retain prior discussion artifacts.；中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "requirements-engineering/src/contracts.ts": {
+      "sha256": "e6d62baade6d7bd3b1d53baf71497bca5d52b21c23a0314e9a2ca074bea28c81",
+      "reason": "Type the existing persisted humanDecision link on an issue; no JSON schema relaxation."
+    },
+    "workflow-orchestrator/renderer/src/App.tsx": {
+      "sha256": "694defdcf40bdddba58bf3421a17a3b2d5e380e7dfaf30260993eb53f955a7fa",
+      "reason": "新增与五主视图平级的独立调试页面及直接访问入口，保留原有导航顺序。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/renderer/src/views/WorkflowsView.tsx": {
+      "sha256": "0d9bffda6bdbfdaa9f3c3589ca2cfe98fa1cb4ddc28c15c0ad7245baa9825d1d",
+      "reason": "将独立调试按钮改为前往独立页面，保留总览及原导入功能。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/core/spec-parser.ts": {
+      "sha256": "ecb68ba927716e4c9d2589077cecff820cc4ca63c407bb9f214acd61e9c35491",
+      "reason": "A 支持 PM goalSpec JSON 与真实 HAMA PRD 编号/验收归属；拒绝无法识别的结构，调试副本不创建正式交接凭据。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/renderer/src/views/RequirementsView.tsx": {
+      "sha256": "bc841e1620533863c5efa314be7c45f744ce4d5d763d116c36daac8753891494",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/renderer/src/views/requirements.css": {
+      "sha256": "be4ba1c2be2f24d5c5eea91193f85f00f3bff865afeb7919a1d3e522f25303eb",
+      "reason": "按实际角色与能力给任务着色，联动图例、分配矩阵和节点定位；独立页面布局适配。"
+    },
+    "workflow-orchestrator/renderer/src/components/TwinGraphCanvas.tsx": {
+      "sha256": "dab8af5eb32c041a0a85ddbcea2fe032561545d1bd25f3a463cf7ce7efe925b9",
+      "reason": "按实际角色与能力给任务着色，联动图例、分配矩阵和节点定位；独立页面布局适配。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/core/pm-planner.ts": {
+      "sha256": "e8a80413f4f81c4b49ef0bff0ede4c0aeef3e8640f73d1fbb2db7b0cbe440a0f",
+      "reason": "D 导出任务输入输出、依赖、验证、人工门禁和分批执行顺序；Mermaid 使用无冲突 ID 与转义标签。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+    },
+    "workflow-orchestrator/verify/planner-and-validator.verify.ts": {
+      "sha256": "a20b6fdc25a13edf9cf23d16fe88fbed2f2b80f089c9d6fd470e9dfbb1e07c7a",
+      "reason": "A/D 新增真实 PRD/PM JSON 导入保真、非法输入、纯文本与可落地方案导出回归；保留全部旧断言。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。校验中文内置示例与原版的模块分层、需求优先级及验收命令语义一致。"
+    },
+    "software-design/src/generator.ts": {
+      "sha256": "436f87292c77e57de4e4d3b28df5c996709b0f9878e9894eb744439726cc5a93",
+      "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。设计正文单次调用超时统一为用户要求的 60000ms。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
+    },
+    "workflow-orchestrator/src/adapters/index.ts": {
+      "sha256": "dbf69ba8019d4ac5200dec4a51a3852d3dce5e07893a61ff6989f09830125004",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。按持久化 HAMA 工作流身份及既有设计节点识别有外层三次重试的文本调用，仅这些调用关闭内层重试，普通 JSON 文本请求不变。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+    },
+    "workflow-orchestrator/src/adapters/resource-broker.ts": {
+      "sha256": "52f4abec1de81ff88702ef5cb953b8444d4b6dcf293a88695900b0026b71cfb3",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/engines/pm-agent.ts": {
+      "sha256": "209368abf77e47c4fb724b892fba0ec3745aaad310b888ff4f4cd3a744a294fb",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。复用 hybrid PM 增加严格 DeepSeek 分支：固定 deepseek-flash、JSON、60 秒、三次反馈校验，覆盖失败显式拒绝且不回退。；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
+    },
+    "software-design/src/design-validation.ts": {
+      "sha256": "b39311b2fd0b4492630763e543adea0bcc5fd999b7c0ca05ab09bc3cebc92a69",
+      "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。"
+    },
+    "software-design/verify/design-generation.test.ts": {
+      "sha256": "885c41e7905a9cb725219b36eb6546589b35e0e698bf54c1b758411fc4c8c5e2",
+      "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。新增本地 HTTP 协议计数：设计的 HTTP/断连/结构错误及混合纠错最多三次、60000ms/JSON 配置；HAMA 外层请求最多三次且反馈具体结构错误；无外层普通 JSON 调用保留两次传输。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
+    },
+    "workflow-orchestrator/src/engines/orchestrator.ts": {
+      "sha256": "aa80cab02a06cb7e91bdb2abf9df0911b9513c2f268cd5f1cce0218909ae2c72",
+      "reason": "保留批准需求、验收标准和中文提示；仅对原生执行节点缺少交付文件自动重试一次，记录纠正提示并累计用量，沿用取消信号且不修改人工门禁与暂停恢复语义。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；产物一键打开预览与AC横幅：快照时打包浏览器预览页、新增预览站点路由、产物面板加打开按钮。"
+    },
+    "requirements-engineering/src/demo.ts": {
+      "sha256": "a898ccffb67d0d1a024631ca4b74d80037e5ddb317da169564c115f434239314",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "requirements-engineering/src/markdown.ts": {
+      "sha256": "7bc5f35bde079c7635f09724994640e70ef35772efb8fcbecfe1b7fac21d62d7",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "requirements-engineering/src/schema.ts": {
+      "sha256": "a7afc9106c521883347726b36c391b13fc6b6cb4b5e596adc4fddf9157e0a9c3",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "software-design/design-spec-template.md": {
+      "sha256": "bc53a2ac6c00eb76da400611dd4010d47a61fad8a5233cda002b5d239c499e5e",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "software-design/src/service.ts": {
+      "sha256": "037feba320597fb354e25fe9788babdeb9d928cfc178efe46e4fad038c6e5d25",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/renderer/index.html": {
+      "sha256": "0009abf04e8b9a7ffa9328a5eb8d5be0a288b03c6f30a31b201c09bc5f6c83ab",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/renderer/src/components/DesignHandoffPanel.tsx": {
+      "sha256": "aadb74902e6b6a7fbf0094987e8cf6ce08b73aec6625bfe79a3d74867d2d2d39",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。正式交接页面默认选择严格真实 DeepSeek PM，保留显式结构化选项。；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
+    },
+    "workflow-orchestrator/renderer/src/components/DesignReviewPanel.tsx": {
+      "sha256": "0c5e7e0ac0c4175217b291b6267b01c15ad4f60a61b8bf151d15fcac2be0ffa8",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/renderer/src/components/DesignStart.tsx": {
+      "sha256": "1910a5b9b1ae219fe45a8ade0b450726aa002a9944369fcbf00464d9ce3f16db",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
+    },
+    "workflow-orchestrator/renderer/src/i18n.ts": {
+      "sha256": "09d3d6e6243d29d87d421731dacabd40480635a3077b37d10dd1fdf76008deb5",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+    },
+    "workflow-orchestrator/renderer/src/views/CapabilitiesView.tsx": {
+      "sha256": "ef150a272a938f5c1f193f8dad9ccb2f58a127a1f80802d8586b8013db37f6b6",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。模型池增加仅本次运行内存保存选择，明确清除与服务重启语义，并传入现有密钥接口。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
+    },
+    "workflow-orchestrator/renderer/src/views/WorkstationView.tsx": {
+      "sha256": "2eddda43c5fb2e09e726dc17a53c97c49f80b8c2843ba1e9096f96406edf8088",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+    },
+    "workflow-orchestrator/src/adapters/acp-client.ts": {
+      "sha256": "40f2864e9ab55883b6508932ab0bb8f906a4bcc9d070ecfff5ff764fd507d892",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/adapters/cli-stream.ts": {
+      "sha256": "82b26d4ecc770882d2cd89f5975d33a2ccc122ee42ddf2dbbfd1e6e1d907a37e",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/adapters/tool-runner.ts": {
+      "sha256": "5f9be5916490dcf8c87b96b8685fb1dc96b2a157d12af4e6803093e7d745d795",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/core/cognitive.ts": {
+      "sha256": "170a7ac352e0856b9bf9f543ee2f064a4f66daa8cad6ed93cb816210b317670a",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/core/ddd.ts": {
+      "sha256": "bfdca846b2b1e65c3bbb0ac4cfbd1dd9ce66da4ce922ce17ce3ce25e11d6fefb",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/core/policy.ts": {
+      "sha256": "78736d368f1dcbb08413f42b23c3d1699398a1655a152a2d005a8bbed51d6871",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/core/presets.ts": {
+      "sha256": "3c8bd05d0231a64c77bb49faf3e94f4b547ec09388ef582fa6dd27205d7d7285",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/core/trial-simulator.ts": {
+      "sha256": "2efed060aad575486f70aecfc72d770eb63fa5a4409d9f3417bd45036a2eadac",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/core/twin-graph.ts": {
+      "sha256": "2a420995e6d5f8f50d4429adb4652d9a4f2a39a81f95716d84ba62ce1444e92f",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/core/validator.ts": {
+      "sha256": "9b4c66f05693bd53c42ca8b160ccba5eb6fb02b15b569e7e70e7e346a0cb6ae3",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/engines/certifier.ts": {
+      "sha256": "d3ba7fce606e82397f82db9da53e7ff90517c9cacbe86ff90e143c469aa25a69",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+    },
+    "workflow-orchestrator/src/engines/dreaming.ts": {
+      "sha256": "5acab5b191e7ca36c8f9baee8feec2ca142b3b9f190724474b2db4949d0e74e8",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/engines/planner.ts": {
+      "sha256": "faf823b186d2a0a774eaf46a63125eb6aa9af2d45cfa4097dbe9294498e543fd",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。正式 PM 预规划复用 hybrid 和原工作流持久化，异步网络结束后返回同步提交步骤供交接事务使用。；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
+    },
+    "workflow-orchestrator/src/sandbox/git-worktree.ts": {
+      "sha256": "bdee59c6f82a3b14622e6ddeea25b91a1277ee3de0596dc1d7cab42aef41ace7",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/sandbox/process-runner.ts": {
+      "sha256": "150e2e39fba92aee6be0f9ce08e48cb4086755a0b93a614b99b9f05ecb82c2f2",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+    },
+    "workflow-orchestrator/src/server/http-router.ts": {
+      "sha256": "10b9bf611a6be4d3bab60c5956d0a186d73d90dc7a3f17780aba1b8aa6689d10",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。等待正式异步 PM 交接并校验、传递密钥 memory/persistent 保存方式。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；产物一键打开预览与AC横幅：快照时打包浏览器预览页、新增预览站点路由、产物面板加打开按钮。"
+    },
+    "workflow-orchestrator/src/server/secret-vault.ts": {
+      "sha256": "e09cb383404ff4cd9853c3dee70318b0d5042a8997e35cba72ec1873bff14b6c",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。内存覆盖值与磁盘集合隔离，其他提供商保存不夹带内存值；空内存值屏蔽旧值直到重启，状态不输出密钥片段。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
+    },
+    "workflow-orchestrator/src/shared/errors.ts": {
+      "sha256": "1c4eeb1bf8ee4ce2b9b049af83d8a5b65e29a54f8f86bdb6deaa6dc13e023ac9",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/shared/validation.ts": {
+      "sha256": "b7adbb722f2e726091443f3e172c38e9fb99bb30a3d1fbe8940b672083429d6f",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+    },
+    "workflow-orchestrator/src/store/database.ts": {
+      "sha256": "582939d148d2ce4580e4e20f09c8c177daef10ca75cc1c9cde500cb0e30332be",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+    },
+    "workflow-orchestrator/src/store/schema.ts": {
+      "sha256": "78c41d86e95964687b0ab2d40f339831b208ebb3609e6fad7b025a3071fa6f70",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/verify/fullstack-smoke.verify.ts": {
+      "sha256": "ae7fd2d8e250c62f41295177824e2f9c3e996ccc425ef78c9b0d41536a19c063",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/verify/orchestrator-and-sandbox.verify.ts": {
+      "sha256": "0518bc6e8ddf010f35c776c1feb083d43e92e8b28bbad735d39b44b56ae685dc",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "software-design/src/design-schema.ts": {
+      "sha256": "505e72b58c46b128cfd56711e99d190d98ce574a40116c4e071763a0ccdef67a",
+      "reason": "；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
+    },
+    "workflow-orchestrator/src/shared/types.ts": {
+      "sha256": "31dd0e0b616af05d75d45750ad036d4c9e6d3ba610cbd2dd5983ac5cfdd63e45",
+      "reason": "；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+    },
+    "workflow-orchestrator/renderer/src/views/RunsAuditView.tsx": {
+      "sha256": "b19fb09aebf9b6b3b73a739b8927ab3df4a75a4eb630e5dc6fe5dd56103f4aaa",
+      "reason": "真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+    },
+    "workflow-orchestrator/src/core/telemetry.ts": {
+      "sha256": "c3f2b9c148869e84fd8ecfa1680330b6b8a48675aac2bdbe7fd62e823d4e22e0",
+      "reason": "真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+    },
+    "workflow-orchestrator/src/sandbox/contracts.ts": {
+      "sha256": "71bff856cdda2dc47e4c91d6d0095f0d0c6c73c57e2940b100902286dcead3dd",
+      "reason": "真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+    },
+    "workflow-orchestrator/src/server/runtime.ts": {
+      "sha256": "d04891bba9fe361e2fec6fe93841003b087fada40504e8e71b7b0a9798e0f309",
+      "reason": "真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+    },
+    "workflow-orchestrator/scripts/build.mjs": {
+      "sha256": "442c6367b44961d426ba284ae0cd0bd5f3e711e96a5fcf6455d93cd354efa605",
+      "reason": "产物预览：esbuild 标记为服务端打包 external，由产物管理器运行时动态加载生成预览页；不改依赖声明。"
+    },
+    "workflow-orchestrator/package.json": {
+      "sha256": "34d9a971d494f6541146a691a7197edc8a05c84c6fc21f4d69909ff5c12d0b1a",
+      "reason": "electron 依赖升级 ^44.5.1→^44.12.2（2026-12-10 19:23 本机 npm 安装时修改，先于本次会话）；其余内容与参考一致。"
+    },
+    "workflow-orchestrator/package-lock.json": {
+      "sha256": "a7ae2c04a553bae84e7d1f070b4c0a90478ef6ee47a808db0ca0788a3080b839",
+      "reason": "随 electron 升级 ^44.5.1→^44.12.2 重写的锁文件（2026-12-10 19:23 本机 npm 安装时修改，先于本次会话）。"
+    }
+  },
+  "localAdditions": {
+    "software-design/verify/secret-memory.test.ts": {
+      "sha256": "81b01ad3fe5cb1b606d2599f7268cbcf5cabbcc10f2a1440924beae9dc5e66f6",
+      "reason": "假密钥验证内存不落盘、其他提供商保存隔离、清除与重启、旧磁盘配置兼容，以及 HTTP/数据库输出不含内存密钥。"
+    },
+    "workflow-orchestrator/verify/live-selection-ui.fixture.tsx": {
+      "sha256": "825370af036d28ca71158c89cb1cc5db77b06e570c57051170734d2fea165acc",
+      "reason": "用实际 React 组件渲染检查内存/持久化密钥和正式 DeepSeek/结构化 PM 选择控件及说明。"
+    },
+    "workflow-orchestrator/verify/live-selection-ui.verify.ts": {
+      "sha256": "10ff919cdd6f0e2b799ab7127313c373cc910a14f9dfebbad1fd69f9551c05ee",
+      "reason": "由现有 verify:gates 自动发现，使用 renderer JSX 配置运行真实页面组件渲染回归。"
+    },
+    "workflow-orchestrator/verify/native-api-deliverable.verify.ts": {
+      "sha256": "4f61bd367f9a597483b57a317d57c767b107dbe0333fd6d99791180f0676a576",
+      "reason": "通过真实本地 HTTP 工具循环验证纯文本保底、reasoning、JSON/路径纠错、取消与范围约束、离线和只读行为，以及独立第二部分整图完成和有界自动重试；由现有 verify:gates 自动发现并纳入 check。"
+    },
+    "workflow-orchestrator/renderer/src/views/IndependentDebugView.tsx": {
+      "sha256": "2e7d57c09927a95750d10d2e98273c84454ef25104ab09a5664b140d2fbd5b65",
+      "reason": "用户明确要求独立第二部分视图；复用现有 API、TwinGraphCanvas 与工作流持久化。；补齐中文本地化展示。"
+    },
+    "workflow-orchestrator/renderer/src/components/ProductPanel.tsx": {
+      "sha256": "d34bd473665295262a9c1c65b8b8168c21bd593221ef069965bd700063ed5c13",
+      "reason": "产物一键打开预览与AC横幅：产物面板新增打开预览按钮，manifest 增加 previewPath。"
+    },
+    "workflow-orchestrator/src/adapters/agent-coder.ts": {
+      "sha256": "62f6be97d5e40ec8f590fd5d203fe42aa7ba8eda5744bc4fccf87bffa6fcfd78",
+      "reason": "真实编码执行桥：新增 headless 编码执行器、并发限制、超时取消和健康探测。"
+    },
+    "workflow-orchestrator/src/engines/agent-prompt.ts": {
+      "sha256": "f484b490059f4a58fb8b4b94859f735996a7f925555df46a8cfd5b2a19006fa5",
+      "reason": "真实编码执行桥：新增内嵌完整角色定义、任务契约、需求与失败反馈的自包含提示词。"
+    },
+    "workflow-orchestrator/src/engines/product-manager.ts": {
+      "sha256": "4a0b77631feb9ca49003deddd20cb21be40f945d7c0656a8bff0e6322cb4be82",
+      "reason": "产物一键打开预览与AC横幅：快照生成浏览器预览入口（esbuild打包或HTML直用）、预览站点读取与横幅注入。"
+    },
+    "workflow-orchestrator/verify/agent-coder-bridge.verify.ts": {
+      "sha256": "cabcaaa09ae177ff2029b8d53b720dcba16172b0e0625ea88e63451d4f7a0811",
+      "reason": "真实编码执行桥：新增提示词、执行重试、超时并发、HTTP 产物、端到端与编排脚本回归。"
+    }
+  }
+}

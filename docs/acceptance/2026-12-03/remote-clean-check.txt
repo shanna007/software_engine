@@ -1,0 +1,101 @@
+
+> bpq@0.2.0 check
+> node scripts/check.mjs
+
+PASS: 137 reference files checked against 472cd7a5891a1a1bd22247a53197c78dc637d452, with 23 documented local fixes; 1 explicitly hashed additions; no unregistered subsystem source files.
+
+> workflow-orchestrator@0.2.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.renderer.json --noEmit
+
+
+> workflow-orchestrator@0.2.0 build
+> node scripts/build.mjs
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 51 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/renderer/index.html                   0.68 kB │ gzip:   0.42 kB
+dist/renderer/assets/index-BYPgbSNK.css   25.82 kB │ gzip:   5.21 kB
+dist/renderer/assets/index-GPLZ1ai6.js   593.40 kB │ gzip: 180.03 kB │ map: 2,440.83 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 259ms
+
+> workflow-orchestrator@0.2.0 verify:gates
+> node scripts/run-verify.mjs
+
+
+>>> Running verification gate: fullstack-smoke.verify.ts
+[PASS] fullstack-smoke: HTTP Bearer Auth + SSE + PRD->Trial->Version->Run + Static Bundle
+
+>>> Running verification gate: orchestrator-and-sandbox.verify.ts
+[PASS] orchestrator-and-sandbox: Worktree + HumanGate + GhostNode + Rework + Constitution + Cleanup
+
+>>> Running verification gate: planner-and-validator.verify.ts
+[PASS] planner-and-validator: DesignSpec Modules + Customization + DDD Guard + Export + Capsule
+
+ALL VERIFICATION GATES PASSED.
+(node:74137) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ demo requires human gates, resumes after restart, and publishes immutable versions (317.618292ms)
+▶ agent output failures expose validation details and corrected retries can continue
+  ✔ agenda (95.341292ms)
+  ✔ critique (88.658125ms)
+  ✔ schema (85.348792ms)
+  ✔ source (86.520708ms)
+  ✔ json (83.147125ms)
+  ✔ recovery (112.096667ms)
+  ✔ integration-recovery (128.934ms)
+  ✔ integration-invalid (76.878667ms)
+✔ agent output failures expose validation details and corrected retries can continue (758.515042ms)
+✔ HTTP model adapter, selective A/B/C rework, technical retry, and structured baseline handoff (667.665417ms)
+▶ persistent blocking reviews exhaust the shared budget and route integration defects locally
+  ✔ issue-blocking (114.665875ms)
+  ✔ coverage (112.441125ms)
+  ✔ integration-technical (119.99675ms)
+  ✔ human-resolution (158.012833ms)
+  ✔ review-contract (113.796667ms)
+  ✔ zero-budget (83.7175ms)
+✔ persistent blocking reviews exhaust the shared budget and route integration defects locally (703.478208ms)
+✔ answered issue blockers are not asked again after selective rework; new blockers still require a decision (269.384542ms)
+✔ queued model calls can time out without leaking resource slots (0.521166ms)
+✔ a hanging real HTTP transport is aborted and releases the model slot (114.559041ms)
+✔ native workers can inspect six turns then write; summary without files is a failure (20.375375ms)
+(node:74138) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ published PRD → generated design → confirmed revision → real PM receipt across projects and baseline revisions (1311.958542ms)
+(node:74139) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ reference validation locates AC gaps, NFR coverage, unsafe paths, overlapping writes, assumptions and dependency failures (10.790125ms)
+✔ real no-tool model adapter and HTTP generation: new CLI, existing service, failed attempts and feedback retry (326.212833ms)
+(node:74140) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ baseline digest, approval references and AC provenance reject corrupt input (23.693542ms)
+✔ committed inventory, conceptual drafts, failures, immutable source facts and recovery (439.172583ms)
+(node:74141) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ canonical hash, durable review, technical rework, rollback, immutable history and cross-baseline lineage (289.955208ms)
+✔ HTTP revisions: adoption, concurrent stale decisions, blockers, concept commit binding and reopening after host restart (320.5645ms)
+(node:74142) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ atomic HTTP handoff: failed ledger write rolls back all PM artifacts; concurrent retries commit once, broadcast after commit, and recover after source drift/restart (914.353458ms)
+✔ missing reports and input mismatches keep a pending ledger; queries recover the original workflow without another import (426.317875ms)
+(node:74143) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ legacy confirmed snapshots project without changing frozen body, digest or confirmation Markdown (3.292791ms)
+✔ design checks validate their source and ownership; changes require a new confirmed digest (2.0965ms)
+✔ HTTP PM input preserves original IDs, priority projection, cross-module NFR, contracts and check provenance without creating workflows (379.972459ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3228.407458
