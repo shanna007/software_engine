@@ -19,6 +19,7 @@ const ENV_FALLBACK: Readonly<Record<string, string>> = {
   deepseek: 'DEEPSEEK_API_KEY',
   openai: 'OPENAI_API_KEY',
   anthropic: 'ANTHROPIC_API_KEY',
+  aliyun: 'DASHSCOPE_API_KEY',
 };
 
 export class HostSecretVault {

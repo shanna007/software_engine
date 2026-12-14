@@ -152,14 +152,26 @@ function GateForm({lang, gate, view, disabled, submit}: {
   const [action, setAction] = useState<DecisionInput['action'] | ''>('');
   const [feedback, setFeedback] = useState('');
   const [scope, setScope] = useState<DecisionInput['scope']>('local');
-  const [issue, setIssue] = useState('');
+  const [issueIds, setIssueIds] = useState<string[]>([]);
   const board = dataOf<{issues: Issue[]}>(view.artifacts, 'issue_board');
   const target = view.artifacts.find(a => a.id === gate.target.id);
   const questions = gate.kind === 'clarification' ? (target?.data as {intake: Intake} | undefined)?.intake.questions : undefined;
+  const proposal = dataOf<Proposal>(view.artifacts, 'proposal');
+  const latestProposal = view.artifacts.findLast(a => a.kind === 'proposal');
+  const currentEvaluations = view.artifacts.filter(a => a.kind === 'evaluation' &&
+    (a.data as {proposal?: {id: string}}).proposal?.id === latestProposal?.id);
+  const findings = currentEvaluations.flatMap(a => {
+    const review = (a.data as {review: Evaluation}).review;
+    const dimension = dimensions[a.subject as keyof typeof dimensions];
+    return review.findings.map(f => ({...f, dimension: dimension?.name ?? a.subject}));
+  });
   const needsFeedback = action !== 'approve' && action !== 'confirm';
+  const canSelectIssues = (action === 'request_changes' && (gate.kind !== 'confirmation' || scope === 'proposal')) || action === 'retry_review';
+  const toggleIssue = (id: string, checked: boolean) => setIssueIds(current =>
+    checked ? [...new Set([...current, id])] : current.filter(value => value !== id));
   return <form className="card hama-card hama-stack hama-gate" onSubmit={event => {
     event.preventDefault();
-    if (action) submit({actor, feedback, action, scope, issueIds: issue ? [issue] : [],
+    if (action) submit({actor, feedback, action, scope, issueIds,
       targetId: gate.target.id, targetHash: gate.target.hash});
   }}>
     <div className="hama-row"><h2>{gateTitles(lang)[gate.kind]}</h2><span className="tag tag-amber">v{gate.target.revision}</span></div>
@@ -168,27 +180,63 @@ function GateForm({lang, gate, view, disabled, submit}: {
       <li key={row.id}>{row.question} {row.reason}</li>)}</ul>}
     {gate.kind === 'conditions' && <p>{tr(lang, "待处理条件：", "Pending conditions: ")}{view.decisions.findLast(d =>
       d.targetId === gate.target.id && d.action === 'conditional_approve')?.feedback}</p>}
-    {target && <Details title={tr(lang, "查看此审批绑定的工件", "Inspect artifact bound to this approval")} data={target.data} />}
+
+    {proposal && <section className="hama-feedback-context">
+      <div className="hama-row"><h3>{tr(lang, '本轮候选方案', 'Current candidate proposal')}</h3>
+        {latestProposal && <span className="tag">v{latestProposal.revision}</span>}</div>
+      <p>{proposal.summary}</p>
+      {proposal.goals.length > 0 && <div><strong>{tr(lang, '目标', 'Goals')}</strong><ul>{proposal.goals.map((item, i) => <li key={i}>{item}</li>)}</ul></div>}
+      {proposal.approach.length > 0 && <div><strong>{tr(lang, '技术 / 实施路径', 'Approach')}</strong><ul>{proposal.approach.map((item, i) => <li key={i}>{item}</li>)}</ul></div>}
+      {proposal.scope.length > 0 && <div><strong>{tr(lang, '方案范围', 'Scope')}</strong><ul>{proposal.scope.map(item =>
+        <li key={item.key}><b>{item.title}</b> · {item.decision}</li>)}</ul></div>}
+      {(proposal.risks.length > 0 || proposal.unresolved.length > 0) && <div className="hama-proposals">
+        {proposal.risks.length > 0 && <div><strong>{tr(lang, '已识别风险', 'Identified risks')}</strong><ul>{proposal.risks.map((item, i) => <li key={i}>{item}</li>)}</ul></div>}
+        {proposal.unresolved.length > 0 && <div><strong>{tr(lang, '未决事项', 'Open questions')}</strong><ul>{proposal.unresolved.map((item, i) => <li key={i}>{item}</li>)}</ul></div>}
+      </div>}
+    </section>}
+
+    {findings.length > 0 && <section className="hama-feedback-context">
+      <div className="hama-row"><h3>{tr(lang, '本轮评价与修改建议', 'Evaluation findings and recommendations')}</h3>
+        <span className="tag">{findings.length} {tr(lang, '项发现', 'findings')}</span></div>
+      {findings.map((finding, index) => <article className="hama-finding" key={`${finding.dimension}-${index}`}>
+        <div className="hama-row"><strong>{finding.problem}</strong><span className={`tag ${['blocking', 'veto'].includes(finding.severity) ? 'tag-amber' : ''}`}>{formatDisplayValue(lang, finding.severity)}</span></div>
+        <p className="hama-muted">{finding.dimension} · {formatDisplayValue(lang, finding.category)}</p>
+        <p>{finding.reason}</p>
+        {finding.evidence.length > 0 && <p><strong>{tr(lang, '证据：', 'Evidence: ')}</strong>{finding.evidence.join('、')}</p>}
+        <p><strong>{tr(lang, '修改建议：', 'Recommendation: ')}</strong>{finding.recommendation}</p>
+        {finding.owner && <p className="hama-muted">{tr(lang, '建议责任方：', 'Suggested owner: ')}{finding.owner}{finding.verification ? ` · ${tr(lang, '验证方式：', 'Verification: ')}${finding.verification}` : ''}</p>}
+      </article>)}
+    </section>}
+
+    {target && <Details title={tr(lang, "查看此审批绑定的工件原始数据", "Inspect raw artifact bound to this approval")} data={target.data} />}
     <div className="hama-fields">
       <label>{tr(lang, "审批人", "Reviewer")}<input required maxLength={120} value={actor} onChange={event => setActor(event.target.value)} /></label>
-      <label>{tr(lang, "决定", "Decision")}<select required value={action} onChange={event => setAction(event.target.value as DecisionInput['action'])}>
+      <label>{tr(lang, "决定", "Decision")}<select required value={action} onChange={event => {setAction(event.target.value as DecisionInput['action']); setIssueIds([]);}}>
         <option value="">{tr(lang, "选择决定", "Select a decision")}</option>
         {gate.options.map(option => <option key={option} value={option}>{labels(lang)[option]}</option>)}
       </select></label>
       {gate.kind === 'confirmation' && action === 'request_changes' && <label>{tr(lang, "变更范围", "Change scope")}<select value={scope}
-        onChange={event => setScope(event.target.value as DecisionInput['scope'])}>
+        onChange={event => {setScope(event.target.value as DecisionInput['scope']); setIssueIds([]);}}>
         <option value="local">{tr(lang, "局部文字或验收", "Local wording or acceptance criteria")}</option><option value="proposal">{tr(lang, "方案方向或重大约束", "Solution direction or major constraints")}</option>
       </select></label>}
-      {((action === 'request_changes' && (gate.kind !== 'confirmation' || scope === 'proposal')) || action === 'retry_review') && board &&
-        <label>{tr(lang, "相关议题", "Related issue")}<select value={issue} onChange={e => setIssue(e.target.value)}>
-          <option value="">{tr(lang, "使用评价建议或全量讨论", "Use review suggestions or discuss all issues")}</option>
-          {board.issues.map(row => <option value={row.id} key={row.id}>{row.title}</option>)}
-        </select></label>}
     </div>
-    <label>{needsFeedback ? tr(lang, "原因、答复或核验证据", "Reason, answer or verification evidence") : tr(lang, "审批意见（可选）", "Approval feedback (optional)")}
-      <textarea rows={3} value={feedback} required={needsFeedback} maxLength={6000} onChange={e => setFeedback(e.target.value)} />
+    {canSelectIssues && board && <fieldset className="hama-issue-picker">
+      <legend>{tr(lang, '选择需要处理的议题（可多选）', 'Select issues to address (multiple)')}</legend>
+      <p className="hama-muted">{tr(lang, '不选择议题时，系统沿用现有逻辑，根据评价建议或全量讨论确定返工范围。', 'If no issue is selected, the existing workflow determines the rework scope from review suggestions or all issues.')}</p>
+      <div className="hama-issue-options">{board.issues.map(row => <label key={row.id} className="hama-issue-option">
+        <input type="checkbox" checked={issueIds.includes(row.id)} onChange={event => toggleIssue(row.id, event.target.checked)} />
+        <span><strong>{row.title}</strong><small>{issueLabels(lang)[row.state]} · {row.owner}</small></span>
+      </label>)}</div>
+      {issueIds.length > 0 && <button type="button" className="btn" onClick={() => setIssueIds([])}>{tr(lang, '清空选择', 'Clear selection')} ({issueIds.length})</button>}
+    </fieldset>}
+    <label>{needsFeedback ? tr(lang, "整体修改意见 / 原因 / 答复或核验证据", "Overall revision instructions / reason / response or verification evidence") : tr(lang, "审批意见（可选）", "Approval feedback (optional)")}
+      <textarea rows={4} value={feedback} required={needsFeedback} maxLength={6000} onChange={e => setFeedback(e.target.value)}
+        placeholder={tr(lang, '请明确指出需要修改什么、期望达到什么结果，以及不能改变的约束。', 'Describe what should change, the expected outcome, and constraints that must remain unchanged.')} />
     </label>
-    <button className="btn btn-primary hama-start" disabled={disabled || !action}>{tr(lang, "记录人工决定", "Record human decision")}</button>
+    <div className="hama-row hama-feedback-footer">
+      <p className="hama-muted">{tr(lang, '提交后将沿用现有返工流程，反馈会进入后续 Agent 的上下文。', 'After submission, feedback enters the existing rework flow and is passed into subsequent Agent context.')}</p>
+      <button className="btn btn-primary hama-start" disabled={disabled || !action || (needsFeedback && !feedback.trim())}>{tr(lang, "提交人工决定", "Submit human decision")}</button>
+    </div>
   </form>;
 }
 
@@ -297,6 +345,199 @@ function Discussions({view, lang}: {view: RunView; lang: UiLang}) {
   </section>;
 }
 
+
+type ProposalSectionKey = keyof Proposal;
+const proposalSections: Array<{key: ProposalSectionKey; zh: string; en: string}> = [
+  {key: 'summary', zh: '方案摘要', en: 'Summary'},
+  {key: 'goals', zh: '目标', en: 'Goals'},
+  {key: 'approach', zh: '技术 / 实施路径', en: 'Approach'},
+  {key: 'scope', zh: '方案范围', en: 'Scope'},
+  {key: 'outOfScope', zh: '范围外事项', en: 'Out of scope'},
+  {key: 'constraints', zh: '约束条件', en: 'Constraints'},
+  {key: 'tradeoffs', zh: '权衡取舍', en: 'Trade-offs'},
+  {key: 'risks', zh: '风险', en: 'Risks'},
+  {key: 'unresolved', zh: '未决事项', en: 'Open questions'},
+  {key: 'businessRules', zh: '业务规则', en: 'Business rules'},
+  {key: 'externalDependencies', zh: '外部依赖', en: 'External dependencies'},
+];
+
+type ProposalChange = {status: 'added' | 'removed' | 'changed'; before: string; after: string};
+function proposalValue(value: unknown): string {
+  if (typeof value === 'string') return value;
+  if (value === undefined || value === null) return '';
+  return JSON.stringify(value, null, 2);
+}
+function compareProposalValue(before: unknown, after: unknown): ProposalChange[] {
+  if (JSON.stringify(before) === JSON.stringify(after)) return [];
+  if (Array.isArray(before) && Array.isArray(after)) {
+    const beforeCounts = new Map<string, number>();
+    const afterCounts = new Map<string, number>();
+    before.forEach(value => {const key = proposalValue(value); beforeCounts.set(key, (beforeCounts.get(key) ?? 0) + 1);});
+    after.forEach(value => {const key = proposalValue(value); afterCounts.set(key, (afterCounts.get(key) ?? 0) + 1);});
+    const removed: string[] = [];
+    const added: string[] = [];
+    for (const [key, count] of beforeCounts) {
+      for (let i = 0; i < Math.max(0, count - (afterCounts.get(key) ?? 0)); i++) removed.push(key);
+    }
+    for (const [key, count] of afterCounts) {
+      for (let i = 0; i < Math.max(0, count - (beforeCounts.get(key) ?? 0)); i++) added.push(key);
+    }
+    return [
+      ...removed.map(value => ({status: 'removed' as const, before: value, after: ''})),
+      ...added.map(value => ({status: 'added' as const, before: '', after: value})),
+    ];
+  }
+  return [{status: 'changed', before: proposalValue(before), after: proposalValue(after)}];
+}
+
+function ProposalComparison({artifacts, lang}: {artifacts: Artifact[]; lang: UiLang}) {
+  const proposals = artifacts.filter(a => a.kind === 'proposal') as Artifact<Proposal>[];
+  const latest = proposals.at(-1);
+  const previous = proposals.slice(0, -1);
+  const [baselineId, setBaselineId] = useState('');
+  useEffect(() => {
+    if (previous.length && !previous.some(item => item.id === baselineId)) {
+      setBaselineId(previous.at(-1)!.id);
+    }
+  }, [latest?.id, previous.length, baselineId]);
+  if (!latest || previous.length === 0) return null;
+  const baseline = previous.find(item => item.id === baselineId) ?? previous.at(-1)!;
+  const oldProposal = baseline.data;
+  const newProposal = latest.data;
+  const changes = proposalSections.map(section => ({
+    ...section,
+    entries: compareProposalValue(oldProposal[section.key], newProposal[section.key]),
+  })).filter(section => section.entries.length > 0);
+  const counts = changes.reduce((total, section) => {
+    for (const entry of section.entries) total[entry.status]++;
+    return total;
+  }, {added: 0, removed: 0, changed: 0});
+  return <section className="hama-version-compare">
+    <div className="hama-row">
+      <div>
+        <h3>{tr(lang, '方案版本差异', 'Proposal version comparison')}</h3>
+        <p className="hama-muted">{tr(lang, '逐项比较候选方案内容，确认本轮反馈是否落实。', 'Compare proposal sections to verify whether the latest feedback was addressed.')}</p>
+      </div>
+      <label className="hama-version-select">{tr(lang, '对比基准', 'Compare against')}
+        <select value={baseline.id} onChange={event => setBaselineId(event.target.value)}>
+          {previous.map(item => <option key={item.id} value={item.id}>
+            {`v${item.revision} · ${new Date(item.createdAt).toLocaleString()}`}
+          </option>)}
+        </select>
+      </label>
+    </div>
+    <div className="hama-version-summary">
+      <span className="tag">{`v${baseline.revision} → v${latest.revision}`}</span>
+      <span className="tag tag-green">{tr(lang, `新增 ${counts.added}`, `Added ${counts.added}`)}</span>
+      <span className="tag tag-amber">{tr(lang, `移除 ${counts.removed}`, `Removed ${counts.removed}`)}</span>
+      <span className="tag">{tr(lang, `变更 ${counts.changed}`, `Changed ${counts.changed}`)}</span>
+    </div>
+    {changes.length === 0 ? <p className="hama-muted">{tr(lang, '两个版本的方案内容完全一致。', 'The two proposal versions are identical.')}</p> :
+      changes.map(section => <article className="hama-version-section" key={section.key}>
+        <h4>{lang === 'ZH' ? section.zh : section.en}</h4>
+        {section.entries.map((entry, index) => <div className="hama-version-change" key={`${entry.status}-${index}`}>
+          <span className={`hama-change-label is-${entry.status}`}>
+            {entry.status === 'added' ? tr(lang, '新增', 'Added') : entry.status === 'removed' ? tr(lang, '移除', 'Removed') : tr(lang, '修改前', 'Before')}
+          </span>
+          {entry.status !== 'added' && <pre>{entry.before}</pre>}
+          {entry.status === 'changed' && <span className="hama-change-label is-added">{tr(lang, '修改后', 'After')}</span>}
+          {entry.status !== 'removed' && <pre>{entry.after}</pre>}
+        </div>)}
+      </article>)}
+  </section>;
+}
+
+
+function FeedbackTrace({view, lang}: {view: RunView; lang: UiLang}) {
+  const reworkDecisions = view.decisions.filter(d => ['request_changes', 'retry_review'].includes(d.action));
+  const proposals = view.artifacts.filter(a => a.kind === 'proposal') as Artifact<Proposal>[];
+  if (reworkDecisions.length === 0) return null;
+  const rows = reworkDecisions.map(decision => {
+    const next = proposals.find(p =>
+      new Date(p.createdAt).getTime() >= new Date(decision.decidedAt).getTime());
+    const linked = next ? next.data.scope.flatMap(item => item.issueIds) : [];
+    const matched = decision.issueIds.filter(issueId => linked.includes(issueId));
+    const state = !next ? 'pending' : decision.issueIds.length === 0 ? 'manual' :
+      matched.length === decision.issueIds.length ? 'linked' : matched.length > 0 ? 'partial' : 'unlinked';
+    return {decision, next, matched, state};
+  });
+  const stateText: Record<string, [string, string]> = {
+    pending: ['尚无后续方案', 'No follow-up proposal yet'],
+    manual: ['需人工核验（未指定议题）', 'Manual review needed (no issues selected)'],
+    linked: ['所选议题均关联到后续方案', 'All selected issues linked to follow-up proposal'],
+    partial: ['部分议题关联到后续方案', 'Some selected issues linked to follow-up proposal'],
+    unlinked: ['未发现所选议题关联', 'No selected issue links found'],
+  };
+  return <section className="card hama-card hama-stack hama-p2-panel">
+    <div className="hama-row"><h2>{tr(lang, '反馈落实追踪', 'Feedback fulfillment tracking')}</h2>
+      <span className="tag">{rows.length} {tr(lang, '条返工反馈', 'rework decisions')}</span></div>
+    <p className="hama-muted">{tr(lang,
+      '根据人工决定与后续方案的议题关联自动追踪。议题关联不代表反馈已被完整采纳，请结合版本差异人工核验。',
+      'Automatically tracks issue links between human rework decisions and later proposals. Issue linkage does not prove that feedback was fully implemented; verify it against the version diff.')}</p>
+    {rows.map(({decision, next, matched, state}) => <article className="hama-p2-row" key={decision.id}>
+      <div className="hama-row">
+        <strong>{labels(lang)[decision.action]} · {decision.gateKind === 'confirmation' ? 'PRD' : tr(lang, '方案', 'Proposal')} v{decision.targetRevision}</strong>
+        <span className={`tag ${state === 'linked' ? 'tag-green' : state === 'unlinked' ? 'tag-amber' : ''}`}>
+          {tr(lang, stateText[state]?.[0] ?? '待核验', stateText[state]?.[1] ?? 'Pending review')}
+        </span>
+      </div>
+      <p className="hama-muted">{decision.actor} · {new Date(decision.decidedAt).toLocaleString()}</p>
+      <p>{decision.feedback || tr(lang, '未填写文字反馈', 'No written feedback')}</p>
+      {decision.issueIds.length > 0 && <p className="hama-muted">
+        {tr(lang, '指定议题：', 'Selected issues: ')}{decision.issueIds.join('、')}
+        {next && ` · ${tr(lang, '已关联：', 'Linked: ')}${matched.join('、') || tr(lang, '无', 'None')}`}
+      </p>}
+      <p className="hama-muted">{next
+        ? tr(lang, `对应后续方案：v${next.revision}（${new Date(next.createdAt).toLocaleString()}）`,
+          `Follow-up proposal: v${next.revision} (${new Date(next.createdAt).toLocaleString()})`)
+        : tr(lang, '尚未生成高于目标版本的后续方案。', 'No proposal newer than the target revision has been generated yet.')}</p>
+    </article>)}
+  </section>;
+}
+
+function EvaluationTrend({artifacts, lang}: {artifacts: Artifact[]; lang: UiLang}) {
+  const proposals = artifacts.filter(a => a.kind === 'proposal') as Artifact<Proposal>[];
+  const rows = proposals.map(proposal => {
+    const reports = artifacts.filter(a => a.kind === 'evaluation' &&
+      (a.data as {proposal?: {id: string}}).proposal?.id === proposal.id);
+    const reviews = reports.map(a => (a.data as {review: Evaluation}).review);
+    return {
+      proposal, reviewers: reviews.length,
+      findings: reviews.reduce((sum, review) => sum + review.findings.length, 0),
+      blocking: reviews.reduce((sum, review) => sum + review.findings.filter(f =>
+        ['blocking', 'veto'].includes(f.severity)).length, 0),
+      verdicts: reviews.map(review => review.verdict),
+    };
+  }).filter(row => row.reviewers > 0);
+  if (rows.length === 0) return null;
+  const latest = rows.at(-1)!;
+  const previous = rows.at(-2);
+  const delta = (value: number, old: number) => value - old;
+  return <section className="card hama-card hama-stack hama-p2-panel">
+    <div className="hama-row"><h2>{tr(lang, '多角色评价变化', 'Evaluation trend')}</h2>
+      <span className="tag">{rows.length} {tr(lang, '个已评价版本', 'reviewed versions')}</span></div>
+    {previous && <div className="hama-version-summary">
+      <span className="tag">{`v${previous.proposal.revision} → v${latest.proposal.revision}`}</span>
+      <span className={`tag ${delta(latest.blocking, previous.blocking) < 0 ? 'tag-green' : delta(latest.blocking, previous.blocking) > 0 ? 'tag-amber' : ''}`}>
+        {tr(lang, '阻断/否决发现变化：', 'Blocking/veto findings: ')}{delta(latest.blocking, previous.blocking) > 0 ? '+' : ''}{delta(latest.blocking, previous.blocking)}
+      </span>
+      <span className="tag">{tr(lang, '全部发现变化：', 'All findings: ')}{delta(latest.findings, previous.findings) > 0 ? '+' : ''}{delta(latest.findings, previous.findings)}</span>
+    </div>}
+    <p className="hama-muted">{tr(lang,
+      '发现数量减少不必然代表质量提升；需同时查看评价结论、问题内容及版本差异。',
+      'Fewer findings do not necessarily mean better quality; review verdicts, finding details and version diffs together.')}</p>
+    <div className="hama-p2-table">
+      {rows.map(row => <div className="hama-p2-metric" key={row.proposal.id}>
+        <strong>v{row.proposal.revision}</strong>
+        <span>{tr(lang, '评价角色', 'Reviews')}: {row.reviewers}</span>
+        <span>{tr(lang, '发现总数', 'Findings')}: {row.findings}</span>
+        <span>{tr(lang, '阻断/否决', 'Blocking/veto')}: {row.blocking}</span>
+        <span>{tr(lang, '结论', 'Verdicts')}: {row.verdicts.map(v => verdicts(lang)[v]).join('、')}</span>
+      </div>)}
+    </div>
+  </section>;
+}
+
 function Evaluations({artifacts, lang}: {lang: UiLang; artifacts: Artifact[]}) {
   const proposal = dataOf<Proposal>(artifacts, 'proposal');
   if (!proposal) return null;
@@ -309,6 +550,7 @@ function Evaluations({artifacts, lang}: {lang: UiLang; artifacts: Artifact[]}) {
     <div className="hama-row"><h2>{tr(lang, "候选方案 v", "Candidate proposal v")}{current.revision}</h2>{report && <span className="tag">{verdicts(lang)[report.verdict]}</span>}</div>
     <p>{proposal.summary}</p>
     <Details title={tr(lang, "当前方案的范围、技术路径、风险和未决事项", "Current scope, approach, risks and open items")} data={proposal} />
+    <ProposalComparison artifacts={artifacts} lang={lang} />
     <h3>{tr(lang, "独立评价", "Independent evaluation")}</h3>
     {reports.map(a => {
       const dim = dimensions[a.subject as keyof typeof dimensions];
@@ -456,6 +698,8 @@ export function RequirementsView({lang, refreshTick, providers, workspaces, onOp
             if (gate) void action(async () => setView(await orchApi.decideHamaGate(id, gate.id, body)));
           }} />}
           <Evaluations lang={lang} artifacts={selected.artifacts} />
+          <FeedbackTrace view={selected} lang={lang} />
+          <EvaluationTrend artifacts={selected.artifacts} lang={lang} />
           <Discussions key={id} view={selected} lang={lang} />
           {activePrd && <section className="card hama-card hama-stack">
             <div className="hama-row"><h2>{baseline ? tr(lang, `已确认基线 v${baseline.revision}`, `Confirmed baseline v${baseline.revision}`) : tr(lang, `待确认产品需求文档 v${activePrd.revision}`, `PRD pending confirmation v${activePrd.revision}`)}</h2>

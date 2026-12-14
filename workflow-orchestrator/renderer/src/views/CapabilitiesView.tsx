@@ -46,6 +46,7 @@ export function CapabilitiesView(props: CapabilitiesViewProps): ReactElement {
   const [doctor, setDoctor] = useState<DoctorReportDto | null>(null);
   const [apiKeyDraft, setApiKeyDraft] = useState<Record<string, string>>({});
   const [keyStorage, setKeyStorage] = useState<Record<string, 'persistent' | 'memory'>>({});
+  const [baseUrlDraft, setBaseUrlDraft] = useState<Record<string, string>>({});
 
   // Inline sovereignSoul editor
   const [editingSoulId, setEditingSoulId] = useState<string | null>(null);
@@ -124,6 +125,39 @@ export function CapabilitiesView(props: CapabilitiesViewProps): ReactElement {
       await onRefresh();
     } catch (err) {
       setErrMsg(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSaveProviderBaseUrl = async (
+  providerId: string,
+  ): Promise<void> => {
+    const baseUrl = baseUrlDraft[providerId]?.trim();
+
+    if (!baseUrl) {
+      setErrMsg('API Base URL 不能为空');
+      return;
+    }
+
+    setBusy(true);
+    setErrMsg(null);
+
+    try {
+      await orchApi.setProviderSecret(providerId, {
+        baseUrl,
+      });
+
+      await onRefresh();
+
+      setBaseUrlDraft(prev => ({
+        ...prev,
+        [providerId]: '',
+      }));
+    } catch (err) {
+      setErrMsg(
+        err instanceof Error ? err.message : String(err),
+      );
     } finally {
       setBusy(false);
     }
@@ -781,6 +815,28 @@ export function CapabilitiesView(props: CapabilitiesViewProps): ReactElement {
                   }}
                 >
                   {p.baseUrl} · {p.models.map(m => m.id).join(', ')}
+                </div>
+                <div className="provider-base-url">
+                  <label>API Base URL</label>
+
+                  <input
+                    type="text"
+                    value={baseUrlDraft[p.id] ?? p.baseUrl}
+                    onChange={event =>
+                      setBaseUrlDraft(prev => ({
+                        ...prev,
+                        [p.id]: event.target.value,
+                      }))
+                    }
+                    placeholder="请输入 API Base URL"
+                  />
+
+                  <button
+                    onClick={() => void handleSaveProviderBaseUrl(p.id)}
+                    disabled={busy}
+                  >
+                    保存 API 地址
+                  </button>
                 </div>
                 <div style={{display: 'flex', gap: 6, marginTop: 8}}>
                   <input

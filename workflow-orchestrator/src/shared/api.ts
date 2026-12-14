@@ -261,8 +261,13 @@ export interface RegisterCapabilityRequest {
   >;
 }
 
+// export interface UpdateProviderSecretRequest {
+//   readonly apiKey: string;
+//   readonly storage?: 'persistent' | 'memory';
+//   readonly baseUrl?: string;
+// }
 export interface UpdateProviderSecretRequest {
-  readonly apiKey: string;
+  readonly apiKey?: string;
   readonly storage?: 'persistent' | 'memory';
   readonly baseUrl?: string;
 }

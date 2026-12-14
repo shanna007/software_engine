@@ -1034,7 +1034,21 @@ export class OrchestratorHttpServer {
         if (rec['storage'] !== undefined && rec['storage'] !== 'memory' && rec['storage'] !== 'persistent') {
           throw new OrchestratorError('VALIDATION_ERROR', '密钥保存方式无效');
         }
-        this.vault.setApiKey(providerId, optString(rec, 'apiKey', '', 512), rec['storage'] === 'memory' ? 'memory' : 'persistent');
+        // this.vault.setApiKey(providerId, optString(rec, 'apiKey', '', 512), rec['storage'] === 'memory' ? 'memory' : 'persistent');
+        // if (rec['baseUrl']) {
+        //   this.store.updateProviderBaseUrl(
+        //     providerId,
+        //     reqString(rec, 'baseUrl', 512),
+        //   );
+        // }
+        if (Object.prototype.hasOwnProperty.call(rec, 'apiKey')) {
+          this.vault.setApiKey(
+            providerId,
+            optString(rec, 'apiKey', '', 512),
+            optString(rec, 'storage', 'persistent', 32) as 'persistent' | 'memory',
+          );
+        }
+
         if (rec['baseUrl']) {
           this.store.updateProviderBaseUrl(
             providerId,
