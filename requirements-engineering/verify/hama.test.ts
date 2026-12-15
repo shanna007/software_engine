@@ -12,6 +12,7 @@ import type {AgentRequest, Operation} from '../src/agents.ts';
 import {campusResponder} from '../src/demo.ts';
 import {renderPrd} from '../src/markdown.ts';
 import {hash} from '../src/repository.ts';
+import {assessConvergence, deduplicateBlockers, normalizeDiscussionText} from '../src/convergence.ts';
 import type {DesignInputDraft, WorkspaceInventory} from '../../software-design/src/contracts.ts';
 
 type Runtime = Awaited<ReturnType<typeof createOrchestratorRuntime>>;
