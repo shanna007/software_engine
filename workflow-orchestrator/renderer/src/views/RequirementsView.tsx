@@ -288,6 +288,15 @@ function Discussions({view, lang}: {view: RunView; lang: UiLang}) {
           {stateName(issue.state)} · {issue.round} {tr(lang, '轮', 'rounds')}</span></summary>
         <p className="hama-muted">{tr(lang, '责任角色', 'Owner')}: {roleName(issue.owner)} · {tr(lang, '状态轨迹', 'State history')}: {states.map(stateName).join(' → ')}</p>
         {issue.pendingDecisionBy && <p>{tr(lang, '等待裁决', 'Awaiting decision')}: {issue.pendingDecisionBy}</p>}
+        {issue.convergence && <p className="hama-muted">
+          {tr(lang, '收敛控制', 'Convergence')}: {
+            issue.convergence.reason === 'core_goal_satisfied' ? tr(lang, '核心目标已满足', 'Core goal satisfied')
+              : issue.convergence.reason === 'explicit_blocker' ? tr(lang, '存在明确阻断项', 'Explicit blocker')
+              : issue.convergence.reason === 'discussion_budget_exhausted' ? tr(lang, '讨论轮数已达上限', 'Discussion budget exhausted')
+              : issue.convergence.reason === 'no_substantive_progress' ? tr(lang, '连续讨论无实质进展', 'No substantive progress')
+              : tr(lang, '继续讨论', 'Discussion continues')
+          } · {tr(lang, '停滞轮数', 'Stagnant rounds')}: {issue.convergence.stagnantRounds}
+        </p>}
         {issue.blockers.map((b, i) => <p className="hama-finding" key={i}>{b}</p>)}
         {history.map((artifact, index) => {
           const d = artifact.data;
