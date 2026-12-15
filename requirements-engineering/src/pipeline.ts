@@ -8,6 +8,7 @@ import {
   type Proposal, type StartInput,
 } from './contracts.ts';
 import {hash, reference, type HamaRepository} from './repository.ts';
+import {assessConvergence, deduplicateBlockers} from './convergence.ts';
 import {SchemaError} from './schema.ts';
 
 export interface Board {
@@ -237,6 +238,7 @@ export class HamaPipeline {
         for (const blocker of decidedIssue?.blockers ?? []) answered.set(questionKey(blocker), decision);
       }
     }
+    conclusion = {...conclusion, blockers: deduplicateBlockers(conclusion.blockers)};
     const repeated = conclusion.blockers.filter(blocker => answered.has(questionKey(blocker)));
     const freshBlockers = [...new Set(conclusion.blockers.filter(blocker => !answered.has(questionKey(blocker))))];
     const reusedDecision = repeated.length > 0 && freshBlockers.length === 0
@@ -245,10 +247,23 @@ export class HamaPipeline {
       ...(reusedDecision ? {state: 'resolved', candidate: reusedDecision.feedback,
         rationale: '沿用已记录的人工答复；本轮未提出新的阻塞问题。'} : {})};
 
+    const convergence = assessConvergence({
+      previous: previous ? {candidate: previous.data.conclusion.candidate, blockers: previous.data.conclusion.blockers} : undefined,
+      candidate: conclusion.candidate, blockers: conclusion.blockers, round: cycleRound,
+      maxRounds: this.input.maxDiscussionRounds, state: conclusion.state,
+    });
+    // Persist unchanged-round count on the issue so the controller survives process restarts.
+    const stagnantRounds = convergence.decision === 'continue' &&
+      issue.convergence?.candidateFingerprint === convergence.candidateFingerprint &&
+      JSON.stringify(issue.convergence.blockerKeys) === JSON.stringify(convergence.blockerKeys)
+      ? issue.convergence.stagnantRounds + 1 : convergence.stagnantRounds;
+    const controlled = stagnantRounds >= 2 && convergence.decision === 'continue'
+      ? {...convergence, stagnantRounds, decision: 'needs_human' as const, reason: 'no_substantive_progress' as const}
+      : {...convergence, stagnantRounds};
     const draft = this.stage('proposal_drafts', {issueId: issue.id, round, drafts, updated: conclusion.candidate}, issue.id);
     const discussion = this.stage('discussion', {round, issueId: issue.id, proposals: reference(draft), critiques, conclusion}, issue.id);
     const nextIssue: Issue = {...issue, round, cycleRound, state: conclusion.state, blockers: conclusion.blockers,
-      discussion: reference(discussion), pendingDecisionBy: null,
+      discussion: reference(discussion), pendingDecisionBy: null, convergence: controlled,
       ...(reusedDecision?.action === 'resolve_issue' ? {state: 'escalated', humanDecision: reusedDecision.id} : {})};
     const artifacts: Artifact[] = [draft, discussion];
     const priorRound = this.db.latest<Rework>(this.id, 'rework', `A-${issue.id}`);
@@ -262,7 +277,7 @@ export class HamaPipeline {
       artifacts.push(this.stage('dependency_map', noteDependencyCycles({...dependency.data, relations})));
     }
 
-    const needsHuman = conclusion.state === 'blocked' || (conclusion.state !== 'resolved' && cycleRound >= this.input.maxDiscussionRounds);
+    const needsHuman = controlled.decision === 'needs_human';
     if (needsHuman) {
       nextIssue.state = 'blocked';
       nextIssue.pendingDecisionBy = '人类项目负责人';
@@ -275,7 +290,7 @@ export class HamaPipeline {
       return this.result('议题需要人工裁决', artifacts,
         this.wait('discussion', nextBoard, `请裁决议题「${issue.title}」并记录原因：${freshBlockers.join('；') || conclusion.rationale}`, ['resolve_issue', 'reject']));
     }
-    if (conclusion.state !== 'resolved') {
+    if (controlled.decision === 'continue') {
       artifacts.push(this.stage('rework', {loop: 'A', round, reason: conclusion.rationale, actor: 'Moderator',
         from: reference(discussion), target: 'discuss', issueIds: [issue.id]} satisfies Rework, `A-${issue.id}`));
       return this.result('继续讨论当前议题', artifacts, {repeatFrom: 'discuss'});
