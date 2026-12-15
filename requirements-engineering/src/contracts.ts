@@ -112,6 +112,7 @@ export interface Issue extends AgendaIssue {
   pendingDecisionBy: string | null;
   discussion?: ArtifactRef<'discussion'>;
   humanDecision?: string;
+  convergence?: import('./convergence.ts').ConvergenceState;
 }
 
 export interface ArtifactRef<K extends string = string> {
