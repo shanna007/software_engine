@@ -248,18 +248,15 @@ export class HamaPipeline {
         rationale: '沿用已记录的人工答复；本轮未提出新的阻塞问题。'} : {})};
 
     const convergence = assessConvergence({
-      previous: previous ? {candidate: previous.data.conclusion.candidate, blockers: previous.data.conclusion.blockers} : undefined,
+      previous: previous ? {
+        candidate: previous.data.conclusion.candidate,
+        blockers: previous.data.conclusion.blockers,
+        stagnantRounds: issue.convergence?.stagnantRounds ?? 0,
+      } : undefined,
       candidate: conclusion.candidate, blockers: conclusion.blockers, round: cycleRound,
       maxRounds: this.input.maxDiscussionRounds, state: conclusion.state,
     });
-    // Persist unchanged-round count on the issue so the controller survives process restarts.
-    const stagnantRounds = convergence.decision === 'continue' &&
-      issue.convergence?.candidateFingerprint === convergence.candidateFingerprint &&
-      JSON.stringify(issue.convergence.blockerKeys) === JSON.stringify(convergence.blockerKeys)
-      ? issue.convergence.stagnantRounds + 1 : convergence.stagnantRounds;
-    const controlled = stagnantRounds >= 2 && convergence.decision === 'continue'
-      ? {...convergence, stagnantRounds, decision: 'needs_human' as const, reason: 'no_substantive_progress' as const}
-      : {...convergence, stagnantRounds};
+    const controlled = convergence;
     const draft = this.stage('proposal_drafts', {issueId: issue.id, round, drafts, updated: conclusion.candidate}, issue.id);
     const discussion = this.stage('discussion', {round, issueId: issue.id, proposals: reference(draft), critiques, conclusion}, issue.id);
     const nextIssue: Issue = {...issue, round, cycleRound, state: conclusion.state, blockers: conclusion.blockers,
