@@ -601,6 +601,46 @@ test('answered issue blockers are not asked again after selective rework; new bl
   } finally {await runtime.stop(); fake.closeAllConnections(); await new Promise<void>(resolve => fake.close(() => resolve())); temporary.remove();}
 });
 
+
+test('P4 convergence controller deduplicates blockers and normalizes equivalent text', async () => {
+  assert.equal(normalizeDiscussionText(' 容量，并发？ '), normalizeDiscussionText('容量 并发'));
+  assert.deepEqual(deduplicateBlockers(['容量并发待核实', ' 容量并发待核实？ ', '', '账号复用']), [
+    '容量并发待核实', '账号复用',
+  ]);
+});
+
+test('P4 convergence controller stops after two stagnant rounds and records a reportable reason', async () => {
+  const first = assessConvergence({candidate: '基础番茄钟：开始、暂停、结束', blockers: ['无关键阻塞'], round: 1,
+    maxRounds: 5, state: 'discussing'});
+  assert.equal(first.decision, 'continue');
+  const second = assessConvergence({previous: {candidate: '基础番茄钟：开始、暂停、结束',
+    blockers: ['无关键阻塞'], stagnantRounds: first.stagnantRounds},
+    candidate: '基础番茄钟：开始、暂停、结束', blockers: ['无关键阻塞'], round: 2,
+    maxRounds: 5, state: 'discussing'});
+  assert.equal(second.decision, 'needs_human');
+  assert.equal(second.reason, 'no_substantive_progress');
+  assert.equal(second.stagnantRounds, 2);
+});
+
+test('P4 convergence controller converges on a resolved core goal and escalates explicit blockers', async () => {
+  const resolved = assessConvergence({candidate: '基础番茄钟可开始、暂停和结束', blockers: [],
+    round: 1, maxRounds: 5, state: 'resolved'});
+  assert.equal(resolved.decision, 'converged');
+  assert.equal(resolved.reason, 'core_goal_satisfied');
+  const blocked = assessConvergence({candidate: '候选方案', blockers: ['核心目标无法实现'],
+    round: 1, maxRounds: 5, state: 'blocked'});
+  assert.equal(blocked.decision, 'needs_human');
+  assert.equal(blocked.reason, 'explicit_blocker');
+});
+
+test('P4 convergence controller hands control to the human when the discussion budget is exhausted', async () => {
+  const result = assessConvergence({candidate: '候选方案', blockers: [],
+    round: 3, maxRounds: 3, state: 'discussing'});
+  assert.equal(result.decision, 'needs_human');
+  assert.equal(result.reason, 'discussion_budget_exhausted');
+});
+
+
 test('queued model calls can time out without leaking resource slots', async () => {
   const {ResourceSlotBroker} = await import('../../workflow-orchestrator/src/adapters/resource-broker.ts');
   const broker = new ResourceSlotBroker(1);
