@@ -5,20 +5,23 @@ export type ConvergenceReason =
   | 'core_goal_satisfied'
   | 'explicit_blocker'
   | 'discussion_budget_exhausted'
-  | 'no_substantive_progress';
+  | 'no_substantive_progress'
+  | 'active_discussion';
 
 export interface ConvergenceState {
   candidateFingerprint: string;
   blockerKeys: string[];
+  /** Number of consecutive rounds without a meaningful candidate/blocker change. */
   stagnantRounds: number;
   decision: ConvergenceDecision;
   reason: ConvergenceReason;
 }
 
 export function normalizeDiscussionText(value: string): string {
-  return value.normalize('NFKC').toLocaleLowerCase().replace(/[\\p{P}\\p{S}\\p{Z}\\s]/gu, '');
+  return value.normalize('NFKC').toLocaleLowerCase().replace(/[\p{P}\p{S}\p{Z}\s]/gu, '');
 }
 
+/** Removes empty and textually duplicate blockers while preserving the first human-readable wording. */
 export function deduplicateBlockers(blockers: readonly string[]): string[] {
   const seen = new Set<string>();
   return blockers.filter(blocker => {
@@ -30,7 +33,7 @@ export function deduplicateBlockers(blockers: readonly string[]): string[] {
 }
 
 export function assessConvergence(input: {
-  previous?: {candidate: string; blockers: readonly string[]};
+  previous?: {candidate: string; blockers: readonly string[]; stagnantRounds?: number};
   candidate: string;
   blockers: readonly string[];
   round: number;
@@ -45,10 +48,9 @@ export function assessConvergence(input: {
   const progressed = !input.previous ||
     hash(normalizeDiscussionText(input.previous.candidate)) !== candidateFingerprint ||
     JSON.stringify(previousBlockerKeys) !== JSON.stringify(blockerKeys);
-  const stagnantRounds = progressed ? 0 : 1;
+  const stagnantRounds = progressed ? 0 : (input.previous?.stagnantRounds ?? 0) + 1;
 
-  // A repeated unchanged round increments the prior persisted stagnation counter at the call site.
-  if (input.state === 'resolved' && input.blockers.length === 0) {
+  if (input.state === 'resolved' && input.candidate.trim() && input.blockers.length === 0) {
     return {candidateFingerprint, blockerKeys, stagnantRounds: 0, decision: 'converged', reason: 'core_goal_satisfied'};
   }
   if (input.state === 'blocked') {
@@ -57,5 +59,8 @@ export function assessConvergence(input: {
   if (input.round >= input.maxRounds) {
     return {candidateFingerprint, blockerKeys, stagnantRounds, decision: 'needs_human', reason: 'discussion_budget_exhausted'};
   }
-  return {candidateFingerprint, blockerKeys, stagnantRounds, decision: 'continue', reason: 'discussion_budget_exhausted'};
+  if (stagnantRounds >= 2) {
+    return {candidateFingerprint, blockerKeys, stagnantRounds, decision: 'needs_human', reason: 'no_substantive_progress'};
+  }
+  return {candidateFingerprint, blockerKeys, stagnantRounds, decision: 'continue', reason: 'active_discussion'};
 }
