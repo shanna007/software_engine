@@ -894,6 +894,8 @@ export function WorkstationView(props: WorkstationViewProps): ReactElement {
             fetchTree={orchApi.getRunProductTree}
             fetchFile={orchApi.getRunProductFile}
             downloadZip={orchApi.downloadRunProductZip}
+            verifyAcceptance={orchApi.verifyRunProductAcceptance}
+            reworkAcceptance={orchApi.reworkFailedRunProductAcceptance}
             onClose={() => setShowProduct(false)}
           />
         </div>
