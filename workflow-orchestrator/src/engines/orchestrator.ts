@@ -387,11 +387,11 @@ export class WorkflowOrchestratorEngine {
     const version = this.store.getVersion(run.versionId);
     const context = [version.goalSpec.title, version.goalSpec.goal, version.goalSpec.rawMarkdown].join(' ').toLowerCase();
     let verifyCommand = '' ;
-    if (/网页|网站|web|browser|前端|react|vue|typescript|vite/.test(context)) {
+    if (/网页|网站|web端|web app|website|browser|浏览器|前端|react|vue|typescript|vite/.test(context)) {
       verifyCommand = 'npm run build && npm test';
     } else if (/python|fastapi|django|flask/.test(context)) {
       verifyCommand = 'python -m pytest';
-    } else if (/golang|\bgo\b/.test(context)) {
+    } else if (/golang|\\bgo\\b/.test(context)) {
       verifyCommand = 'go test ./...';
     } else {
       try {
