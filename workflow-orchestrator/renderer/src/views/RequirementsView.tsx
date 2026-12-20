@@ -590,6 +590,8 @@ export function RequirementsView({lang, refreshTick, providers, workspaces, onOp
   const [history, setHistory] = useState<ApprovedRequirementsBaseline[]>([]);
   const [pendingHamaInput, setPendingHamaInput] = useState<StartInput | null>(null);
   const [targetWorkspace, setTargetWorkspace] = useState('');
+  const baselineCardRef = useRef<HTMLElement | null>(null);
+  const previousBaselineId = useRef('');
   const refresh = useRef<() => void>(() => {});
   const mutation = useRef(0);
   const actionBusy = useRef(false);
