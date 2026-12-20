@@ -396,7 +396,7 @@ export class WorkflowOrchestratorEngine {
     } else {
       try {
         const pkg = JSON.parse(readFileSync(join(run.worktreePath, 'package.json'), 'utf8')) as {scripts?: Record<string, unknown>};
-        if (typeof pkg.scripts?.build === 'string' && typeof pkg.scripts?.test === 'string') verifyCommand = 'npm run build && npm test -- --run';
+        if (typeof pkg.scripts?.build === 'string' && typeof pkg.scripts?.test === 'string') verifyCommand = 'npm run build && npm test';
         else if (typeof pkg.scripts?.test === 'string') verifyCommand = 'npm test';
       } catch { /* project scaffold is missing; the coder task below must create it */ }
     }
@@ -410,7 +410,7 @@ export class WorkflowOrchestratorEngine {
     this.store.updateRun(runId, {status: 'running', finishedAt: null});
     try {
       return this.proposeGhostNode(runId, {title: '修复未通过的 AC 验收项并重新生成产品', description,
-        executorKind: 'agent-coder', capabilityId: 'native-api', gateCommand: verifyCommand || 'npm run build && npm test -- --run',
+        executorKind: 'agent-coder', capabilityId: 'native-api', gateCommand: verifyCommand || 'npm run build && npm test',
         insertBeforeNodeId: done?.id ?? null});
     } catch (error) {
       this.store.updateRun(runId, {status: run.status, finishedAt: run.finishedAt});
