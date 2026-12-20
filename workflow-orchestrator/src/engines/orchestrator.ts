@@ -391,13 +391,13 @@ export class WorkflowOrchestratorEngine {
       verifyCommand = 'npm run build && npm test';
     } else if (/python|fastapi|django|flask/.test(context)) {
       verifyCommand = 'python -m pytest';
-    } else if (/golang|\\bgo\\b/.test(context)) {
+    } else if (/golang|\bgo\b/.test(context)) {
       verifyCommand = 'go test ./...';
     } else if (/java|spring boot|maven/.test(context)) {
       verifyCommand = 'mvn test';
     } else if (/rust|cargo/.test(context)) {
       verifyCommand = 'cargo test';
-    } else if (/\\.net|csharp|c#|asp\\.net/.test(context)) {
+    } else if (/\.net|csharp|c#|asp\.net/.test(context)) {
       verifyCommand = 'dotnet test';
     } else {
       try {
