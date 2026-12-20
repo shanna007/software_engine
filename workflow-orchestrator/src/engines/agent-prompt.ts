@@ -186,6 +186,21 @@ function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): st
     '后端必须包含明确的应用入口、依赖清单、配置样例、健康检查或可验证 API、测试和启动命令；涉及数据库时提供 schema/migration 与初始化说明。',
     '全栈项目必须分别交付前端和后端运行配置，提供 API 地址配置样例、跨域/代理说明及一条清晰的本地联调启动路径；需要多服务协同时提供 docker-compose.yml。',
   );
+  if (/python|fastapi|django|flask/.test(context)) lines.push(
+    'Python 项目必须提供 pyproject.toml 或 requirements.txt、明确的应用入口（如 main.py / app/main.py）、pytest 测试及可复制的启动命令；FastAPI 应提供可运行的 ASGI 应用和健康检查路由。',
+  );
+  if (/java|spring boot|maven/.test(context)) lines.push(
+    'Java 项目必须提供 pom.xml 或 Gradle 枌建文件、应用入口、配置样例和可执行的单元测试；README 必须给出 mvn test 与启动命令。',
+  );
+  if (/golang|go 语言/.test(context)) lines.push(
+    'Go 项目必须提供 go.mod、main.go 或 cmd 入口、可执行测试，并确保 go test ./... 与 go run . 可运行。',
+  );
+  if (/rust|cargo/.test(context)) lines.push(
+    'Rust 项目必须提供 Cargo.toml、src/main.rs 或库入口、tests 测试，并确保 cargo test 与 cargo run 可运行。',
+  );
+  if (/\\.net|csharp|c#|asp\\.net/.test(context)) lines.push(
+    '.NET 项目必须提供 .sln / .csproj、Program.cs、配置样例和 dotnet test 测试工程，并在 README 中说明 dotnet run。',
+  );
   lines.push(
     '每一条验收标准都必须对应可执行的测试或验证命令；测试名称或报告必须包含对应 AC 编号，便于逐条追踪。生成代码后必须实际执行 build 和 test，修复失败后再结束任务。',
     '允许引入完成工程所必需的常规运行依赖和开发依赖；应选择成熟、兼容的依赖并写入 package.json / 对应依赖清单，不得因避免依赖而省略脚手架。',
