@@ -52,7 +52,7 @@ function projectScaffoldFileScopes(goalSpec: GoalSpec): string[] {
   return [];
 }
 
-function ensureProjectScaffoldScopes(goalSpec: GoalSpec, report: PmDecompositionReport): PmDecompositionReport {
+export function ensureProjectScaffoldScopes(goalSpec: GoalSpec, report: PmDecompositionReport): PmDecompositionReport {
   const required = projectScaffoldFileScopes(goalSpec);
   if (required.length === 0 || report.slices.length === 0) return report;
   const targetIndex = Math.max(0, report.slices.findIndex(slice => slice.executorKind === 'agent' && slice.assignedRole !== 'evaluator'));
