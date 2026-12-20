@@ -452,7 +452,7 @@ export class ProductManager {
     };
     const manifestPath = join(runDir, 'product-manifest.json');
     if (lstatIfPresent(manifestPath)?.isSymbolicLink()) forbiddenPath();
-    writeFileSync(manifestPath, `${JSON.stringify(finalManifest, null, 2)}\n`, 'utf8');
+    writeFileSync(join(directory, 'product-manifest.json'), `${JSON.stringify(finalManifest, null, 2)}\n`, 'utf8');
     return finalManifest;
   }
 
@@ -488,7 +488,7 @@ export class ProductManager {
     const files = collectFiles(makeTree(filesDir));
     const finalManifest = {...updated, previewPath, fileCount: files.length,
       totalBytes: files.reduce((sum, file) => sum + file.size, 0)};
-    writeFileSync(join(directory, 'product-manifest.json'), `${JSON.stringify(finalManifest, null, 2)}\\n`, 'utf8');
+    writeFileSync(join(directory, 'product-manifest.json'), `${JSON.stringify(finalManifest, null, 2)}\n`, 'utf8');
     return finalManifest;
   }
 
