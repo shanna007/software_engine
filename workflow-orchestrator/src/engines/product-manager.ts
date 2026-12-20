@@ -518,6 +518,7 @@ export class ProductManager {
   ): Promise<string | null> {
     const allFiles = collectFiles(makeTree(filesDir));
     const htmlEntry =
+      allFiles.find(file => file.path === 'dist/index.html') ??
       allFiles.find(file => /(^|\/)index\.html$/i.test(file.path)) ??
       allFiles.find(file => /\.html?$/i.test(file.path));
     if (htmlEntry) {
