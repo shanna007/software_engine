@@ -14,7 +14,7 @@ import {existsSync, mkdirSync, readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {executeAgentCoder, getAgentCoderConfig, RunConcurrencyLimiter} from '../adapters/agent-coder.ts';
 import {buildAgentTaskPrompt} from './agent-prompt.ts';
-import {ProductManager} from './product-manager.ts';
+import {ProductManager, type ProductAcResult} from './product-manager.ts';
 import {buildRehydrationCapsule} from '../core/cognitive.ts';
 import {renderUbiquitousLanguageSection} from '../core/ddd.ts';
 import {
