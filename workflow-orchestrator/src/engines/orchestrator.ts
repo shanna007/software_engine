@@ -10,7 +10,7 @@
  */
 
 import {randomUUID} from 'node:crypto';
-import {existsSync, mkdirSync} from 'node:fs';
+import {existsSync, mkdirSync, readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {executeAgentCoder, getAgentCoderConfig, RunConcurrencyLimiter} from '../adapters/agent-coder.ts';
 import {buildAgentTaskPrompt} from './agent-prompt.ts';
