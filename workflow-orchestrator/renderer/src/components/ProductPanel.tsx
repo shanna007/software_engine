@@ -465,7 +465,8 @@ function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFil
             </div>
           </div>
           {tab === 'files' && <FileBrowser runId={runId} fetchTree={fetchTree} fetchFile={fetchFile} />}
-          {tab === 'acceptance' && <AcceptanceResults results={manifest.acResults} />}
+          {tab === 'acceptance' && <AcceptanceResults results={manifest.acResults} onVerify={verifyAcceptance ? () => void verifyAc() : undefined}
+            onRework={reworkAcceptance ? () => void reworkAc() : undefined} verifying={verifying} reworking={reworking} reworkStarted={reworkStarted} />}
         </>}
   </section>;
 }
