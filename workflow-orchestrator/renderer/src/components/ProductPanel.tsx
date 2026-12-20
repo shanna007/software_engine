@@ -304,7 +304,8 @@ function AcceptanceResults({results, onVerify, onRework, verifying, reworking, r
   const passed = results.filter(result => result.status === 'passed').length;
   const failed = results.filter(result => result.status === 'failed').length;
   return <div style={{display: 'grid', gap: 16, minWidth: 0}}>
-    <div style={styles.row}>
+    <div style={{...styles.row, justifyContent: 'space-between'}}>
+      <div style={styles.row}>
       <span style={{...styles.box, padding: '6px 10px', fontWeight: 600}}>
         {results.length ? `通过率 ${Math.round(passed / results.length * 100)}%（${passed}/${results.length}）` : '暂无验收结果'}
       </span>
