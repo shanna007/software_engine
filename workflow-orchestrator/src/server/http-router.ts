@@ -483,6 +483,19 @@ export class OrchestratorHttpServer {
         }
         return;
       }
+      const acceptanceVerifyMatch = /^\\/api\\/runs\\/([^/]+)\\/product\\/acceptance\\/verify$/.exec(path);
+      if (method === 'POST' && acceptanceVerifyMatch) {
+        const manifest = await this.orchestrator.verifyProductAcceptance(decodeURIComponent(acceptanceVerifyMatch[1]!));
+        this.writeJson(res, 200, manifest);
+        return;
+      }
+      const acceptanceReworkMatch = /^\\/api\\/runs\\/([^/]+)\\/product\\/acceptance\\/rework$/.exec(path);
+      if (method === 'POST' && acceptanceReworkMatch) {
+        const detail = this.orchestrator.reworkFailedAcceptance(decodeURIComponent(acceptanceReworkMatch[1]!));
+        this.writeJson(res, 200, this.withRunLiveLogs(detail));
+        return;
+      }
+
       // 产物预览：302 到站点默认文档；token 沿用查询参数，便于新标签页直接访问。
       const previewMatch = /^\/api\/products\/([^/]+)\/preview$/.exec(path);
       if (method === 'GET' && previewMatch) {
