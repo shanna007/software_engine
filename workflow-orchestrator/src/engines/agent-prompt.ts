@@ -170,7 +170,7 @@ function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): st
   if (!goalSpec) return '';
   const context = [goalSpec.title, goalSpec.goal, goalSpec.rawMarkdown, ...goalSpec.constraints].join(' ').toLowerCase();
   const isWeb = /网页|网站|web app|website|browser|浏览器|前端|react|vue|typescript|vite/.test(context);
-  const isBackend = /后端|服务端|api 服务|api server|数据库|全栈|full.?stack|backend|python|fastapi|django|flask|node(?:\\.js)?|express|nestjs|golang|java|spring boot|rust|cargo|\\.net|asp\\.net/.test(context);
+  const isBackend = /后端|服务端|api 服务|api server|数据库|全栈|full.?stack|backend|python|fastapi|django|flask|node(?:\.js)?|express|nestjs|golang|java|spring boot|rust|cargo|\.net|asp\.net/.test(context);
   if (!isWeb && !isBackend) return '';
   const lines = [
     '项目级交付约束（优先级高于一般编码便利性）：',
