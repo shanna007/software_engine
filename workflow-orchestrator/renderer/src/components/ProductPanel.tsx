@@ -310,7 +310,16 @@ function AcceptanceResults({results, onVerify, onRework, verifying, reworking, r
         {results.length ? `通过率 ${Math.round(passed / results.length * 100)}%（${passed}/${results.length}）` : '暂无验收结果'}
       </span>
       <span style={styles.muted}>通过 {passed} · 失败 {failed} · 未核验 {results.length - passed - failed}</span>
+      </div>
+      <div style={styles.row}>
+        {onVerify && <button type="button" className="btn btn-primary" style={styles.button} disabled={verifying || reworking}
+          onClick={onVerify}>{verifying ? '正在逐条验收…' : results.length && results.some(item => item.status !== 'unverified') ? '重新验收' : '开始逐条验收'}</button>}
+        {onRework && results.length > 0 && results.some(item => item.status !== 'passed') && results.some(item => Boolean(item.evidence)) &&
+          <button type="button" className="btn" style={styles.button} disabled={reworking || verifying}
+            onClick={onRework}>{reworking ? '正在安排返工…' : reworkStarted ? '已安排返工' : '根据未通过项返工'}</button>}
+      </div>
     </div>
+    {results.length > 0 && <p style={styles.muted}>交付门槛：所有 AC 必须逐条通过（100%）；缺少验收命令的项目会标记为未核验，不会被算作通过。</p>}
     {results.length > 0 && <table style={{width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse', fontSize: 12}}>
       <caption style={{textAlign: 'left', paddingBottom: 10, color: 'var(--text-muted)'}}>逐条验收记录；未核验项计入总数。</caption>
       <colgroup><col style={{width: '10%'}} /><col style={{width: '24%'}} /><col style={{width: '10%'}} /><col style={{width: '12%'}} /><col style={{width: '20%'}} /><col style={{width: '24%'}} /></colgroup>
