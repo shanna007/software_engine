@@ -393,7 +393,7 @@ export class ProductManager {
     const hasReadme = copiedFiles.some(file => file.name.toLowerCase() === 'readme.md');
     if (!hasReadme && input.goalSpec?.rawMarkdown?.trim()) {
       const sourceMarkdown = input.goalSpec.rawMarkdown.trim();
-      const quickStart = ['', '## 本地运行', '', '请先安装项目依赖，再根据项目的 package.json / pyproject.toml 执行启动命令。', '', '对于 Vite 前端项目，通常使用：', '', '```bash', 'npm install', 'npm run dev', '```', '', '生产构建通常使用 `npm run build`，测试使用 `npm test`。如项目采用其他技术栈，请以实际配置文件中的命令为准。', ''].join('\\n');
+      const quickStart = ['', '## 本地运行', '', '请先安装项目依赖，再根据项目的 package.json / pyproject.toml 执行启动命令。', '', '对于 Vite 前端项目，通常使用：', '', '```bash', 'npm install', 'npm run dev', '```', '', '生产构建通常使用 `npm run build`，测试使用 `npm test`。如项目采用其他技术栈，请以实际配置文件中的命令为准。', ''].join('\n');
       writeFileSync(join(filesDir, 'README.md'), sourceMarkdown + quickStart, 'utf8');
     }
     const files = collectFiles(makeTree(filesDir));
