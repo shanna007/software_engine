@@ -221,7 +221,12 @@ export class HamaService implements WorkflowHandler {
     const {prd} = baseline;
     const deliveryContext = [prd.title, prd.sections.goals.join(' '), renderPrd(prd, baseline)].join(' ').toLowerCase();
     const isWebProject = /网页|网站|web|browser|浏览器|前端|react|vue|typescript|vite/.test(deliveryContext);
+    const isNodeProject = /node(?:\\.js)?|javascript|express|nestjs|后端服务/.test(deliveryContext);
     const isPythonProject = /python|fastapi|django|flask/.test(deliveryContext);
+    const isGoProject = /golang|go 语言/.test(deliveryContext);
+    const isJavaProject = /java|spring boot|maven/.test(deliveryContext);
+    const isRustProject = /rust|cargo/.test(deliveryContext);
+    const isDotnetProject = /\\.net|csharp|c#|asp\\.net/.test(deliveryContext);
     return this.planner.importStructuredRequirements(parse(identifier, workspaceId), {
       title: prd.title, goal: prd.sections.goals.join('；'), rawMarkdown: renderPrd(prd, baseline),
       requirementsBaseline: {id: baseline.id, projectId: baseline.projectId, revision: baseline.revision, sha256: baseline.sha256},
