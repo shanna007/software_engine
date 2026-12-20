@@ -433,6 +433,14 @@ export class ProductManager {
         // 无法解析的包配置不构成可用的启动命令。
       }
     }
+    if (!startCommand) {
+      if (files.some(file => file.path === 'main.py')) startCommand = 'python main.py';
+      else if (files.some(file => file.path === 'app.py')) startCommand = 'python app.py';
+      else if (files.some(file => file.path === 'go.mod')) startCommand = 'go run .';
+      else if (files.some(file => file.path === 'pom.xml')) startCommand = files.some(file => file.path === 'mvnw') ? './mvnw spring-boot:run' : 'mvn spring-boot:run';
+      else if (files.some(file => file.path === 'Cargo.toml')) startCommand = 'cargo run';
+      else if (files.some(file => file.path.endsWith('.csproj'))) startCommand = `dotnet run --project ${files.find(file => file.path.endsWith('.csproj'))!.path}`;
+    }
     const nodes = input.nodes.filter(node =>
       !['start', 'done', 'phase_container', 'ghost'].includes(node.kind),
     );
