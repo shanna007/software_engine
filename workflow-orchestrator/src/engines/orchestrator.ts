@@ -393,6 +393,12 @@ export class WorkflowOrchestratorEngine {
       verifyCommand = 'python -m pytest';
     } else if (/golang|\\bgo\\b/.test(context)) {
       verifyCommand = 'go test ./...';
+    } else if (/java|spring boot|maven/.test(context)) {
+      verifyCommand = 'mvn test';
+    } else if (/rust|cargo/.test(context)) {
+      verifyCommand = 'cargo test';
+    } else if (/\\.net|csharp|c#|asp\\.net/.test(context)) {
+      verifyCommand = 'dotnet test';
     } else {
       try {
         const pkg = JSON.parse(readFileSync(join(run.worktreePath, 'package.json'), 'utf8')) as {scripts?: Record<string, unknown>};
