@@ -212,6 +212,7 @@ export function buildAgentTaskPrompt(
     `输出契约：${node.outputContract}（文件范围：${fileScope}）`,
     `已批准需求：${formatRequirements(input.goalSpec, node.requirementRefs)}`,
     `验收标准：${formatAcceptanceCriteria(input.goalSpec, node.requirementRefs)}`,
+    buildProjectDeliveryContract(input.goalSpec),
     `验收命令：${node.gateCommand ?? '无'} —— 该命令由编排器在你结束后于沙箱运行，你必须保证它全部通过。`,
     `上游已完成输出：${input.upstreamLines.length > 0 ? input.upstreamLines.join('\n') : '无'}`,
   ];
