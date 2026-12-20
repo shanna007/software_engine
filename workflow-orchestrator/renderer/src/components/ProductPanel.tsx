@@ -404,14 +404,14 @@ function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFil
           type="button"
           className="btn btn-primary"
           style={styles.button}
-          disabled={!manifest.previewPath || (manifest.acResults.length > 0 && !acceptancePassed)}
-          title={manifest.acResults.length > 0 && !acceptancePassed
-            ? '逐条 AC 尚未达到 100% 通过，完成验收或返工后才能交付预览。'
+          disabled={!manifest.previewPath || !acceptancePassed}
+          title={!acceptancePassed
+            ? manifest.acResults.length === 0 ? '当前产品没有定义 AC，不能确认 100% 验收通过。' : '逐条 AC 尚未达到 100% 通过，完成验收或返工后才能交付预览。'
             : manifest.previewPath ? '在新标签页打开产物预览页，页面顶部展示逐条 AC 状态横幅。'
               : '此运行未生成浏览器可运行入口（快照时产物中没有 HTML 或 TS/JS 入口）。'}
           onClick={() => window.open(productPreviewUrl(runId), '_blank', 'noopener')}
         >打开预览</button>}
-        {manifest && <button type="button" className="btn" style={styles.button} disabled={downloading || (manifest.acResults.length > 0 && !acceptancePassed)} title={manifest.acResults.length > 0 && !acceptancePassed ? '逐条 AC 尚未达到 100% 通过，暂不能交付 ZIP。' : undefined} onClick={() => void download()}>{downloading ? '正在准备 ZIP…' : '下载 ZIP'}</button>}
+        {manifest && <button type="button" className="btn" style={styles.button} disabled={downloading || !acceptancePassed} title={!acceptancePassed ? manifest.acResults.length === 0 ? '当前产品没有定义 AC，不能确认 100% 验收通过。' : '逐条 AC 尚未达到 100% 通过，暂不能交付 ZIP。' : undefined} onClick={() => void download()}>{downloading ? '正在准备 ZIP…' : '下载 ZIP'}</button>}
         {onClose && <button type="button" className="btn" style={styles.button} onClick={onClose}>关闭</button>}
       </div>
     </header>
