@@ -41,14 +41,14 @@ function projectScaffoldFileScopes(goalSpec: GoalSpec): string[] {
   if (/python|fastapi|django|flask/.test(context)) {
     return ['pyproject.toml', 'requirements.txt', 'main.py', 'app.py', '.gitignore', '.env.example', 'README.md', 'tests/**'];
   }
-  if (/node(?:\\.js)?|javascript|express|nestjs|后端服务/.test(context)) {
+  if (/node(?:\.js)?|javascript|express|nestjs|后端服务/.test(context)) {
     return ['package.json', 'package-lock.json', 'tsconfig.json', '.gitignore', '.env.example', 'README.md',
       'src/index.ts', 'src/server.ts', 'src/app.ts', 'tests/**', 'test/**', '__tests__/**'];
   }
   if (/golang|go 语言/.test(context)) return ['go.mod', 'go.sum', '.gitignore', '.env.example', 'README.md', 'main.go', 'cmd/**', 'internal/**'];
   if (/java|spring boot|maven/.test(context)) return ['pom.xml', 'mvnw', '.mvn/**', '.gitignore', '.env.example', 'README.md', 'src/main/java/**', 'src/test/**'];
   if (/rust|cargo/.test(context)) return ['Cargo.toml', 'Cargo.lock', '.gitignore', '.env.example', 'README.md', 'src/main.rs', 'tests/**'];
-  if (/\\.net|csharp|c#|asp\\.net/.test(context)) return ['*.sln', '*.csproj', '.gitignore', '.env.example', 'README.md', 'Program.cs', 'tests/**'];
+  if (/\.net|csharp|c#|asp\.net/.test(context)) return ['*.sln', '*.csproj', '.gitignore', '.env.example', 'README.md', 'Program.cs', 'tests/**'];
   return [];
 }
 
@@ -59,7 +59,7 @@ function ensureProjectScaffoldScopes(goalSpec: GoalSpec, report: PmDecomposition
   const target = report.slices[targetIndex]!;
   const next = [...report.slices];
   next[targetIndex] = {...target, fileScope: [...new Set([...target.fileScope, ...required])],
-    rationale: `${target.rationale}\\n该任务同时负责建立可运行工程脚手架，必须交付：${required.join(', ')}。`};
+    rationale: `${target.rationale}\n该任务同时负责建立可运行工程脚手架，必须交付：${required.join(', ')}。`};
   return {...report, slices: next};
 }
 export class WorkflowPlannerEngine {
