@@ -376,6 +376,20 @@ function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFil
     try {await navigator.clipboard.writeText(manifest.startCommand); setCopyState('copied');}
     catch {setCopyState('failed');}
   };
+  const verifyAc = async () => {
+    if (!verifyAcceptance || verifying) return;
+    setVerifying(true); setAcceptanceError('');
+    try {setManifest(await verifyAcceptance(runId));}
+    catch (error) {setAcceptanceError(error instanceof Error ? error.message : String(error));}
+    finally {setVerifying(false);}
+  };
+  const reworkAc = async () => {
+    if (!reworkAcceptance || reworking) return;
+    setReworking(true); setAcceptanceError('');
+    try {await reworkAcceptance(runId); setReworkStarted(true);}
+    catch (error) {setAcceptanceError(error instanceof Error ? error.message : String(error));}
+    finally {setReworking(false);}
+  };
   const generatedAt = manifest ? new Date(manifest.generatedAt) : null;
   return <section aria-label="运行产物" style={styles.panel}>
     <header style={{...styles.row, justifyContent: 'space-between', alignItems: 'flex-start'}}>
