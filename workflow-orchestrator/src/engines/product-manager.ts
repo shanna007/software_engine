@@ -394,7 +394,7 @@ export class ProductManager {
     if (!hasReadme) {
       const projectContext = [input.goalSpec?.title, input.goalSpec?.goal, input.goalSpec?.rawMarkdown].filter(Boolean).join(' ').toLowerCase();
       const sourceMarkdown = input.goalSpec?.rawMarkdown?.trim() ||
-        `# ${input.workflowTitle}\\n\\n${input.goalSpec?.goal ?? '项目交付说明'}`;
+        `# ${input.workflowTitle}\n\n${input.goalSpec?.goal ?? '项目交付说明'}`;
       const runGuide = /网页|网站|web|browser|浏览器|前端|react|vue|typescript|vite/.test(projectContext)
         ? ['对于 Vite 前端项目：', '', '```bash', 'npm install', 'npm run dev', 'npm run build', 'npm test', '```']
         : /python|fastapi|django|flask/.test(projectContext)
