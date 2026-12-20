@@ -347,6 +347,10 @@ function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFil
   const [downloadError, setDownloadError] = useState('');
   const [downloaded, setDownloaded] = useState(false);
   const [copyState, setCopyState] = useState<'idle' | 'busy' | 'copied' | 'failed'>('idle');
+  const [verifying, setVerifying] = useState(false);
+  const [reworking, setReworking] = useState(false);
+  const [reworkStarted, setReworkStarted] = useState(false);
+  const [acceptanceError, setAcceptanceError] = useState('');
   useEffect(() => {
     let active = true;
     setManifest(null); setError('');
