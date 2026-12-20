@@ -180,7 +180,7 @@ function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): st
   if (isWeb) lines.push(
     '网页前端必须包含 package.json（声明真实依赖及 dev/build/test/start 脚本）、index.html、TypeScript 配置、构建工具配置（优先 Vite）、src/main.ts 或 src/main.tsx、应用入口组件、样式文件，以及可运行的测试。',
     'package.json 的 dev 脚本必须能启动本地开发服务器，build 脚本必须完成生产构建，test 脚本必须执行真实测试；不得用 echo、空测试或永远通过的占位命令伪造验收。',
-    'TypeScript 浏览器项目不得只交付 .ts/.tsx 文件；必须把 HTML 入口、依赖、模块解析、构建配置和启动命令一并交付。',
+    'TypeScript 浏览器项目不得只交付 .ts/.tsx 文件；必须把 HTML 入口、依赖、模块解析、构建配置和启动命令一并交付。Vite 项目的 base 必须配置为相对路径（./），确保 dist 构建产物可以从子路径预览。',
   );
   if (isBackend) lines.push(
     '后端必须包含明确的应用入口、依赖清单、配置样例、健康检查或可验证 API、测试和启动命令；涉及数据库时提供 schema/migration 与初始化说明。',
