@@ -57,8 +57,13 @@ function ensureProjectScaffoldScopes(goalSpec: GoalSpec, report: PmDecomposition
   if (required.length === 0 || report.slices.length === 0) return report;
   const targetIndex = Math.max(0, report.slices.findIndex(slice => slice.executorKind === 'agent' && slice.assignedRole !== 'evaluator'));
   const target = report.slices[targetIndex]!;
+  const otherScopes = report.slices.filter((_, index) => index !== targetIndex).flatMap(slice => slice.fileScope);
+  const overlaps = (a: string, b: string) => a === b || a === '**' || b === '**' ||
+    (a.endsWith('/**') && b.startsWith(a.slice(0, -2))) ||
+    (b.endsWith('/**') && a.startsWith(b.slice(0, -2)));
+  const safeRequired = required.filter(scope => !otherScopes.some(other => overlaps(scope, other)));
   const next = [...report.slices];
-  next[targetIndex] = {...target, fileScope: [...new Set([...target.fileScope, ...required])],
+  next[targetIndex] = {...target, fileScope: [...new Set([...target.fileScope, ...safeRequired])],
     rationale: `${target.rationale}\n该任务同时负责建立可运行工程脚手架，必须交付：${required.join(', ')}。`};
   return {...report, slices: next};
 }
