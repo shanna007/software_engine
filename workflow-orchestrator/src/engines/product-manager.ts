@@ -405,10 +405,10 @@ export class ProductManager {
               ? ['对于 Maven 项目：', '', '```bash', './mvnw spring-boot:run', './mvnw test', '```']
               : /rust|cargo/.test(projectContext)
                 ? ['对于 Rust 项目：', '', '```bash', 'cargo run', 'cargo test', '```']
-                : /\\.net|csharp|c#|asp\\.net/.test(projectContext)
+                : /\.net|csharp|c#|asp\.net/.test(projectContext)
                   ? ['对于 .NET 项目：', '', '```bash', 'dotnet run', 'dotnet test', '```']
                   : ['请按项目依赖清单安装依赖，并使用工程配置中声明的启动、构建和测试命令。'];
-      const quickStart = ['', '## 本地运行', '', ...runGuide, '', '请以本项目实际入口、README 及工程配置为准。', ''].join('\\n');
+      const quickStart = ['', '## 本地运行', '', ...runGuide, '', '请以本项目实际入口、README 及工程配置为准。', ''].join('\n');
       writeFileSync(join(filesDir, 'README.md'), sourceMarkdown + quickStart, 'utf8');
     }
     const files = collectFiles(makeTree(filesDir));
