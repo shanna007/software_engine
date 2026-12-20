@@ -388,7 +388,7 @@ export class WorkflowOrchestratorEngine {
     const context = [version.goalSpec.title, version.goalSpec.goal, version.goalSpec.rawMarkdown].join(' ').toLowerCase();
     let verifyCommand = '' ;
     if (/网页|网站|web|browser|前端|react|vue|typescript|vite/.test(context)) {
-      verifyCommand = 'npm run build && npm test -- --run';
+      verifyCommand = 'npm run build && npm test';
     } else if (/python|fastapi|django|flask/.test(context)) {
       verifyCommand = 'python -m pytest';
     } else if (/golang|\bgo\b/.test(context)) {
