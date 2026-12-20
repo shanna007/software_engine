@@ -313,7 +313,7 @@ function AcceptanceResults({results, onVerify, onRework, verifying, reworking, r
       </div>
       <div style={styles.row}>
         {onVerify && <button type="button" className="btn btn-primary" style={styles.button} disabled={verifying || reworking}
-          onClick={onVerify}>{verifying ? '正在逐条验收…' : results.length && results.some(item => item.status !== 'unverified') ? '重新验收' : '开始逐条验收'}</button>}
+          onClick={onVerify}>{verifying ? '正在逐条验收…' : results.length && (results.some(item => item.status !== 'unverified') || results.some(item => Boolean(item.evidence))) ? '重新验收' : '开始逐条验收'}</button>}
         {onRework && results.length > 0 && results.some(item => item.status !== 'passed') && results.some(item => Boolean(item.evidence)) &&
           <button type="button" className="btn" style={styles.button} disabled={reworking || verifying}
             onClick={onRework}>{reworking ? '正在安排返工…' : reworkStarted ? '已安排返工' : '根据未通过项返工'}</button>}
