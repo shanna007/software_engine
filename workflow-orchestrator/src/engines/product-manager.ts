@@ -408,8 +408,11 @@ export class ProductManager {
       if (!files.some(file => file.path === path)) continue;
       try {
         const pkg = JSON.parse(readFileSync(join(filesDir, path), 'utf8'));
-        if (typeof pkg?.scripts?.start === 'string' && pkg.scripts.start.trim()) {
-          startCommand = command;
+        const selected = commands.find(command => command.endsWith('npm run dev')
+          ? typeof pkg?.scripts?.dev === 'string' && pkg.scripts.dev.trim()
+          : typeof pkg?.scripts?.start === 'string' && pkg.scripts.start.trim());
+        if (selected) {
+          startCommand = selected;
           break;
         }
       } catch {
