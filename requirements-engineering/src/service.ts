@@ -219,6 +219,9 @@ export class HamaService implements WorkflowHandler {
       reject('请选择后续工程的工作区');
     }
     const {prd} = baseline;
+    const deliveryContext = [prd.title, prd.sections.goals.join(' '), renderPrd(prd, baseline)].join(' ').toLowerCase();
+    const isWebProject = /网页|网站|web|browser|浏览器|前端|react|vue|typescript|vite/.test(deliveryContext);
+    const isPythonProject = /python|fastapi|django|flask/.test(deliveryContext);
     return this.planner.importStructuredRequirements(parse(identifier, workspaceId), {
       title: prd.title, goal: prd.sections.goals.join('；'), rawMarkdown: renderPrd(prd, baseline),
       requirementsBaseline: {id: baseline.id, projectId: baseline.projectId, revision: baseline.revision, sha256: baseline.sha256},
@@ -230,6 +233,10 @@ export class HamaService implements WorkflowHandler {
       })),
       acceptanceCriteria: prd.requirements.flatMap(r => r.acceptance.map(a => ({
         id: a.id, code: a.id, label: acceptanceText(a), requirementId: r.id, verified: false,
+        // The coder contract requires a test title containing the AC ID, so each criterion can be run independently.
+        verifyCommand: isWebProject ? `npm test -- -t \${a.id}`
+          : isPythonProject ? `python -m pytest -k \${a.id.replace(/[^A-Za-z0-9_]/g, '_')}`
+          : undefined,
       }))),
     });
   }
