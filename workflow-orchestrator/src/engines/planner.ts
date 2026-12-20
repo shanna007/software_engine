@@ -31,6 +31,37 @@ import type {
 import type {OrchestratorStore} from '../store/database.ts';
 import {PmAgentDecomposer} from './pm-agent.ts';
 
+function projectScaffoldFileScopes(goalSpec: GoalSpec): string[] {
+  const context = [goalSpec.title, goalSpec.goal, goalSpec.rawMarkdown, ...goalSpec.constraints].join(' ').toLowerCase();
+  if (/网页|网站|web|browser|浏览器|前端|react|vue|typescript|vite/.test(context)) {
+    return ['package.json', 'package-lock.json', 'index.html', 'vite.config.ts', 'tsconfig.json',
+      'vitest.config.ts', '.gitignore', '.env.example', 'README.md', 'src/main.ts', 'src/main.tsx',
+      'src/App.tsx', 'src/App.css', 'src/index.css', 'tests/**', 'test/**', '__tests__/**'];
+  }
+  if (/python|fastapi|django|flask/.test(context)) {
+    return ['pyproject.toml', 'requirements.txt', 'main.py', 'app.py', '.gitignore', '.env.example', 'README.md', 'tests/**'];
+  }
+  if (/node(?:\\.js)?|javascript|express|nestjs|后端服务/.test(context)) {
+    return ['package.json', 'package-lock.json', 'tsconfig.json', '.gitignore', '.env.example', 'README.md',
+      'src/index.ts', 'src/server.ts', 'src/app.ts', 'tests/**', 'test/**', '__tests__/**'];
+  }
+  if (/golang|go 语言/.test(context)) return ['go.mod', 'go.sum', '.gitignore', '.env.example', 'README.md', 'main.go', 'cmd/**', 'internal/**'];
+  if (/java|spring boot|maven/.test(context)) return ['pom.xml', 'mvnw', '.mvn/**', '.gitignore', '.env.example', 'README.md', 'src/main/java/**', 'src/test/**'];
+  if (/rust|cargo/.test(context)) return ['Cargo.toml', 'Cargo.lock', '.gitignore', '.env.example', 'README.md', 'src/main.rs', 'tests/**'];
+  if (/\\.net|csharp|c#|asp\\.net/.test(context)) return ['*.sln', '*.csproj', '.gitignore', '.env.example', 'README.md', 'Program.cs', 'tests/**'];
+  return [];
+}
+
+function ensureProjectScaffoldScopes(goalSpec: GoalSpec, report: PmDecompositionReport): PmDecompositionReport {
+  const required = projectScaffoldFileScopes(goalSpec);
+  if (required.length === 0 || report.slices.length === 0) return report;
+  const targetIndex = Math.max(0, report.slices.findIndex(slice => slice.executorKind === 'agent' && slice.assignedRole !== 'evaluator'));
+  const target = report.slices[targetIndex]!;
+  const next = [...report.slices];
+  next[targetIndex] = {...target, fileScope: [...new Set([...target.fileScope, ...required])],
+    rationale: `${target.rationale}\\n该任务同时负责建立可运行工程脚手架，必须交付：${required.join(', ')}。`};
+  return {...report, slices: next};
+}
 export class WorkflowPlannerEngine {
   private readonly store: OrchestratorStore;
   private readonly pmAgent: PmAgentDecomposer;
@@ -78,6 +109,7 @@ export class WorkflowPlannerEngine {
     const capabilities = this.store.listCapabilities();
     const health = this.store.listCapabilityHealth();
     const domainTerms = this.store.listDomainTerms(workspaceId);
+    const effectiveReport = ensureProjectScaffoldScopes(goalSpec, report);
     const planned = planTwinGraphFromGoalSpec({
       scopeId: workflowId,
       goalSpec,
@@ -86,7 +118,7 @@ export class WorkflowPlannerEngine {
       permissionTier,
       verifyCommand,
       customization,
-      pmSlices: report.slices,
+      pmSlices: effectiveReport.slices,
       domainTerms: customization.dddStrictCheck ? domainTerms : [],
     });
 
@@ -119,7 +151,7 @@ export class WorkflowPlannerEngine {
         customization,
       });
       this.store.saveGoalSpec(goalSpec);
-      this.store.savePmReport(report);
+      this.store.savePmReport(effectiveReport);
       this.store.replaceGraph(wf.id, planned.nodes, planned.edges);
       this.store.saveValidationReport(validation);
       this.store.appendAudit({
