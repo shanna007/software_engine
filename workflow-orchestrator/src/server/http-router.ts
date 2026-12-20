@@ -483,13 +483,13 @@ export class OrchestratorHttpServer {
         }
         return;
       }
-      const acceptanceVerifyMatch = /^\\/api\\/runs\\/([^/]+)\\/product\\/acceptance\\/verify$/.exec(path);
+      const acceptanceVerifyMatch = /^\/api\/runs\/([^/]+)\/product\/acceptance\/verify$/.exec(path);
       if (method === 'POST' && acceptanceVerifyMatch) {
         const manifest = await this.orchestrator.verifyProductAcceptance(decodeURIComponent(acceptanceVerifyMatch[1]!));
         this.writeJson(res, 200, manifest);
         return;
       }
-      const acceptanceReworkMatch = /^\\/api\\/runs\\/([^/]+)\\/product\\/acceptance\\/rework$/.exec(path);
+      const acceptanceReworkMatch = /^\/api\/runs\/([^/]+)\/product\/acceptance\/rework$/.exec(path);
       if (method === 'POST' && acceptanceReworkMatch) {
         const detail = this.orchestrator.reworkFailedAcceptance(decodeURIComponent(acceptanceReworkMatch[1]!));
         this.writeJson(res, 200, this.withRunLiveLogs(detail));
