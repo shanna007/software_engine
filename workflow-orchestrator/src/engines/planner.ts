@@ -52,7 +52,7 @@ function projectScaffoldFileScopes(goalSpec: GoalSpec): string[] {
   return [];
 }
 
-function projectVerificationCommand(goalSpec: GoalSpec, fallback: string): string {
+export function projectVerificationCommand(goalSpec: GoalSpec, fallback: string): string {
   const context = [goalSpec.title, goalSpec.goal, goalSpec.rawMarkdown, ...goalSpec.constraints].join(' ').toLowerCase();
   if (/网页|网站|web端|web app|website|browser|浏览器|前端|react|vue|vite/.test(context)) return 'npm run build && npm test';
   if (/python|fastapi|django|flask/.test(context)) return 'python -m pytest';
