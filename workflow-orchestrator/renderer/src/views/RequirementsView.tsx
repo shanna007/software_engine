@@ -653,6 +653,11 @@ export function RequirementsView({lang, refreshTick, providers, workspaces, onOp
   // Hide stale drafts while another proposal or PRD revision is under preparation.
   const activePrd = prd && selected && (selected.baseline || selected.detail.nodes.find(n => n.code === 'prd')?.status === 'succeeded') ? prd : undefined;
   const baseline = selected?.baseline;
+  useEffect(() => {
+    if (!baseline?.id || previousBaselineId.current === baseline.id) return;
+    previousBaselineId.current = baseline.id;
+    window.requestAnimationFrame(() => baselineCardRef.current?.scrollIntoView({behavior: 'smooth', block: 'center'}));
+  }, [baseline?.id]);
   const activeNode = selected?.detail.nodes.find(n => n.id === focus)
     ?? selected?.detail.nodes.find(n => ['waiting_human', 'failed', 'running'].includes(n.status));
   return <div className="page-scroll hama-page">
