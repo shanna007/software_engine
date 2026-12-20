@@ -737,11 +737,17 @@ export function RequirementsView({lang, refreshTick, providers, workspaces, onOp
               setId(''); setView(null); setFocus(null); setError('');
             }} />}
             {baseline?.mode === 'live' && <div className="hama-actions">
-              <label>{tr(lang, "下游工作区", "Downstream workspace")}<select value={targetWorkspace} onChange={event => setTargetWorkspace(event.target.value)}>
-                <option value="">{tr(lang, "选择工作区", "Select workspace")}</option>
-                {workspaces.filter(w => w.description !== 'hama-document-workspace').map(w =>
-                  <option value={w.id} key={w.id}>{w.name}</option>)}
-              </select></label>
+              <label>
+                {tr(lang, "下游工作区", "Downstream project workspace")} <span aria-hidden="true" style={{color: 'var(--red)', fontWeight: 700}}>*</span>
+                <select required aria-required="true" value={targetWorkspace} onChange={event => setTargetWorkspace(event.target.value)}>
+                  <option value="">{tr(lang, "请选择代码生成与运行目录", "Select where project files will be created and run")}</option>
+                  {workspaces.filter(w => w.description !== 'hama-document-workspace').map(w =>
+                    <option value={w.id} key={w.id}>{w.name} · {w.rootPath}</option>)}
+                </select>
+              </label>
+              <p className="hama-muted">{tr(lang,
+                "必填。下游工作区就是你的目标工程文件夹：Agent 会在这里创建/修改代码，运行测试并保存最终项目。它不是账本，也不会自动创建示例业务数据。请选择一个你希望保存项目的本地工程目录。",
+                "Required. This is the target project folder where agents create and modify code, run tests, and save the deliverable. It is not a ledger. Choose the local project directory you want to use.")}</p>
               <button className="btn btn-primary" disabled={busy || !targetWorkspace} onClick={() => void action(async () => {
                 const workflow = await orchApi.importHamaBaseline({workspaceId: targetWorkspace, baselineId: baseline.id});
                 onOpenWorkflow(workflow.goalSpec.workflowId);
