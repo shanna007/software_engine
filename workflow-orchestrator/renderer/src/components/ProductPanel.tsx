@@ -391,6 +391,7 @@ function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFil
     finally {setReworking(false);}
   };
   const generatedAt = manifest ? new Date(manifest.generatedAt) : null;
+  const acceptancePassed = Boolean(manifest && manifest.acResults.length > 0 && manifest.acResults.every(item => item.status === 'passed'));
   return <section aria-label="运行产物" style={styles.panel}>
     <header style={{...styles.row, justifyContent: 'space-between', alignItems: 'flex-start'}}>
       <div style={{minWidth: 0, flex: '1 1 280px'}}>
