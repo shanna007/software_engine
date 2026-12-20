@@ -46,7 +46,7 @@ export class ExecutionCertifier {
 
   async runShellGate(
     run: WorkflowRunRecord,
-    node: GraphNode,
+    node: Pick<GraphNode, 'gateCommand'>,
     signal?: AbortSignal,
   ): Promise<NodeCertifyOutcome> {
     const cmd = node.gateCommand?.trim() || run.verifyCommand;
