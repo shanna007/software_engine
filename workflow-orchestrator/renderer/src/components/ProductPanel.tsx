@@ -433,6 +433,8 @@ function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFil
             {copyState === 'failed' && <span role="alert" style={styles.muted}>无法访问剪贴板，请手动选择并复制上方命令。</span>}
           </div>
           {downloadError && <Failure message={downloadError} />}
+          {acceptanceError && <Failure message={acceptanceError} />}
+          {reworkStarted && <p role="status" style={styles.muted}>已创建验收返工节点，工作流正在重新执行。完成后请再次点击“开始逐条验收”。</p>}
           {downloaded && <p role="status" style={styles.muted}>ZIP 已准备完成，请在下载列表中查看。</p>}
           <nav aria-label="产物内容分区" style={{...styles.row, borderBottom: '1px solid var(--border-card)', paddingBottom: 12}}>
             {([['overview', 'README 与总览'], ['files', '文件树浏览'], ['acceptance', '逐条 AC 验收结果']] as const).map(([value, label]) =>
