@@ -249,6 +249,12 @@ export const orchApi = {
   getRunProductManifest: (runId: string) =>
     apiFetch<ProductPanelManifest>(`/api/runs/${encodeURIComponent(runId)}/product/manifest`),
 
+  verifyRunProductAcceptance: (runId: string) =>
+    apiFetch<ProductPanelManifest>(`/api/runs/${encodeURIComponent(runId)}/product/acceptance/verify`, {method: 'POST', body: {}}),
+
+  reworkFailedRunProductAcceptance: (runId: string) =>
+    apiFetch<RunDetailSnapshot>(`/api/runs/${encodeURIComponent(runId)}/product/acceptance/rework`, {method: 'POST', body: {}}),
+
   getRunProductTree: (runId: string) =>
     apiFetch<{
       runId: string;
