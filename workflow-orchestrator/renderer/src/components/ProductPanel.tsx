@@ -337,7 +337,7 @@ function AcceptanceResults({results, onVerify, onRework, verifying, reworking, r
   </div>;
 }
 
-function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFile, downloadZip}: ProductPanelProps) {
+function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFile, downloadZip, verifyAcceptance, reworkAcceptance}: ProductPanelProps) {
   const [manifest, setManifest] = useState<ProductPanelManifest | null>(null);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
