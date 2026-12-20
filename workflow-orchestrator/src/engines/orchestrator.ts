@@ -371,7 +371,7 @@ export class WorkflowOrchestratorEngine {
       }
       const outcome = await this.certifier.runShellGate(run, {gateCommand: command});
       results.push({...base, status: outcome.passed ? 'passed' : 'failed',
-        evidence: `${outcome.summary}${outcome.output ? `\\n${outcome.output.slice(0, 1200)}` : ''}`});
+        evidence: `${outcome.summary}${outcome.output ? `\n${outcome.output.slice(0, 1200)}` : ''}`});
     }
     return this.productManager.updateAcceptanceResults(runId, results);
   }
@@ -391,7 +391,7 @@ export class WorkflowOrchestratorEngine {
       verifyCommand = 'npm run build && npm test -- --run';
     } else if (/python|fastapi|django|flask/.test(context)) {
       verifyCommand = 'python -m pytest';
-    } else if (/golang|\\bgo\\b/.test(context)) {
+    } else if (/golang|\bgo\b/.test(context)) {
       verifyCommand = 'go test ./...';
     } else {
       try {
@@ -406,7 +406,7 @@ export class WorkflowOrchestratorEngine {
       '失败/未核验 AC：',
       ...failed.map(item => `${item.id}：${item.criterion}；状态=${item.status}；原验收命令=${item.gateCommand ?? '缺失'}；证据=${item.evidence ?? '无'}`),
       '要求：逐条定位原因，补齐缺失工程文件和测试；每个 AC 都必须有真实测试及独立可执行命令；网页项目必须能 npm install、npm run dev、npm run build、npm test。完成后确保所有验收命令通过。',
-    ].join('\\n');
+    ].join('\n');
     this.store.updateRun(runId, {status: 'running', finishedAt: null});
     try {
       return this.proposeGhostNode(runId, {title: '修复未通过的 AC 验收项并重新生成产品', description,
