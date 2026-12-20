@@ -349,6 +349,74 @@ export class WorkflowOrchestratorEngine {
     return this.getRunDetail(runId);
   }
 
+  async verifyProductAcceptance(runId: string): Promise<import('./product-manager.ts').ProductManifest> {
+    const run = this.store.getRun(runId);
+    if (run.status === 'running' || run.status === 'waiting_human') {
+      throw new OrchestratorError('CONFLICT', '请先等待本轮产品生成结束，再开始逐条验收。', 409);
+    }
+    const version = this.store.getVersion(run.versionId);
+    const nodes = this.store.listGraphNodes(runId);
+    const results: ProductAcResult[] = [];
+    for (const ac of version.goalSpec.acceptanceCriteria) {
+      const requirement = version.goalSpec.requirements.find(item =>
+        item.id === ac.requirementId || item.code === ac.requirementId);
+      const linked = nodes.filter(node => node.id === ac.evidenceNodeId ||
+        node.requirementRefs.includes(ac.id) || node.requirementRefs.includes(ac.code) ||
+        (!!requirement && (node.requirementRefs.includes(requirement.id) || node.requirementRefs.includes(requirement.code))));
+      const command = ac.verifyCommand?.trim() || linked.find(node => node.gateCommand?.trim())?.gateCommand?.trim();
+      const base = {id: ac.id, criterion: ac.label, nodeCode: linked.map(node => node.code).join(', ') || undefined, gateCommand: command || undefined};
+      if (!command) {
+        results.push({...base, status: 'unverified', evidence: '没有为该验收标准配置独立可执行的 verifyCommand，不能将其计为通过。请在需求/测试任务中补充对应 AC 测试命令。'});
+        continue;
+      }
+      const outcome = await this.certifier.runShellGate(run, {gateCommand: command});
+      results.push({...base, status: outcome.passed ? 'passed' : 'failed',
+        evidence: `${outcome.summary}${outcome.output ? `\\n${outcome.output.slice(0, 1200)}` : ''}`});
+    }
+    return this.productManager.updateAcceptanceResults(runId, results);
+  }
+
+  reworkFailedAcceptance(runId: string): RunDetailSnapshot {
+    const run = this.store.getRun(runId);
+    if (run.status === 'running' || run.status === 'waiting_human') {
+      throw new OrchestratorError('CONFLICT', '当前运行仍在执行，请等待完成后再发起验收返工。', 409);
+    }
+    const manifest = this.productManager.getManifest(runId);
+    const failed = manifest.acResults.filter(item => item.status !== 'passed');
+    if (!failed.length) throw new OrchestratorError('CONFLICT', '所有验收项均已通过，无需返工。', 409);
+    const version = this.store.getVersion(run.versionId);
+    const context = [version.goalSpec.title, version.goalSpec.goal, version.goalSpec.rawMarkdown].join(' ').toLowerCase();
+    let verifyCommand = '' ;
+    if (/网页|网站|web|browser|前端|react|vue|typescript|vite/.test(context)) {
+      verifyCommand = 'npm run build && npm test -- --run';
+    } else if (/python|fastapi|django|flask/.test(context)) {
+      verifyCommand = 'python -m pytest';
+    } else if (/golang|\\bgo\\b/.test(context)) {
+      verifyCommand = 'go test ./...';
+    } else {
+      try {
+        const pkg = JSON.parse(readFileSync(join(run.worktreePath, 'package.json'), 'utf8')) as {scripts?: Record<string, unknown>};
+        if (typeof pkg.scripts?.build === 'string' && typeof pkg.scripts?.test === 'string') verifyCommand = 'npm run build && npm test -- --run';
+        else if (typeof pkg.scripts?.test === 'string') verifyCommand = 'npm test -- --run';
+      } catch { /* project scaffold is missing; the coder task below must create it */ }
+    }
+    const done = this.store.listGraphNodes(runId).find(node => node.kind === 'done');
+    const description = [
+      '产品逐条验收未达到 100%，请直接修复现有工程，不要只解释问题。',
+      '失败/未核验 AC：',
+      ...failed.map(item => `${item.id}：${item.criterion}；状态=${item.status}；原验收命令=${item.gateCommand ?? '缺失'}；证据=${item.evidence ?? '无'}`),
+      '要求：逐条定位原因，补齐缺失工程文件和测试；每个 AC 都必须有真实测试及独立可执行命令；网页项目必须能 npm install、npm run dev、npm run build、npm test。完成后确保所有验收命令通过。',
+    ].join('\\n');
+    this.store.updateRun(runId, {status: 'running', finishedAt: null});
+    try {
+      return this.proposeGhostNode(runId, {title: '修复未通过的 AC 验收项并重新生成产品', description,
+        executorKind: 'agent-coder', capabilityId: 'native-api', gateCommand: verifyCommand || 'npm run build && npm test -- --run',
+        insertBeforeNodeId: done?.id ?? null});
+    } catch (error) {
+      this.store.updateRun(runId, {status: run.status, finishedAt: run.finishedAt});
+      throw error;
+    }
+  }
   retryNode(runId: string, nodeId: string): RunDetailSnapshot {
     const run = this.store.getRun(runId);
     const node = this.store.listGraphNodes(runId).find(n => n.id === nodeId);
