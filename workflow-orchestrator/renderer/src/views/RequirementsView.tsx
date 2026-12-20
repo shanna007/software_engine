@@ -717,7 +717,7 @@ export function RequirementsView({lang, refreshTick, providers, workspaces, onOp
           <FeedbackTrace view={selected} lang={lang} />
           <EvaluationTrend artifacts={selected.artifacts} lang={lang} />
           <Discussions key={id} view={selected} lang={lang} />
-          {activePrd && <section className="card hama-card hama-stack">
+          {activePrd && <section ref={baselineCardRef} className="card hama-card hama-stack">
             <div className="hama-row"><h2>{baseline ? tr(lang, `已确认基线 v${baseline.revision}`, `Confirmed baseline v${baseline.revision}`) : tr(lang, `待确认产品需求文档 v${activePrd.revision}`, `PRD pending confirmation v${activePrd.revision}`)}</h2>
               <button className="btn" onClick={() => download(renderPrd(activePrd, baseline ?? undefined),
                 `${baseline?.id ?? `prd-${id}-v${activePrd.revision}`}.md`)}>{tr(lang, "导出 Markdown", "Export Markdown")}</button></div>
