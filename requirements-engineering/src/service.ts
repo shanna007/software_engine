@@ -220,7 +220,7 @@ export class HamaService implements WorkflowHandler {
     }
     const {prd} = baseline;
     const deliveryContext = [prd.title, prd.sections.goals.join(' '), renderPrd(prd, baseline)].join(' ').toLowerCase();
-    const isWebProject = /网页|网站|web|browser|浏览器|前端|react|vue|typescript|vite/.test(deliveryContext);
+    const isWebProject = /网页|网站|web端|web app|website|browser|浏览器|前端|react|vue|typescript|vite/.test(deliveryContext);
     const isNodeProject = /node(?:\.js)?|javascript|express|nestjs|后端服务/.test(deliveryContext);
     const isPythonProject = /python|fastapi|django|flask/.test(deliveryContext);
     const isGoProject = /golang|go 语言/.test(deliveryContext);
