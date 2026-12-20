@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {ProductManager} from '../src/engines/product-manager.ts';
 import {buildAgentTaskPrompt} from '../src/engines/agent-prompt.ts';
+import {ensureProjectScaffoldScopes} from '../src/engines/planner.ts';
 import type {GoalSpec, GraphNode} from '../src/shared/types.ts';
 
 async function run(): Promise<void> {
@@ -17,6 +18,13 @@ async function run(): Promise<void> {
     writeFileSync(join(worktree, 'package.json'), JSON.stringify({scripts: {dev: 'vite', build: 'tsc -b && vite build', test: 'vitest run'}}));
     const goalSpec = {title: '网页端番茄钟', goal: '构建一个可运行的浏览器端番茄钟', rawMarkdown: '# 已确认需求\n\n实现基础番茄钟。',
       constraints: [], acceptanceCriteria: [], requirements: []} as unknown as GoalSpec;
+    const scoped = ensureProjectScaffoldScopes(goalSpec, {slices: [{executorKind: 'agent', assignedRole: 'worker',
+      fileScope: ['src/components/**'], rationale: 'Implement the feature'}]} as never);
+    const scaffoldScope = scoped.slices[0]!.fileScope;
+    for (const required of ['package.json', 'index.html', 'vite.config.ts', 'tsconfig.json', 'README.md', 'src/main.tsx']) {
+      assert.ok(scaffoldScope.includes(required), `the first implementation slice must be allowed to create ${required}`);
+    }
+
     const manager = new ProductManager(dataDir);
     const manifest = await manager.snapshotRunProduct({workflowId: 'wf-test', workflowTitle: '网页端番茄钟', runId: 'run-test',
       versionNumber: 1, worktreePath: worktree, nodes: [], attempts: [], goalSpec});
