@@ -239,8 +239,12 @@ export class HamaService implements WorkflowHandler {
       acceptanceCriteria: prd.requirements.flatMap(r => r.acceptance.map(a => ({
         id: a.id, code: a.id, label: acceptanceText(a), requirementId: r.id, verified: false,
         // The coder contract requires a test title containing the AC ID, so each criterion can be run independently.
-        verifyCommand: isWebProject ? `npm test -- -t ${a.id}`
+        verifyCommand: isWebProject || isNodeProject ? `npm test -- -t ${a.id}`
           : isPythonProject ? `python -m pytest -k ${a.id.replace(/[^A-Za-z0-9_]/g, '_')}`
+          : isGoProject ? `go test ./... -run ${a.id}`
+          : isJavaProject ? `mvn -Dtest=*${a.id}* test`
+          : isRustProject ? `cargo test ${a.id}`
+          : isDotnetProject ? `dotnet test --filter FullyQualifiedName~${a.id}`
           : undefined,
       }))),
     });
