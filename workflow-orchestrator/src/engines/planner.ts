@@ -115,7 +115,7 @@ export class WorkflowPlannerEngine {
     const {
       workflowId,
       workspaceId,
-      verifyCommand: effectiveVerifyCommand,
+      verifyCommand,
       permissionTier,
       maxReworkIterations,
       goalSpec,
@@ -211,7 +211,7 @@ export class WorkflowPlannerEngine {
     return this.persistImportedWorkflow({
       workflowId,
       workspaceId: workspace.id,
-      verifyCommand: effectiveVerifyCommand,
+      verifyCommand,
       permissionTier,
       maxReworkIterations,
       goalSpec,
@@ -246,7 +246,7 @@ export class WorkflowPlannerEngine {
     return this.persistImportedWorkflow({
       workflowId,
       workspaceId: workspace.id,
-      verifyCommand: effectiveVerifyCommand,
+      verifyCommand,
       permissionTier,
       maxReworkIterations,
       goalSpec,
