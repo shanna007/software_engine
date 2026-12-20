@@ -401,9 +401,9 @@ export class ProductManager {
       .find(path => files.some(file => file.path === path)) ??
       files.find(file => file.name === 'README.md')?.path ?? null;
     let startCommand: string | null = null;
-    for (const [path, command] of [
-      ['package.json', 'npm start'],
-      ['product/package.json', 'cd product && npm start'],
+    for (const [path, commands] of [
+      ['package.json', ['npm run dev', 'npm start']],
+      ['product/package.json', ['cd product && npm run dev', 'cd product && npm start']],
     ] as const) {
       if (!files.some(file => file.path === path)) continue;
       try {
