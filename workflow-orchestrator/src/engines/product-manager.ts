@@ -390,16 +390,30 @@ export class ProductManager {
     // The requirements handoff already carries the approved PRD Markdown in GoalSpec.rawMarkdown.
     // Preserve an agent-authored README; otherwise surface that upstream document as the product README.
     const copiedFiles = collectFiles(makeTree(filesDir));
-    const hasReadme = copiedFiles.some(file => file.name.toLowerCase() === 'readme.md');
-    if (!hasReadme && input.goalSpec?.rawMarkdown?.trim()) {
-      const sourceMarkdown = input.goalSpec.rawMarkdown.trim();
-      const quickStart = ['', '## 本地运行', '', '请先安装项目依赖，再根据项目的 package.json / pyproject.toml 执行启动命令。', '', '对于 Vite 前端项目，通常使用：', '', '```bash', 'npm install', 'npm run dev', '```', '', '生产构建通常使用 `npm run build`，测试使用 `npm test`。如项目采用其他技术栈，请以实际配置文件中的命令为准。', ''].join('\n');
+    const hasReadme = copiedFiles.some(file => file.name.toLowerCase() === 'readme.md' && file.size > 0);
+    if (!hasReadme) {
+      const projectContext = [input.goalSpec?.title, input.goalSpec?.goal, input.goalSpec?.rawMarkdown].filter(Boolean).join(' ').toLowerCase();
+      const sourceMarkdown = input.goalSpec?.rawMarkdown?.trim() ||
+        `# ${input.workflowTitle}\\n\\n${input.goalSpec?.goal ?? '项目交付说明'}`;
+      const runGuide = /网页|网站|web|browser|浏览器|前端|react|vue|typescript|vite/.test(projectContext)
+        ? ['对于 Vite 前端项目：', '', '```bash', 'npm install', 'npm run dev', 'npm run build', 'npm test', '```']
+        : /python|fastapi|django|flask/.test(projectContext)
+          ? ['对于 Python 项目，请先创建虚拟环境并安装 requirements.txt / pyproject.toml 中的依赖，再运行项目入口。', '', '```bash', 'python -m venv .venv', 'pip install -r requirements.txt', 'python main.py', 'python -m pytest', '```']
+          : /golang|go 语言/.test(projectContext)
+            ? ['对于 Go 项目：', '', '```bash', 'go mod download', 'go run .', 'go test ./...', '```']
+            : /java|spring boot|maven/.test(projectContext)
+              ? ['对于 Maven 项目：', '', '```bash', './mvnw spring-boot:run', './mvnw test', '```']
+              : /rust|cargo/.test(projectContext)
+                ? ['对于 Rust 项目：', '', '```bash', 'cargo run', 'cargo test', '```']
+                : /\\.net|csharp|c#|asp\\.net/.test(projectContext)
+                  ? ['对于 .NET 项目：', '', '```bash', 'dotnet run', 'dotnet test', '```']
+                  : ['请按项目依赖清单安装依赖，并使用工程配置中声明的启动、构建和测试命令。'];
+      const quickStart = ['', '## 本地运行', '', ...runGuide, '', '请以本项目实际入口、README 及工程配置为准。', ''].join('\\n');
       writeFileSync(join(filesDir, 'README.md'), sourceMarkdown + quickStart, 'utf8');
     }
     const files = collectFiles(makeTree(filesDir));
-    const readmePath = ['README.md', 'readme.md']
-      .find(path => files.some(file => file.path === path)) ??
-      files.find(file => file.name === 'README.md')?.path ?? null;
+    const readmePath = files.find(file => file.path.toLowerCase() === 'readme.md')?.path ??
+      files.find(file => file.name.toLowerCase() === 'readme.md')?.path ?? null;
     let startCommand: string | null = null;
     for (const [path, commands] of [
       ['package.json', ['npm run dev', 'npm start']],
