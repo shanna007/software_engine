@@ -297,7 +297,10 @@ const executorLabels: Record<string, string> = {
 const acLabels = {passed: '通过', failed: '失败', unverified: '未核验'} as const;
 const acColors = {passed: 'var(--green)', failed: 'var(--red)', unverified: 'var(--text-muted)'} as const;
 
-function AcceptanceResults({results}: {results: ProductPanelAcResult[]}) {
+function AcceptanceResults({results, onVerify, onRework, verifying, reworking, reworkStarted}: {
+  results: ProductPanelAcResult[]; onVerify?: () => void; onRework?: () => void;
+  verifying: boolean; reworking: boolean; reworkStarted: boolean;
+}) {
   const passed = results.filter(result => result.status === 'passed').length;
   const failed = results.filter(result => result.status === 'failed').length;
   return <div style={{display: 'grid', gap: 16, minWidth: 0}}>
