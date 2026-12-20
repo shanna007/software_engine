@@ -478,6 +478,20 @@ export class ProductManager {
     return JSON.parse(readFileSync(path, 'utf8')) as ProductManifest;
   }
 
+  async updateAcceptanceResults(runId: string, acResults: ProductAcResult[]): Promise<ProductManifest> {
+    const directory = this.findRunProductDir(runId);
+    if (!directory) throw new OrchestratorError('NOT_FOUND', '未找到该运行的产物记录', 404);
+    const manifest = this.getManifest(runId);
+    const filesDir = this.getFilesDir(runId);
+    const updated = {...manifest, acResults, generatedAt: new Date().toISOString()};
+    const previewPath = await this.buildPreviewPage(filesDir, updated);
+    const files = collectFiles(makeTree(filesDir));
+    const finalManifest = {...updated, previewPath, fileCount: files.length,
+      totalBytes: files.reduce((sum, file) => sum + file.size, 0)};
+    writeFileSync(join(directory, 'product-manifest.json'), `${JSON.stringify(finalManifest, null, 2)}\\n`, 'utf8');
+    return finalManifest;
+  }
+
   private getFilesDir(runId: string): string {
     const runDir = this.findRunProductDir(runId);
     if (!runDir) {
