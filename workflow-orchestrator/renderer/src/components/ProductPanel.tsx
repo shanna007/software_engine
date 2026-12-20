@@ -62,6 +62,8 @@ export interface ProductPanelProps {
     encoding: 'utf8';
   }>;
   downloadZip: (runId: string) => Promise<void>;
+  verifyAcceptance?: (runId: string) => Promise<ProductPanelManifest>;
+  reworkAcceptance?: (runId: string) => Promise<unknown>;
 }
 
 const styles = {
