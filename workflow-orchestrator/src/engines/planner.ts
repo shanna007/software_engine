@@ -59,8 +59,8 @@ function projectVerificationCommand(goalSpec: GoalSpec, fallback: string): strin
   if (/golang|go 语言/.test(context)) return 'go test ./...';
   if (/java|spring boot|maven/.test(context)) return 'mvn test';
   if (/rust|cargo/.test(context)) return 'cargo test';
-  if (/\\.net|csharp|c#|asp\\.net/.test(context)) return 'dotnet test';
-  if (/node(?:\\.js)?|javascript|express|nestjs|后端服务/.test(context)) return 'npm run build && npm test';
+  if (/\.net|csharp|c#|asp\.net/.test(context)) return 'dotnet test';
+  if (/node(?:\.js)?|javascript|express|nestjs|后端服务/.test(context)) return 'npm run build && npm test';
   return fallback;
 }
 export function ensureProjectScaffoldScopes(goalSpec: GoalSpec, report: PmDecompositionReport): PmDecompositionReport {
@@ -115,7 +115,7 @@ export class WorkflowPlannerEngine {
     const {
       workflowId,
       workspaceId,
-      verifyCommand,
+      verifyCommand: effectiveVerifyCommand,
       permissionTier,
       maxReworkIterations,
       goalSpec,
@@ -159,7 +159,7 @@ export class WorkflowPlannerEngine {
         title: goalSpec.title,
         description: goalSpec.goal,
         permissionTier,
-        verifyCommand,
+        verifyCommand: effectiveVerifyCommand,
         maxReworkIterations,
         customization,
       });
@@ -211,7 +211,7 @@ export class WorkflowPlannerEngine {
     return this.persistImportedWorkflow({
       workflowId,
       workspaceId: workspace.id,
-      verifyCommand,
+      verifyCommand: effectiveVerifyCommand,
       permissionTier,
       maxReworkIterations,
       goalSpec,
@@ -246,7 +246,7 @@ export class WorkflowPlannerEngine {
     return this.persistImportedWorkflow({
       workflowId,
       workspaceId: workspace.id,
-      verifyCommand,
+      verifyCommand: effectiveVerifyCommand,
       permissionTier,
       maxReworkIterations,
       goalSpec,
