@@ -190,7 +190,7 @@ function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): st
     '每一条验收标准都必须对应可执行的测试或验证命令；测试名称或报告必须包含对应 AC 编号，便于逐条追踪。生成代码后必须实际执行 build 和 test，修复失败后再结束任务。',
     '允许引入完成工程所必需的常规运行依赖和开发依赖；应选择成熟、兼容的依赖并写入 package.json / 对应依赖清单，不得因避免依赖而省略脚手架。',
   );
-  return lines.join('\\n');
+  return lines.join('\n');
 }
 export function buildAgentTaskPrompt(
   input: AgentPromptBuildInput,
