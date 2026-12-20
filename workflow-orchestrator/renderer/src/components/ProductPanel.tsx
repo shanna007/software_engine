@@ -410,7 +410,7 @@ function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFil
               : '此运行未生成浏览器可运行入口（快照时产物中没有 HTML 或 TS/JS 入口）。'}
           onClick={() => window.open(productPreviewUrl(runId), '_blank', 'noopener')}
         >打开预览</button>}
-        {manifest && <button type="button" className="btn" style={styles.button} disabled={downloading} onClick={() => void download()}>{downloading ? '正在准备 ZIP…' : '下载 ZIP'}</button>}
+        {manifest && <button type="button" className="btn" style={styles.button} disabled={downloading || (manifest.acResults.length > 0 && !acceptancePassed)} title={manifest.acResults.length > 0 && !acceptancePassed ? '逐条 AC 尚未达到 100% 通过，暂不能交付 ZIP。' : undefined} onClick={() => void download()}>{downloading ? '正在准备 ZIP…' : '下载 ZIP'}</button>}
         {onClose && <button type="button" className="btn" style={styles.button} onClick={onClose}>关闭</button>}
       </div>
     </header>
