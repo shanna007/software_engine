@@ -190,7 +190,7 @@ function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): st
     'Python 项目必须提供 pyproject.toml 或 requirements.txt、明确的应用入口（如 main.py / app/main.py）、pytest 测试及可复制的启动命令；FastAPI 应提供可运行的 ASGI 应用和健康检查路由。',
   );
   if (/java|spring boot|maven/.test(context)) lines.push(
-    'Java 项目必须提供 pom.xml 或 Gradle 枌建文件、应用入口、配置样例和可执行的单元测试；README 必须给出 mvn test 与启动命令。',
+    'Java 项目必须提供 pom.xml 或 Gradle 构建文件、应用入口、配置样例和可执行的单元测试；README 必须给出 mvn test 与启动命令。',
   );
   if (/golang|go 语言/.test(context)) lines.push(
     'Go 项目必须提供 go.mod、main.go 或 cmd 入口、可执行测试，并确保 go test ./... 与 go run . 可运行。',
@@ -198,7 +198,7 @@ function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): st
   if (/rust|cargo/.test(context)) lines.push(
     'Rust 项目必须提供 Cargo.toml、src/main.rs 或库入口、tests 测试，并确保 cargo test 与 cargo run 可运行。',
   );
-  if (/\\.net|csharp|c#|asp\\.net/.test(context)) lines.push(
+  if (/\.net|csharp|c#|asp\.net/.test(context)) lines.push(
     '.NET 项目必须提供 .sln / .csproj、Program.cs、配置样例和 dotnet test 测试工程，并在 README 中说明 dotnet run。',
   );
   lines.push(
