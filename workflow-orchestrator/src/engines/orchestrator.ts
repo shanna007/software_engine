@@ -397,7 +397,7 @@ export class WorkflowOrchestratorEngine {
       try {
         const pkg = JSON.parse(readFileSync(join(run.worktreePath, 'package.json'), 'utf8')) as {scripts?: Record<string, unknown>};
         if (typeof pkg.scripts?.build === 'string' && typeof pkg.scripts?.test === 'string') verifyCommand = 'npm run build && npm test -- --run';
-        else if (typeof pkg.scripts?.test === 'string') verifyCommand = 'npm test -- --run';
+        else if (typeof pkg.scripts?.test === 'string') verifyCommand = 'npm test';
       } catch { /* project scaffold is missing; the coder task below must create it */ }
     }
     const done = this.store.listGraphNodes(runId).find(node => node.kind === 'done');
