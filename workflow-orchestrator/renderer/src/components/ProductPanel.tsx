@@ -379,7 +379,7 @@ function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFil
   const verifyAc = async () => {
     if (!verifyAcceptance || verifying) return;
     setVerifying(true); setAcceptanceError('');
-    try {setManifest(await verifyAcceptance(runId));}
+    try {setManifest(await verifyAcceptance(runId)); setReworkStarted(false);}
     catch (error) {setAcceptanceError(error instanceof Error ? error.message : String(error));}
     finally {setVerifying(false);}
   };
