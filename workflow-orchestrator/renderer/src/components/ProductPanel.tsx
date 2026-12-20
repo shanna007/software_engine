@@ -320,6 +320,7 @@ function AcceptanceResults({results, onVerify, onRework, verifying, reworking, r
       </div>
     </div>
     {results.length > 0 && <p style={styles.muted}>交付门槛：所有 AC 必须逐条通过（100%）；缺少验收命令的项目会标记为未核验，不会被算作通过。</p>}
+    {results.length === 0 && <p style={styles.muted}>当前需求没有定义逐条 AC，暂时无法执行验收。请返回需求基线补充可观察、可测试的验收标准。</p>}
     {results.length > 0 && <table style={{width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse', fontSize: 12}}>
       <caption style={{textAlign: 'left', paddingBottom: 10, color: 'var(--text-muted)'}}>逐条验收记录；未核验项计入总数。</caption>
       <colgroup><col style={{width: '10%'}} /><col style={{width: '24%'}} /><col style={{width: '10%'}} /><col style={{width: '12%'}} /><col style={{width: '20%'}} /><col style={{width: '24%'}} /></colgroup>
@@ -467,7 +468,7 @@ function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFil
             </div>
           </div>
           {tab === 'files' && <FileBrowser runId={runId} fetchTree={fetchTree} fetchFile={fetchFile} />}
-          {tab === 'acceptance' && <AcceptanceResults results={manifest.acResults} onVerify={verifyAcceptance ? () => void verifyAc() : undefined}
+          {tab === 'acceptance' && <AcceptanceResults results={manifest.acResults} onVerify={verifyAcceptance && manifest.acResults.length > 0 ? () => void verifyAc() : undefined}
             onRework={reworkAcceptance ? () => void reworkAc() : undefined} verifying={verifying} reworking={reworking} reworkStarted={reworkStarted} />}
         </>}
   </section>;
