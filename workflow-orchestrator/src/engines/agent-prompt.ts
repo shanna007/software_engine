@@ -166,6 +166,32 @@ function formatAcceptanceCriteria(
   return [...criteria, ...constraints].join('\n') || '无';
 }
 
+function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): string {
+  if (!goalSpec) return '';
+  const context = [goalSpec.title, goalSpec.goal, goalSpec.rawMarkdown, ...goalSpec.constraints].join(' ').toLowerCase();
+  const isWeb = /网页|网站|web app|website|browser|浏览器|前端|react|vue|typescript|vite/.test(context);
+  const isBackend = /后端|服务端|api 服务|api server|数据库|全栈|full.?stack|backend/.test(context);
+  if (!isWeb && !isBackend) return '';
+  const lines = [
+    '项目级交付约束（优先级高于一般编码便利性）：',
+    '最终交付必须是可安装、可启动、可测试的完整工程，而不是孤立源码片段。先检查工作区现状；缺失的工程配置和入口文件必须创建，不能假设用户会自行补齐。',
+    '必须提供 README.md，说明技术栈、目录结构、环境要求、安装、启动、构建、测试和常见问题；必须提供 .gitignore；不得提交真实密钥，使用 .env.example 展示配置项。',
+  ];
+  if (isWeb) lines.push(
+    '网页前端必须包含 package.json（声明真实依赖及 dev/build/test/start 脚本）、index.html、TypeScript 配置、构建工具配置（优先 Vite）、src/main.ts 或 src/main.tsx、应用入口组件、样式文件，以及可运行的测试。',
+    'package.json 的 dev 脚本必须能启动本地开发服务器，build 脚本必须完成生产构建，test 脚本必须执行真实测试；不得用 echo、空测试或永远通过的占位命令伪造验收。',
+    'TypeScript 浏览器项目不得只交付 .ts/.tsx 文件；必须把 HTML 入口、依赖、模块解析、构建配置和启动命令一并交付。',
+  );
+  if (isBackend) lines.push(
+    '后端必须包含明确的应用入口、依赖清单、配置样例、健康检查或可验证 API、测试和启动命令；涉及数据库时提供 schema/migration 与初始化说明。',
+    '全栈项目必须分别交付前端和后端运行配置，提供 API 地址配置样例、跨域/代理说明及一条清晰的本地联调启动路径；需要多服务协同时提供 docker-compose.yml。',
+  );
+  lines.push(
+    '每一条验收标准都必须对应可执行的测试或验证命令；测试名称或报告必须包含对应 AC 编号，便于逐条追踪。生成代码后必须实际执行 build 和 test，修复失败后再结束任务。',
+    '允许引入完成工程所必需的常规运行依赖和开发依赖；应选择成熟、兼容的依赖并写入 package.json / 对应依赖清单，不得因避免依赖而省略脚手架。',
+  );
+  return lines.join('\\n');
+}
 export function buildAgentTaskPrompt(
   input: AgentPromptBuildInput,
 ): BuiltAgentPrompt {
