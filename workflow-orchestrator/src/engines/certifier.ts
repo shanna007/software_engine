@@ -105,25 +105,55 @@ export class ExecutionCertifier {
       const installCommand = existsSync(join(run.worktreePath, 'package-lock.json'))
         ? 'npm ci --no-audit --no-fund'
         : 'npm install --no-audit --no-fund';
-      const install = await this.runner.runCommandString(
+      let install = await this.runner.runCommandString(
         installCommand,
         run.worktreePath,
         300_000,
         blocked,
         signal,
       );
-      setupOutput = [
+      const installAttempts = [
         `依赖准备命令：${installCommand}`,
         `退出码：${install.exitCode}`,
         install.stdout,
         install.stderr,
       ].filter(Boolean).join('\n');
+
+      // npm ci is intentionally strict. Generated agents may update package.json
+      // without refreshing package-lock.json; recover only for this specific
+      // EUSAGE lockfile-sync failure, not for network/auth/registry failures.
+      const lockfileOutOfSync =
+        installCommand === 'npm ci --no-audit --no-fund' &&
+        install.exitCode !== 0 &&
+        !install.timedOut &&
+        /npm\s+error\s+code\s+EUSAGE/i.test(`${install.stdout}\n${install.stderr}`) &&
+        /can only install packages when your package\.json/i.test(`${install.stdout}\n${install.stderr}`);
+      let dependencyOutput = installAttempts;
+      if (lockfileOutOfSync) {
+        const fallback = await this.runner.runCommandString(
+          'npm install --no-audit --no-fund',
+          run.worktreePath,
+          300_000,
+          blocked,
+          signal,
+        );
+        dependencyOutput += [
+          '',
+          '检测到 package.json 与 package-lock.json 不同步，已降级执行 npm install。',
+          '恢复命令：npm install --no-audit --no-fund',
+          `退出码：${fallback.exitCode}`,
+          fallback.stdout,
+          fallback.stderr,
+        ].filter(Boolean).join('\n');
+        install = fallback;
+      }
+      setupOutput = [setupOutput, dependencyOutput].filter(Boolean).join('\n\n');
       if (install.exitCode !== 0 || install.timedOut) {
         const output = setupOutput;
         return {
           passed: false,
           exitCode: install.exitCode || 1,
-          summary: `门禁前置依赖安装失败：${installCommand}`,
+          summary: `门禁前置依赖安装失败：${lockfileOutOfSync ? 'npm install 自动恢复' : installCommand}`,
           errorMessage: `门禁命令：${cmd}\n工作目录：${run.worktreePath}\n前置依赖安装失败。\n${output.slice(-12000)}`,
           output,
           sessionId: null,
