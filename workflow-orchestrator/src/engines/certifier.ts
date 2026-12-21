@@ -5,6 +5,8 @@
  */
 
 import type {ICapabilityHub} from '../adapters/contracts.ts';
+import {existsSync} from 'node:fs';
+import {join} from 'node:path';
 import {detectTerminologyDrift} from '../core/ddd.ts';
 import type {
   IGitWorktreeManager,
@@ -51,15 +53,55 @@ export class ExecutionCertifier {
   ): Promise<NodeCertifyOutcome> {
     const cmd = node.gateCommand?.trim() || run.verifyCommand;
     const blocked = this.store.getConstitutionRule().blockedCommands;
+    let setupOutput = '';
+    const isNpmProject =
+      /(^|[;&|\\s])npm\\s+(run|test|exec|ci|install|build)\\b/i.test(cmd) &&
+      existsSync(join(run.worktreePath, 'package.json'));
+
+    // Git worktrees do not carry ignored node_modules from the source checkout.
+    // Bootstrap locked dependencies once in the isolated run worktree.
+    if (isNpmProject && !existsSync(join(run.worktreePath, 'node_modules'))) {
+      const installCommand = existsSync(join(run.worktreePath, 'package-lock.json'))
+        ? 'npm ci --no-audit --no-fund'
+        : 'npm install --no-audit --no-fund';
+      const install = await this.runner.runCommandString(
+        installCommand,
+        run.worktreePath,
+        300_000,
+        blocked,
+        signal,
+      );
+      setupOutput = [
+        `依赖准备命令：${installCommand}`,
+        `退出码：${install.exitCode}`,
+        install.stdout,
+        install.stderr,
+      ].filter(Boolean).join('\n');
+      if (install.exitCode !== 0 || install.timedOut) {
+        const output = setupOutput;
+        return {
+          passed: false,
+          exitCode: install.exitCode || 1,
+          summary: `门禁前置依赖安装失败：${installCommand}`,
+          errorMessage: `门禁命令：${cmd}\n工作目录：${run.worktreePath}\n前置依赖安装失败。\n${output.slice(-12000)}`,
+          output,
+          sessionId: null,
+        };
+      }
+    }
+
     const res = await this.runner.runCommandString(
       cmd,
       run.worktreePath,
-      90_000,
+      300_000,
       blocked,
       signal,
     );
-    const output = [res.stdout && `STDOUT:\n${res.stdout}`, res.stderr && `STDERR:\n${res.stderr}`]
-      .filter(Boolean).join('\n\n');
+    const output = [
+      setupOutput && `依赖准备输出：\n${setupOutput}`,
+      res.stdout && `STDOUT:\n${res.stdout}`,
+      res.stderr && `STDERR:\n${res.stderr}`,
+    ].filter(Boolean).join('\n\n');
     const out = [res.stdout.trim(), res.stderr.trim()]
       .filter(Boolean)
       .join('\n')
