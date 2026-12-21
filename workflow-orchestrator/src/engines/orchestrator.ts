@@ -399,13 +399,13 @@ export class WorkflowOrchestratorEngine {
     if (!verifyCommand && /python|fastapi|django|flask/.test(context) &&
         ['pyproject.toml', 'pytest.ini', 'setup.cfg', 'tox.ini'].some(file => existsSync(join(run.worktreePath, file)))) {
       verifyCommand = 'python -m pytest';
-    } else if (!verifyCommand && /golang|\\bgo\\b/.test(context) && existsSync(join(run.worktreePath, 'go.mod'))) {
+    } else if (!verifyCommand && /golang|\bgo\b/.test(context) && existsSync(join(run.worktreePath, 'go.mod'))) {
       verifyCommand = 'go test ./...';
     } else if (!verifyCommand && /java|spring boot|maven/.test(context) && existsSync(join(run.worktreePath, 'pom.xml'))) {
       verifyCommand = 'mvn test';
     } else if (!verifyCommand && /rust|cargo/.test(context) && existsSync(join(run.worktreePath, 'Cargo.toml'))) {
       verifyCommand = 'cargo test';
-    } else if (!verifyCommand && /\\.net|csharp|c#|asp\\.net/.test(context) &&
+    } else if (!verifyCommand && /\.net|csharp|c#|asp\.net/.test(context) &&
         (existsSync(join(run.worktreePath, 'global.json')) || existsSync(join(run.worktreePath, 'Directory.Build.props')))) {
       verifyCommand = 'dotnet test';
     }
