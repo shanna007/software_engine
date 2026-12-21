@@ -9,7 +9,7 @@ function makeNode(code: string, fileScope: string[]): GraphNode {
   return {
     id: code, scopeId: 'run-test', code, parentWbsId: null, containerNodeId: null,
     phaseId: null, phaseTitle: '阶段 2', depth: 1, kind: 'task', executorKind: 'agent',
-    capabilityId: 'native-api', assignedRole: 'frontend', assignedModel: null,
+    capabilityId: 'native-api', assignedRole: 'worker', assignedModel: null,
     title: code === 'P2.UI' ? '前端入口与页面' : '业务逻辑',
     description: '', planningRationale: '', requirementRefs: [], inputContract: '',
     outputContract: '', fileScope, gateCommand: null, branchCondition: null,
