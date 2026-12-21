@@ -175,19 +175,47 @@ export class ExecutionCertifier {
       const installCommand = existsSync(join(run.worktreePath, 'package-lock.json'))
         ? 'npm ci --no-audit --no-fund'
         : 'npm install --no-audit --no-fund';
-      const install = await this.runner.runCommandString(
+      let install = await this.runner.runCommandString(
         installCommand,
         run.worktreePath,
         300_000,
         blocked,
         signal,
       );
-      setupOutput = [
+      let repairOutput = [
         `缺失依赖修复：${installCommand}`,
         `退出码：${install.exitCode}`,
         install.stdout,
         install.stderr,
       ].filter(Boolean).join('\n');
+
+      // The repair path is also used when node_modules exists but is partial.
+      // Apply the same narrowly-scoped EUSAGE recovery as the initial bootstrap.
+      const repairLockfileOutOfSync =
+        installCommand === 'npm ci --no-audit --no-fund' &&
+        install.exitCode !== 0 &&
+        !install.timedOut &&
+        /npm\s+error\s+code\s+EUSAGE/i.test(`${install.stdout}\n${install.stderr}`) &&
+        /can only install packages when your package\.json/i.test(`${install.stdout}\n${install.stderr}`);
+      if (repairLockfileOutOfSync) {
+        const fallback = await this.runner.runCommandString(
+          'npm install --no-audit --no-fund',
+          run.worktreePath,
+          300_000,
+          blocked,
+          signal,
+        );
+        repairOutput += [
+          '',
+          '检测到 package.json 与 package-lock.json 不同步，缺失依赖修复已降级执行 npm install。',
+          '恢复命令：npm install --no-audit --no-fund',
+          `退出码：${fallback.exitCode}`,
+          fallback.stdout,
+          fallback.stderr,
+        ].filter(Boolean).join('\n');
+        install = fallback;
+      }
+      setupOutput = repairOutput;
       if (install.exitCode === 0 && !install.timedOut) {
         res = await this.runner.runCommandString(
           cmd,
