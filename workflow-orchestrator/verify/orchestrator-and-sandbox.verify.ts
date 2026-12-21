@@ -428,6 +428,44 @@ async function run(): Promise<void> {
     assert.ok(integrityResult.output?.includes('npm 包完整性校验失败'));
     assert.ok(integrityResult.output?.includes('registry.npmjs.org'));
 
+    // TypeScript export and malformed tsconfig failures must surface actionable diagnostics.
+    const tsDiagnosticProject = join(tempRoot, 'npm-ts-diagnostic-project');
+    mkdirSync(join(tsDiagnosticProject, 'node_modules'), {recursive: true});
+    writeFileSync(join(tsDiagnosticProject, 'package.json'), JSON.stringify({
+      name: 'npm-ts-diagnostic-project',
+      version: '1.0.0',
+      scripts: {build: 'tsc --noEmit && vite build'},
+    }));
+    writeFileSync(join(tsDiagnosticProject, 'tsconfig.json'), '{ invalid config }');
+    const tsDiagnosticRunner = {
+      resolveExecutable: () => 'npm',
+      run: async () => {throw new Error('unused');},
+      runCommandString: async () => ({
+        exitCode: 2,
+        stdout: [
+          `src/core/engine.ts(4,36): error TS2459: Module '"./format"' declares 'TimerView' locally, but it is not exported.`,
+          'tsconfig.json(1,1): error TS5092: The root value of a tsconfig.json file must be an object.',
+          `tsconfig.json(22,2): error TS1127: Invalid character.`,
+        ].join('\\n'),
+        stderr: '',
+        timedOut: false,
+        durationMs: 5,
+      }),
+    } as unknown as ISandboxProcessRunner;
+    const tsDiagnosticCertifier = new ExecutionCertifier(store, tsDiagnosticRunner, worktrees, hub);
+    const tsDiagnosticResult = await tsDiagnosticCertifier.runShellGate({
+      id: 'npm-ts-diagnostic-run',
+      worktreePath: tsDiagnosticProject,
+      verifyCommand: 'npm run build && npm test',
+    } as WorkflowRunRecord, {gateCommand: null});
+    assert.equal(tsDiagnosticResult.passed, false);
+    assert.ok(tsDiagnosticResult.output?.includes('TypeScript 导出错误诊断'));
+    assert.ok(tsDiagnosticResult.output?.includes('TimerView'));
+    assert.ok(tsDiagnosticResult.output?.includes('TypeScript 配置诊断'));
+    assert.ok(tsDiagnosticResult.output?.includes('全角标点'));
+    assert.ok(readFileSync(join(tsDiagnosticProject, 'tsconfig.json'), 'utf8') === '{ invalid config }',
+      'An existing malformed tsconfig must be diagnosed, not silently overwritten');
+
     // 6. Windows shell builtin gate + Constitution blocked-command enforcement + orphan worktree cleanup
     const echoGate = await runner.runCommandString(
       'echo Verification gate passed',
