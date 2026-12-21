@@ -256,8 +256,12 @@ async function run(): Promise<void> {
 
     // 5. Clean Git worktrees must install locked npm dependencies before build/test.
     const npmProject = join(tempRoot, 'npm-gate-project');
-    mkdirSync(npmProject, {recursive: true});
-    writeFileSync(join(npmProject, 'package.json'), JSON.stringify({name: 'npm-gate-project', version: '1.0.0'}));
+    mkdirSync(join(npmProject, 'src'), {recursive: true});
+    writeFileSync(join(npmProject, 'package.json'), JSON.stringify({
+      name: 'npm-gate-project',
+      version: '1.0.0',
+      scripts: {build: 'tsc --noEmit && vite build'},
+    }));
     writeFileSync(join(npmProject, 'package-lock.json'), JSON.stringify({name: 'npm-gate-project', version: '1.0.0', lockfileVersion: 3, packages: {}}));
     const npmCommands: string[] = [];
     const bootstrapRunner = {
@@ -276,6 +280,15 @@ async function run(): Promise<void> {
     } as WorkflowRunRecord;
     const npmGateResult = await bootstrapCertifier.runShellGate(npmGateRun, {gateCommand: null});
     assert.equal(npmGateResult.passed, true);
+    assert.ok(existsSync(join(npmProject, 'tsconfig.json')),
+      'A generated TypeScript project with tsc in its build script must receive a missing tsconfig.json');
+    const generatedTsconfig = JSON.parse(readFileSync(join(npmProject, 'tsconfig.json'), 'utf8')) as {
+      include?: string[];
+      compilerOptions?: {noEmit?: boolean; jsx?: string};
+    };
+    assert.deepEqual(generatedTsconfig.include, ['src']);
+    assert.equal(generatedTsconfig.compilerOptions?.noEmit, true);
+    assert.equal(generatedTsconfig.compilerOptions?.jsx, 'react-jsx');
     assert.deepEqual(npmCommands, ['npm ci --no-audit --no-fund', 'npm run build && npm test']);
 
     // 6. Windows shell builtin gate + Constitution blocked-command enforcement + orphan worktree cleanup
