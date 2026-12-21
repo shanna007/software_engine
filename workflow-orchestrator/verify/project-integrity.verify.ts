@@ -50,6 +50,12 @@ async function run(): Promise<void> {
     ];
     assert.equal(selectProjectRepairNode(nodes, output)?.code, 'P2.UI',
       'the repair router must choose the Phase 2 slice whose file scope owns the broken import');
+    assert.equal(selectProjectRepairNode(nodes,
+      "src/App.tsx(1,8): error TS2307: Cannot find module './App.css' or its corresponding type declarations.")?.code,
+    'P2.UI', 'TypeScript compiler diagnostics must route to the task owning the failing source file');
+    assert.equal(selectProjectRepairNode(nodes,
+      "src/core/timer.ts(12,3): error TS2339: Property 'start' does not exist.")?.code,
+    'P2.LOGIC', 'core logic compiler failures must route to the core module owner');
 
     writeFileSync(join(root, 'index.html'),
       '<!doctype html><html><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>');
