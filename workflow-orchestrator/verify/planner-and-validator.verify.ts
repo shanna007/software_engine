@@ -92,6 +92,13 @@ function run(): void {
       'Every non-container node must carry a Planning Rationale',
     );
     assert.equal(imported.validation.valid, true);
+    for (const code of ['P3.GATE', 'P3.SC']) {
+      assert.equal(
+        imported.nodes.find(n => n.code === code)?.capabilityId,
+        'tool:shell',
+        `${code} must bind to the registered shell capability`,
+      );
+    }
     for (const ckptCode of ['P1.CKPT', 'P2.CKPT', 'P3.CKPT']) {
       assert.ok(
         imported.nodes.some(
