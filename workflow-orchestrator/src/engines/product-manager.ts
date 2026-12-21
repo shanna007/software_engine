@@ -474,7 +474,7 @@ export class ProductManager {
     };
     const manifestPath = join(runDir, 'product-manifest.json');
     if (lstatIfPresent(manifestPath)?.isSymbolicLink()) forbiddenPath();
-    writeFileSync(join(directory, 'product-manifest.json'), `${JSON.stringify(finalManifest, null, 2)}\n`, 'utf8');
+    writeFileSync(manifestPath, `${JSON.stringify(finalManifest, null, 2)}\n`, 'utf8');
     return finalManifest;
   }
 
