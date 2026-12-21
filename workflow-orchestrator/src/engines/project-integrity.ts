@@ -120,7 +120,9 @@ export function inspectProjectStructure(
         });
         continue;
       }
-      const entryPath = src.split(/[?#]/)[0]!.replace(/^\.\\//, '').replace(/^\\//, '');
+      const rawEntryPath = src.split(/[?#]/)[0]!;
+      const entryPath = rawEntryPath.startsWith('./') ? rawEntryPath.slice(2) :
+        rawEntryPath.startsWith('/') ? rawEntryPath.slice(1) : rawEntryPath;
       const absolute = safeFile(root, entryPath);
       if (!absolute || !existsSync(absolute) || !lstatSync(absolute).isFile()) {
         addDiagnostic(diagnostics, {
@@ -176,8 +178,10 @@ export function formatProjectIntegrityDiagnostics(
 }
 
 function scopeMatches(scope: string, path: string): boolean {
-  const normalized = path.replace(/\\\\/g, '/').replace(/^\.\\//, '');
-  const pattern = scope.replace(/\\\\/g, '/').replace(/^\.\\//, '');
+  const normalizedPath = path.replaceAll('\\\\', '/');
+  const normalized = normalizedPath.startsWith('./') ? normalizedPath.slice(2) : normalizedPath;
+  const normalizedScope = scope.replaceAll('\\\\', '/');
+  const pattern = normalizedScope.startsWith('./') ? normalizedScope.slice(2) : normalizedScope;
   if (pattern === '**' || pattern === normalized) return true;
   if (pattern.endsWith('/**')) return normalized.startsWith(pattern.slice(0, -2));
   if (pattern.startsWith('*.')) return normalized.endsWith(pattern.slice(1));
