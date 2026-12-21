@@ -253,14 +253,22 @@ export function selectProjectRepairNode(
   const paths = new Set<string>();
   for (const line of diagnosticOutput.split('\n')) {
     const marker = line.match(/\[PROJECT_INTEGRITY\]\s+(\{.*\})/);
-    if (!marker) continue;
-    try {
-      const item = JSON.parse(marker[1]!) as {path?: string; relatedPath?: string};
-      if (item.path) paths.add(item.path);
-      if (item.relatedPath && (item.relatedPath.startsWith('.') || item.relatedPath.includes('/'))) {
-        paths.add(item.relatedPath);
-      }
-    } catch { /* ignore malformed diagnostic lines */ }
+    if (marker) {
+      try {
+        const item = JSON.parse(marker[1]!) as {path?: string; relatedPath?: string};
+        if (item.path) paths.add(item.path);
+        if (item.relatedPath && (item.relatedPath.startsWith('.') || item.relatedPath.includes('/'))) {
+          paths.add(item.relatedPath);
+        }
+      } catch { /* ignore malformed diagnostic lines */ }
+    }
+    for (const match of line.matchAll(/(?:^|[\\s("'\x60])((?:src|app|pages|components|tests?|test|__tests__)[/\\\\][\\w./\\\\-]+\\.(?:tsx?|jsx?|css|scss|sass|html|json))(?::\\d+(?::\\d+)?|\\()/gim)) {
+      paths.add(match[1]!);
+    }
+    const rootFile = /\\b(index\\.html|package\\.json|tsconfig\\.json|vite\\.config\\.[cm]?[jt]s|vitest\\.config\\.[cm]?[jt]s)(?::|\\()/i.exec(line)?.[1];
+    if (rootFile) paths.add(rootFile);
+    const viteImport = /Failed to resolve import ["']([^"']+)["'] from ["']([^"']+)["']/i.exec(line);
+    if (viteImport?.[2]) paths.add(viteImport[2]);
   }
   const candidates = nodes.filter(node =>
     node.code.startsWith('P2.') &&
