@@ -590,6 +590,22 @@ export function RequirementsView({lang, refreshTick, providers, workspaces, onOp
   const [history, setHistory] = useState<ApprovedRequirementsBaseline[]>([]);
   const [pendingHamaInput, setPendingHamaInput] = useState<StartInput | null>(null);
   const [targetWorkspace, setTargetWorkspace] = useState('');
+  const [availableWorkspaces, setAvailableWorkspaces] = useState<readonly WorkspaceEntry[]>(workspaces);
+  useEffect(() => setAvailableWorkspaces(workspaces), [workspaces]);
+  const chooseDownstreamWorkspace = async () => {
+    const picker = window.workflowOrchestrator?.selectDirectory;
+    if (!picker) {setError(tr(lang, '本地目录选择仅在桌面版可用；网页端请先使用已登记工作区。', 'Local folder selection is available in the desktop app; on web, use a registered workspace.')); return;}
+    setBusy(true); setError('');
+    try {
+      const rootPath = await picker();
+      if (!rootPath) return;
+      const name = rootPath.split(/[\\\\/]/).filter(Boolean).at(-1) || rootPath;
+      const {workspace} = await orchApi.createWorkspace({name, rootPath, description: 'User-selected downstream project workspace'});
+      setAvailableWorkspaces(current => [...current.filter(item => item.id !== workspace.id), workspace]);
+      setTargetWorkspace(workspace.id);
+    } catch (e) {setError((e as Error).message);}
+    finally {setBusy(false);}
+  };
   const baselineCardRef = useRef<HTMLElement | null>(null);
   const previousBaselineId = useRef('');
   const refresh = useRef<() => void>(() => {});
@@ -741,10 +757,13 @@ export function RequirementsView({lang, refreshTick, providers, workspaces, onOp
                 {tr(lang, "下游工作区", "Downstream project workspace")} <span aria-hidden="true" style={{color: 'var(--red)', fontWeight: 700}}>*</span>
                 <select required aria-required="true" value={targetWorkspace} onChange={event => setTargetWorkspace(event.target.value)}>
                   <option value="">{tr(lang, "请选择代码生成与运行目录", "Select where project files will be created and run")}</option>
-                  {workspaces.filter(w => w.description !== 'hama-document-workspace').map(w =>
+                  {availableWorkspaces.filter(w => w.description !== 'hama-document-workspace').map(w =>
                     <option value={w.id} key={w.id}>{w.name} · {w.rootPath}</option>)}
                 </select>
               </label>
+              <button className="btn" type="button" disabled={busy} onClick={() => void chooseDownstreamWorkspace()}>
+                {tr(lang, '浏览本地文件夹并设为下游工作区', 'Browse local folder and set as downstream workspace')}
+              </button>
               <p className="hama-muted">{tr(lang,
                 "必填。下游工作区就是你的目标工程文件夹：Agent 会在这里创建/修改代码，运行测试并保存最终项目。它不是账本，也不会自动创建示例业务数据。请选择一个你希望保存项目的本地工程目录。",
                 "Required. This is the target project folder where agents create and modify code, run tests, and save the deliverable. It is not a ledger. Choose the local project directory you want to use.")}</p>
