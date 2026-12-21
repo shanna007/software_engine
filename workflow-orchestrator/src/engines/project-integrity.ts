@@ -93,7 +93,7 @@ export function inspectProjectStructure(
   const scripts = manifest.scripts ?? {};
   const webProject = existsSync(htmlPath) || existsSync(join(root, 'vite.config.ts')) ||
     /网页|网站|web端|web app|website|browser|浏览器|前端|react|vue|vite/.test(context) ||
-    Object.values(scripts).some(value => typeof value === 'string' && /\\bvite\\b/.test(value));
+    Object.values(scripts).some(value => typeof value === 'string' && /\bvite\b/.test(value));
   if (!webProject) return diagnostics;
 
   if (!existsSync(htmlPath)) {
@@ -103,8 +103,8 @@ export function inspectProjectStructure(
     });
   } else {
     const html = readFileSync(htmlPath, 'utf8');
-    const scriptTags = [...html.matchAll(/<script\\b([^>]*)>/gi)];
-    const moduleScripts = scriptTags.filter(match => /type\\s*=\\s*["']module["']/i.test(match[1] ?? ''));
+    const scriptTags = [...html.matchAll(/<script\b([^>]*)>/gi)];
+    const moduleScripts = scriptTags.filter(match => /type\s*=\s*["']module["']/i.test(match[1] ?? ''));
     if (moduleScripts.length === 0) {
       addDiagnostic(diagnostics, {
         category: 'entry_undefined', path: 'index.html',
@@ -112,7 +112,7 @@ export function inspectProjectStructure(
       });
     }
     for (const tag of moduleScripts) {
-      const src = /\\bsrc\\s*=\\s*["']([^"']+)["']/i.exec(tag[1] ?? '')?.[1];
+      const src = /\bsrc\s*=\s*["']([^"']+)["']/i.exec(tag[1] ?? '')?.[1];
       if (!src) {
         addDiagnostic(diagnostics, {
           category: 'entry_undefined', path: 'index.html',
@@ -120,7 +120,7 @@ export function inspectProjectStructure(
         });
         continue;
       }
-      const entryPath = src.split(/[?#]/)[0]!.replace(/^\\.\\//, '').replace(/^\\//, '');
+      const entryPath = src.split(/[?#]/)[0]!.replace(/^\.\\//, '').replace(/^\\//, '');
       const absolute = safeFile(root, entryPath);
       if (!absolute || !existsSync(absolute) || !lstatSync(absolute).isFile()) {
         addDiagnostic(diagnostics, {
@@ -139,13 +139,13 @@ export function inspectProjectStructure(
   ]);
   for (const file of files) {
     const source = readFileSync(join(root, file), 'utf8');
-    const importPattern = /(?:\\bimport\\s+(?:[^'";]*?\\s+from\\s*)?|\\bexport\\s+[^'";]*?\\s+from\\s*|\\bimport\\s*\\(|\\brequire\\s*\\()(['"])([^'"]+)\\1/g;
+    const importPattern = /(?:\bimport\s+(?:[^'";]*?\s+from\s*)?|\bexport\s+[^'";]*?\s+from\s*|\bimport\s*\(|\brequire\s*\()(['"])([^'"]+)\1/g;
     for (const match of source.matchAll(importPattern)) {
       const specifier = match[2] ?? '';
       if (specifier.startsWith('.') || specifier.startsWith('/')) {
         const resolved = resolveLocalImport(root, file, specifier);
         if (!resolved) {
-          const css = /\\.(css|scss|sass)(?:$|\\?)/i.test(specifier);
+          const css = /\.(css|scss|sass)(?:$|\?)/i.test(specifier);
           addDiagnostic(diagnostics, {
             category: css ? 'style_missing' : 'import_missing',
             path: file,
@@ -172,12 +172,12 @@ export function inspectProjectStructure(
 export function formatProjectIntegrityDiagnostics(
   diagnostics: readonly ProjectIntegrityDiagnostic[],
 ): string {
-  return diagnostics.map(item => `[PROJECT_INTEGRITY] ${JSON.stringify(item)}`).join('\\n');
+  return diagnostics.map(item => `[PROJECT_INTEGRITY] ${JSON.stringify(item)}`).join('\n');
 }
 
 function scopeMatches(scope: string, path: string): boolean {
-  const normalized = path.replace(/\\\\/g, '/').replace(/^\\.\\//, '');
-  const pattern = scope.replace(/\\\\/g, '/').replace(/^\\.\\//, '');
+  const normalized = path.replace(/\\\\/g, '/').replace(/^\.\\//, '');
+  const pattern = scope.replace(/\\\\/g, '/').replace(/^\.\\//, '');
   if (pattern === '**' || pattern === normalized) return true;
   if (pattern.endsWith('/**')) return normalized.startsWith(pattern.slice(0, -2));
   if (pattern.startsWith('*.')) return normalized.endsWith(pattern.slice(1));
@@ -189,8 +189,8 @@ export function selectProjectRepairNode(
   diagnosticOutput: string,
 ): GraphNode | undefined {
   const paths = new Set<string>();
-  for (const line of diagnosticOutput.split('\\n')) {
-    const marker = line.match(/\\[PROJECT_INTEGRITY\\]\\s+(\\{.*\\})/);
+  for (const line of diagnosticOutput.split('\n')) {
+    const marker = line.match(/\[PROJECT_INTEGRITY\]\s+(\{.*\})/);
     if (!marker) continue;
     try {
       const item = JSON.parse(marker[1]!) as {path?: string; relatedPath?: string};
