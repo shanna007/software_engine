@@ -477,18 +477,34 @@ export class WorkflowOrchestratorEngine {
       item.question.startsWith('已达到返工上限');
     if (item.nodeId && reworkLimitGateRetry &&
         (action === 'approve' || action === 'override')) {
-      // The intervention belongs to P3.RST, but the actual failure is the
-      // upstream P3.GATE. Grant exactly one additional recovery iteration.
-      const failedGates = this.store.listGraphNodes(run.id).filter(
-        node => node.kind === 'gate_shell' && node.status === 'failed',
+      // Grant exactly one additional recovery iteration. If the failure has
+      // source-level diagnostics, requeue its owning Phase 2 coder and only its
+      // downstream dependants; otherwise retain the existing shell-gate retry.
+      const nodes = this.store.listGraphNodes(run.id);
+      const integrityFailure = nodes.find(node => node.code === 'P2.INT' && node.status === 'failed');
+      const gateFailure = nodes.find(node => node.code === 'P3.GATE' && node.status === 'failed');
+      const gateOutput = gateFailure?.outputSummary ?? '';
+      const environmentFailure = /前置依赖安装失败|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|network timeout|registry.*unavailable/i.test(gateOutput);
+      const diagnosticOutput = integrityFailure?.outputSummary ??
+        (!environmentFailure ? gateOutput : '');
+      const repairTarget = diagnosticOutput
+        ? selectProjectRepairNode(nodes, diagnosticOutput)
+        : undefined;
+      const failedGates = nodes.filter(node =>
+        node.kind === 'gate_shell' && node.status === 'failed',
       );
       this.store.updateRun(run.id, {
         maxReworkIterations: run.maxReworkIterations + 1,
       });
-      for (const gate of failedGates) {
-        this.store.updateNodeState(gate.id, {
+      const retryNodeIds = repairTarget
+        ? computeRewindSet(nodes, this.store.listGraphEdges(run.id), repairTarget.id)
+        : new Set(failedGates.map(node => node.id));
+      for (const retryNodeId of retryNodeIds) {
+        this.store.updateNodeState(retryNodeId, {
           status: 'pending',
-          outputSummary: '人工授权一次额外门禁重试。',
+          outputSummary: repairTarget
+            ? `人工授权定向返工：${repairTarget.code}`
+            : '人工授权一次额外门禁重试。',
         });
       }
       this.store.updateNodeState(item.nodeId, {
@@ -501,8 +517,10 @@ export class WorkflowOrchestratorEngine {
         runId: run.id,
         category: 'checkpoint',
         author: 'Operator',
-        title: '人工授权一次额外门禁重试',
-        detail: `返工上限由 ${run.maxReworkIterations} 增至 ${run.maxReworkIterations + 1}；已重新排队 ${failedGates.map(node => node.code).join(', ') || '失败门禁'}。`,
+        title: repairTarget ? '人工授权一次额外定向代码返工' : '人工授权一次额外门禁重试',
+        detail: repairTarget
+          ? `返工上限由 ${run.maxReworkIterations} 增至 ${run.maxReworkIterations + 1}；责任任务 ${repairTarget.code} 已重新排队，并保留无关阶段交付物。`
+          : `返工上限由 ${run.maxReworkIterations} 增至 ${run.maxReworkIterations + 1}；已重新排队 ${failedGates.map(node => node.code).join(', ') || '失败门禁'}。`,
       });
     } else if (item.nodeId) {
       if (action === 'approve' || action === 'override') {
