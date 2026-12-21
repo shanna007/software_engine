@@ -283,5 +283,6 @@ export function selectProjectRepairNode(
   return candidates.find(node => node.fileScope.some(scope =>
     ['package.json', 'index.html', 'src/main.ts', 'src/main.tsx'].includes(scope))) ??
     candidates.find(node => /integrat|scaffold|frontend|前端|脚手架|集成/i.test(
-      [node.title, node.assignedRole, node.planningRationale].join(' ')));
+      [node.title, node.assignedRole, node.planningRationale].join(' '))) ??
+    candidates[0];
 }
