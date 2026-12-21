@@ -97,6 +97,15 @@ export class OrchestratorStore {
     this.db.exec(INITIAL_SCHEMA_SQL);
     this.ensureColumnMigrations();
     this.ensureSchemaVersion();
+    // Migrate legacy planner aliases to IDs that actually exist in BUILTIN_CAPABILITIES.
+    // This repairs already-persisted draft graphs as well as historical execution references.
+    this.db.exec(`
+      UPDATE graph_nodes SET capability_id = 'tool:shell' WHERE capability_id = 'local-shell';
+      UPDATE graph_nodes SET capability_id = 'control:plane' WHERE capability_id = 'git-control';
+      UPDATE graph_nodes SET capability_id = 'human:reviewer' WHERE capability_id = 'human-gate';
+      UPDATE node_attempts SET capability_id = 'tool:shell' WHERE capability_id = 'local-shell';
+      UPDATE sessions SET capability_id = 'tool:shell' WHERE capability_id = 'local-shell';
+    `);
     this.seedBuiltins();
   }
 
