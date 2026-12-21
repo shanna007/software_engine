@@ -4,7 +4,7 @@ import type {GraphNode, GoalSpec} from '../shared/types.ts';
 
 export interface ProjectIntegrityDiagnostic {
   readonly category: 'manifest_invalid' | 'manifest_missing' | 'entry_missing' | 'entry_undefined' |
-    'import_missing' | 'dependency_missing' | 'style_missing';
+    'import_missing' | 'dependency_missing' | 'style_missing' | 'architecture_conflict';
   readonly path: string;
   readonly relatedPath?: string;
   readonly message: string;
@@ -53,6 +53,13 @@ function resolveLocalImport(root: string, importer: string, specifier: string): 
   return candidates.find(candidate => {
     try { return lstatSync(candidate).isFile(); } catch { return false; }
   }) ?? null;
+}
+
+function declaredReactPackage(manifest: {
+  dependencies?: Record<string, unknown>;
+  devDependencies?: Record<string, unknown>;
+}): boolean {
+  return Boolean(manifest.dependencies?.react || manifest.devDependencies?.react);
 }
 
 function packageName(specifier: string): string | null {
@@ -160,6 +167,26 @@ export function inspectProjectStructure(
           relatedPath: 'index.html',
           message: `HTML 入口引用 ${src}，但对应文件不存在。请结合现有 src/index.ts、src/main.tsx 等实现确认架构后，修正引用或补齐真正的挂载入口；不要盲目创建重复入口。`,
         });
+      }
+      else if (/\\.(tsx|jsx)$/.test(entryPath) &&
+          (declaredReactPackage(manifest))) {
+        const entrySource = readFileSync(absolute, 'utf8');
+        if (!/(?:createRoot|hydrateRoot|ReactDOM\\.render)\\s*\\(/.test(entrySource)) {
+          addDiagnostic(diagnostics, {
+            category: 'architecture_conflict', path: entryPath,
+            relatedPath: 'index.html',
+            message: 'React/TSX HTML 入口未发现 createRoot、hydrateRoot 或 ReactDOM.render 挂载调用。请检查 React 页面与实际运行入口是否属于同一套架构，避免只生成 App.tsx 却没有 React 挂载逻辑。',
+          });
+        } else {
+          const mountId = /getElementById\\(\\s*['"]([^'"]+)['"]\\s*\\)/.exec(entrySource)?.[1];
+          if (mountId && !new RegExp(`id\\\\s*=\\\\s*["']${mountId}["']`, 'i').test(html)) {
+            addDiagnostic(diagnostics, {
+              category: 'architecture_conflict', path: entryPath,
+              relatedPath: 'index.html',
+              message: `React 入口尝试挂载到 #${mountId}，但 index.html 中不存在对应 DOM 容器。`,
+            });
+          }
+        }
       }
     }
   }
