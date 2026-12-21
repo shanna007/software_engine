@@ -257,17 +257,17 @@ export function planCustomizableTwinGraph(input: {
       ?.id ?? leadCap;
   const shellCap =
     selectHealthyCapability(capabilities, healthProfiles, 'tool', 'evaluator')
-      ?.id ?? 'local-shell';
+      ?.id ?? 'tool:shell';
   const controlCap =
     selectHealthyCapability(
       capabilities,
       healthProfiles,
       'control',
       'evaluator',
-    )?.id ?? 'git-control';
+    )?.id ?? 'control:plane';
   const humanCap =
     selectHealthyCapability(capabilities, healthProfiles, 'human', 'lead')
-      ?.id ?? 'human-gate';
+      ?.id ?? 'human:reviewer';
 
   const slices =
     input.pmSlices && input.pmSlices.length > 0
