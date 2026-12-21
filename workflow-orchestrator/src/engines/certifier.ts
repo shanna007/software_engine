@@ -130,13 +130,47 @@ export class ExecutionCertifier {
         /can only install packages when your package\.json/i.test(`${install.stdout}\n${install.stderr}`);
       let dependencyOutput = installAttempts;
       if (lockfileOutOfSync) {
-        const fallback = await this.runner.runCommandString(
+        let fallback = await this.runner.runCommandString(
           'npm install --no-audit --no-fund',
           run.worktreePath,
           300_000,
           blocked,
           signal,
         );
+        if (fallback.exitCode !== 0 && !fallback.timedOut &&
+            /npm\\s+error\\s+code\\s+EINTEGRITY|integrity checksum failed/i.test(`${fallback.stdout}\\n${fallback.stderr}`)) {
+          dependencyOutput += [
+            '',
+            '检测到 npm 包完整性校验失败，先清理 npm 缓存，再切换官方 registry 且不复用旧 lockfile 完成临时工作区依赖安装。',
+          ].join('\\n');
+          const cacheClean = await this.runner.runCommandString(
+            'npm cache clean --force',
+            run.worktreePath,
+            120_000,
+            blocked,
+            signal,
+          );
+          dependencyOutput += `\\n缓存清理退出码：${cacheClean.exitCode}\\n${cacheClean.stdout}\\n${cacheClean.stderr}`;
+          if (cacheClean.exitCode === 0 && !cacheClean.timedOut) {
+            const integrityRetry = await this.runner.runCommandString(
+              'npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --no-audit --no-fund',
+              run.worktreePath,
+              300_000,
+              blocked,
+              signal,
+            );
+            dependencyOutput += [
+              '',
+              '完整性异常恢复命令：npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --no-audit --no-fund',
+              `退出码：${integrityRetry.exitCode}`,
+              integrityRetry.stdout,
+              integrityRetry.stderr,
+            ].filter(Boolean).join('\\n');
+            fallback = integrityRetry;
+          } else {
+            fallback = cacheClean;
+          }
+        }
         dependencyOutput += [
           '',
           '检测到 package.json 与 package-lock.json 不同步，已降级执行 npm install。',
@@ -198,13 +232,47 @@ export class ExecutionCertifier {
         /npm\s+error\s+code\s+EUSAGE/i.test(`${install.stdout}\n${install.stderr}`) &&
         /can only install packages when your package\.json/i.test(`${install.stdout}\n${install.stderr}`);
       if (repairLockfileOutOfSync) {
-        const fallback = await this.runner.runCommandString(
+        let fallback = await this.runner.runCommandString(
           'npm install --no-audit --no-fund',
           run.worktreePath,
           300_000,
           blocked,
           signal,
         );
+        if (fallback.exitCode !== 0 && !fallback.timedOut &&
+            /npm\\s+error\\s+code\\s+EINTEGRITY|integrity checksum failed/i.test(`${fallback.stdout}\\n${fallback.stderr}`)) {
+          repairOutput += [
+            '',
+            '检测到 npm 包完整性校验失败，先清理 npm 缓存，再切换官方 registry 且不复用旧 lockfile 完成临时工作区依赖安装。',
+          ].join('\\n');
+          const cacheClean = await this.runner.runCommandString(
+            'npm cache clean --force',
+            run.worktreePath,
+            120_000,
+            blocked,
+            signal,
+          );
+          repairOutput += `\\n缓存清理退出码：${cacheClean.exitCode}\\n${cacheClean.stdout}\\n${cacheClean.stderr}`;
+          if (cacheClean.exitCode === 0 && !cacheClean.timedOut) {
+            const integrityRetry = await this.runner.runCommandString(
+              'npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --no-audit --no-fund',
+              run.worktreePath,
+              300_000,
+              blocked,
+              signal,
+            );
+            repairOutput += [
+              '',
+              '完整性异常恢复命令：npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --no-audit --no-fund',
+              `退出码：${integrityRetry.exitCode}`,
+              integrityRetry.stdout,
+              integrityRetry.stderr,
+            ].filter(Boolean).join('\\n');
+            fallback = integrityRetry;
+          } else {
+            fallback = cacheClean;
+          }
+        }
         repairOutput += [
           '',
           '检测到 package.json 与 package-lock.json 不同步，缺失依赖修复已降级执行 npm install。',
