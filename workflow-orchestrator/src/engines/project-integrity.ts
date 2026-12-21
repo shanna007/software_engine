@@ -179,7 +179,7 @@ export function inspectProjectStructure(
           });
         } else {
           const mountId = /getElementById\(\s*['"]([^'"]+)['"]\s*\)/.exec(entrySource)?.[1];
-          if (mountId && !new RegExp(`id\\\s*=\\\s*["']${mountId}["']`, 'i').test(html)) {
+          if (mountId && !html.includes(`id="${mountId}"`) && !html.includes(`id='${mountId}'`)) {
             addDiagnostic(diagnostics, {
               category: 'architecture_conflict', path: entryPath,
               relatedPath: 'index.html',
