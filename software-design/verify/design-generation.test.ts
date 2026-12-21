@@ -235,7 +235,7 @@ test('real no-tool model adapter and HTTP generation: new CLI, existing service,
       assert.ok(single.attempts?.[0]?.parseError);
       assert.equal(resumed.attempts?.[0]?.finishReason, 'stop');
       requests = 0;
-      await request(route, {...settings, maxAttempts: 4}, 400);
+      await request(route, {...settings, maxAttempts: 21}, 400);
       assert.equal(requests, 0);
       const evidenceDir = process.env['DESIGN_GENERATION_EVIDENCE'];
       if (evidenceDir) {mkdirSync(evidenceDir, {recursive: true}); writeFileSync(join(evidenceDir, `${kind}.json`), JSON.stringify(result, null, 2) + '\n');}
