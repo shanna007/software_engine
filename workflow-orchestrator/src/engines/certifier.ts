@@ -90,13 +90,43 @@ export class ExecutionCertifier {
       }
     }
 
-    const res = await this.runner.runCommandString(
+    let res = await this.runner.runCommandString(
       cmd,
       run.worktreePath,
       300_000,
       blocked,
       signal,
     );
+    // A partially populated node_modules can still miss type packages. If
+    // TypeScript reports missing type definitions, repair once from the lockfile.
+    if (isNpmProject && !setupOutput && res.exitCode !== 0 &&
+        /TS2688|Cannot find module/.test(`${res.stdout}\n${res.stderr}`)) {
+      const installCommand = existsSync(join(run.worktreePath, 'package-lock.json'))
+        ? 'npm ci --no-audit --no-fund'
+        : 'npm install --no-audit --no-fund';
+      const install = await this.runner.runCommandString(
+        installCommand,
+        run.worktreePath,
+        300_000,
+        blocked,
+        signal,
+      );
+      setupOutput = [
+        `缺失依赖修复：${installCommand}`,
+        `退出码：${install.exitCode}`,
+        install.stdout,
+        install.stderr,
+      ].filter(Boolean).join('\n');
+      if (install.exitCode === 0 && !install.timedOut) {
+        res = await this.runner.runCommandString(
+          cmd,
+          run.worktreePath,
+          300_000,
+          blocked,
+          signal,
+        );
+      }
+    }
     const output = [
       setupOutput && `依赖准备输出：\n${setupOutput}`,
       res.stdout && `STDOUT:\n${res.stdout}`,
