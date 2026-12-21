@@ -87,7 +87,7 @@ export class ExecutionCertifier {
               jsx: 'react-jsx',
             },
             include,
-          }, null, 2) + '\\n', 'utf8');
+          }, null, 2) + '\n', 'utf8');
           setupOutput = '检测到 build 脚本调用 tsc --noEmit，但项目缺少 tsconfig.json；已为 src 目录生成基础 TypeScript 配置，后续仍执行真实类型检查。';
         }
       } catch (error) {
@@ -138,11 +138,11 @@ export class ExecutionCertifier {
           signal,
         );
         if (fallback.exitCode !== 0 && !fallback.timedOut &&
-            /npm\\s+error\\s+code\\s+EINTEGRITY|integrity checksum failed/i.test(`${fallback.stdout}\\n${fallback.stderr}`)) {
+            /npm\s+error\s+code\s+EINTEGRITY|integrity checksum failed/i.test(`${fallback.stdout}\n${fallback.stderr}`)) {
           dependencyOutput += [
             '',
             '检测到 npm 包完整性校验失败，先清理 npm 缓存，再切换官方 registry 且不复用旧 lockfile 完成临时工作区依赖安装。',
-          ].join('\\n');
+          ].join('\n');
           const cacheClean = await this.runner.runCommandString(
             'npm cache clean --force',
             run.worktreePath,
@@ -150,7 +150,7 @@ export class ExecutionCertifier {
             blocked,
             signal,
           );
-          dependencyOutput += `\\n缓存清理退出码：${cacheClean.exitCode}\\n${cacheClean.stdout}\\n${cacheClean.stderr}`;
+          dependencyOutput += `\n缓存清理退出码：${cacheClean.exitCode}\n${cacheClean.stdout}\n${cacheClean.stderr}`;
           if (cacheClean.exitCode === 0 && !cacheClean.timedOut) {
             const integrityRetry = await this.runner.runCommandString(
               'npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --no-audit --no-fund',
@@ -165,7 +165,7 @@ export class ExecutionCertifier {
               `退出码：${integrityRetry.exitCode}`,
               integrityRetry.stdout,
               integrityRetry.stderr,
-            ].filter(Boolean).join('\\n');
+            ].filter(Boolean).join('\n');
             fallback = integrityRetry;
           } else {
             fallback = cacheClean;
@@ -240,11 +240,11 @@ export class ExecutionCertifier {
           signal,
         );
         if (fallback.exitCode !== 0 && !fallback.timedOut &&
-            /npm\\s+error\\s+code\\s+EINTEGRITY|integrity checksum failed/i.test(`${fallback.stdout}\\n${fallback.stderr}`)) {
+            /npm\s+error\s+code\s+EINTEGRITY|integrity checksum failed/i.test(`${fallback.stdout}\n${fallback.stderr}`)) {
           repairOutput += [
             '',
             '检测到 npm 包完整性校验失败，先清理 npm 缓存，再切换官方 registry 且不复用旧 lockfile 完成临时工作区依赖安装。',
-          ].join('\\n');
+          ].join('\n');
           const cacheClean = await this.runner.runCommandString(
             'npm cache clean --force',
             run.worktreePath,
@@ -252,7 +252,7 @@ export class ExecutionCertifier {
             blocked,
             signal,
           );
-          repairOutput += `\\n缓存清理退出码：${cacheClean.exitCode}\\n${cacheClean.stdout}\\n${cacheClean.stderr}`;
+          repairOutput += `\n缓存清理退出码：${cacheClean.exitCode}\n${cacheClean.stdout}\n${cacheClean.stderr}`;
           if (cacheClean.exitCode === 0 && !cacheClean.timedOut) {
             const integrityRetry = await this.runner.runCommandString(
               'npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --no-audit --no-fund',
@@ -267,7 +267,7 @@ export class ExecutionCertifier {
               `退出码：${integrityRetry.exitCode}`,
               integrityRetry.stdout,
               integrityRetry.stderr,
-            ].filter(Boolean).join('\\n');
+            ].filter(Boolean).join('\n');
             fallback = integrityRetry;
           } else {
             fallback = cacheClean;
