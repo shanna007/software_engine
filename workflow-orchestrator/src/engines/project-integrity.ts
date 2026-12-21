@@ -3,7 +3,7 @@ import {extname, join, relative, resolve, sep} from 'node:path';
 import type {GraphNode, GoalSpec} from '../shared/types.ts';
 
 export interface ProjectIntegrityDiagnostic {
-  readonly category: 'manifest_invalid' | 'entry_missing' | 'entry_undefined' |
+  readonly category: 'manifest_invalid' | 'manifest_missing' | 'entry_missing' | 'entry_undefined' |
     'import_missing' | 'dependency_missing' | 'style_missing';
   readonly path: string;
   readonly relatedPath?: string;
@@ -74,25 +74,34 @@ export function inspectProjectStructure(
   const root = resolve(worktreePath);
   const packagePath = join(root, 'package.json');
   const htmlPath = join(root, 'index.html');
-  if (!existsSync(packagePath)) return [];
+  const context = [goalSpec?.title, goalSpec?.goal, goalSpec?.rawMarkdown,
+    ...(goalSpec?.constraints ?? [])].filter(Boolean).join(' ').toLowerCase();
+  const webIntent = /网页|网站|web端|web app|website|browser|浏览器|前端|react|vue|vite/.test(context);
+  const hasPackage = existsSync(packagePath);
+  if (!hasPackage && !webIntent && !existsSync(htmlPath) &&
+      !existsSync(join(root, 'vite.config.ts'))) return [];
   const diagnostics: ProjectIntegrityDiagnostic[] = [];
   let manifest: {dependencies?: Record<string, unknown>; devDependencies?: Record<string, unknown>;
     peerDependencies?: Record<string, unknown>; optionalDependencies?: Record<string, unknown>;
     scripts?: Record<string, unknown>} = {};
-  try {
-    manifest = JSON.parse(readFileSync(packagePath, 'utf8')) as typeof manifest;
-  } catch (error) {
-    return [{
-      category: 'manifest_invalid', path: 'package.json',
-      message: `package.json 不是有效 JSON：${error instanceof Error ? error.message : String(error)}。请修复原文件，不要通过重装依赖绕过。`,
-    }];
+  if (hasPackage) {
+    try {
+      manifest = JSON.parse(readFileSync(packagePath, 'utf8')) as typeof manifest;
+    } catch (error) {
+      return [{
+        category: 'manifest_invalid', path: 'package.json',
+        message: `package.json 不是有效 JSON：${error instanceof Error ? error.message : String(error)}。请修复原文件，不要通过重装依赖绕过。`,
+      }];
+    }
+  } else {
+    addDiagnostic(diagnostics, {
+      category: 'manifest_missing', path: 'package.json',
+      message: '检测到 Web 工程需求但缺少 package.json。请依据现有源码和技术栈补齐依赖与 dev/build/test 脚本。',
+    });
   }
-
-  const context = [goalSpec?.title, goalSpec?.goal, goalSpec?.rawMarkdown,
-    ...(goalSpec?.constraints ?? [])].filter(Boolean).join(' ').toLowerCase();
   const scripts = manifest.scripts ?? {};
   const webProject = existsSync(htmlPath) || existsSync(join(root, 'vite.config.ts')) ||
-    /网页|网站|web端|web app|website|browser|浏览器|前端|react|vue|vite/.test(context) ||
+    webIntent ||
     Object.values(scripts).some(value => typeof value === 'string' && /\bvite\b/.test(value));
   if (!webProject) return diagnostics;
 
