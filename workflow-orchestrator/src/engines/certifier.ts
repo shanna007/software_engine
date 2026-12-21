@@ -103,8 +103,8 @@ export class ExecutionCertifier {
     // Bootstrap locked dependencies once in the isolated run worktree.
     if (isNpmProject && !existsSync(join(run.worktreePath, 'node_modules'))) {
       const installCommand = existsSync(join(run.worktreePath, 'package-lock.json'))
-        ? 'npm ci --no-audit --no-fund'
-        : 'npm install --no-audit --no-fund';
+        ? 'npm ci --include=dev --no-audit --no-fund'
+        : 'npm install --include=dev --no-audit --no-fund';
       let install = await this.runner.runCommandString(
         installCommand,
         run.worktreePath,
@@ -123,7 +123,7 @@ export class ExecutionCertifier {
       // without refreshing package-lock.json; recover only for this specific
       // EUSAGE lockfile-sync failure, not for network/auth/registry failures.
       const lockfileOutOfSync =
-        installCommand === 'npm ci --no-audit --no-fund' &&
+        installCommand === 'npm ci --include=dev --no-audit --no-fund' &&
         install.exitCode !== 0 &&
         !install.timedOut &&
         /npm\s+error\s+code\s+EUSAGE/i.test(`${install.stdout}\n${install.stderr}`) &&
@@ -131,7 +131,7 @@ export class ExecutionCertifier {
       let dependencyOutput = installAttempts;
       if (lockfileOutOfSync) {
         let fallback = await this.runner.runCommandString(
-          'npm install --no-audit --no-fund',
+          'npm install --include=dev --no-audit --no-fund',
           run.worktreePath,
           300_000,
           blocked,
@@ -153,7 +153,7 @@ export class ExecutionCertifier {
           dependencyOutput += `\n缓存清理退出码：${cacheClean.exitCode}\n${cacheClean.stdout}\n${cacheClean.stderr}`;
           if (cacheClean.exitCode === 0 && !cacheClean.timedOut) {
             const integrityRetry = await this.runner.runCommandString(
-              'npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --no-audit --no-fund',
+              'npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --include=dev --no-audit --no-fund',
               run.worktreePath,
               300_000,
               blocked,
@@ -161,7 +161,7 @@ export class ExecutionCertifier {
             );
             dependencyOutput += [
               '',
-              '完整性异常恢复命令：npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --no-audit --no-fund',
+              '完整性异常恢复命令：npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --include=dev --no-audit --no-fund',
               `退出码：${integrityRetry.exitCode}`,
               integrityRetry.stdout,
               integrityRetry.stderr,
@@ -174,7 +174,7 @@ export class ExecutionCertifier {
         dependencyOutput += [
           '',
           '检测到 package.json 与 package-lock.json 不同步，已降级执行 npm install。',
-          '恢复命令：npm install --no-audit --no-fund',
+          '恢复命令：npm install --include=dev --no-audit --no-fund',
           `退出码：${fallback.exitCode}`,
           fallback.stdout,
           fallback.stderr,
@@ -207,8 +207,8 @@ export class ExecutionCertifier {
     if (isNpmProject && !setupOutput && res.exitCode !== 0 &&
         /TS2688|Cannot find module/.test(`${res.stdout}\n${res.stderr}`)) {
       const installCommand = existsSync(join(run.worktreePath, 'package-lock.json'))
-        ? 'npm ci --no-audit --no-fund'
-        : 'npm install --no-audit --no-fund';
+        ? 'npm ci --include=dev --no-audit --no-fund'
+        : 'npm install --include=dev --no-audit --no-fund';
       let install = await this.runner.runCommandString(
         installCommand,
         run.worktreePath,
@@ -226,14 +226,14 @@ export class ExecutionCertifier {
       // The repair path is also used when node_modules exists but is partial.
       // Apply the same narrowly-scoped EUSAGE recovery as the initial bootstrap.
       const repairLockfileOutOfSync =
-        installCommand === 'npm ci --no-audit --no-fund' &&
+        installCommand === 'npm ci --include=dev --no-audit --no-fund' &&
         install.exitCode !== 0 &&
         !install.timedOut &&
         /npm\s+error\s+code\s+EUSAGE/i.test(`${install.stdout}\n${install.stderr}`) &&
         /can only install packages when your package\.json/i.test(`${install.stdout}\n${install.stderr}`);
       if (repairLockfileOutOfSync) {
         let fallback = await this.runner.runCommandString(
-          'npm install --no-audit --no-fund',
+          'npm install --include=dev --no-audit --no-fund',
           run.worktreePath,
           300_000,
           blocked,
@@ -255,7 +255,7 @@ export class ExecutionCertifier {
           repairOutput += `\n缓存清理退出码：${cacheClean.exitCode}\n${cacheClean.stdout}\n${cacheClean.stderr}`;
           if (cacheClean.exitCode === 0 && !cacheClean.timedOut) {
             const integrityRetry = await this.runner.runCommandString(
-              'npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --no-audit --no-fund',
+              'npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --include=dev --no-audit --no-fund',
               run.worktreePath,
               300_000,
               blocked,
@@ -263,7 +263,7 @@ export class ExecutionCertifier {
             );
             repairOutput += [
               '',
-              '完整性异常恢复命令：npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --no-audit --no-fund',
+              '完整性异常恢复命令：npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --include=dev --no-audit --no-fund',
               `退出码：${integrityRetry.exitCode}`,
               integrityRetry.stdout,
               integrityRetry.stderr,
@@ -276,7 +276,7 @@ export class ExecutionCertifier {
         repairOutput += [
           '',
           '检测到 package.json 与 package-lock.json 不同步，缺失依赖修复已降级执行 npm install。',
-          '恢复命令：npm install --no-audit --no-fund',
+          '恢复命令：npm install --include=dev --no-audit --no-fund',
           `退出码：${fallback.exitCode}`,
           fallback.stdout,
           fallback.stderr,
