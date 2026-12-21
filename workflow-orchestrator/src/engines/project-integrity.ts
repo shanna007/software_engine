@@ -67,7 +67,7 @@ function packageName(specifier: string): string | null {
       specifier.startsWith('#') || specifier.startsWith('node:')) return null;
   const root = specifier.startsWith('@')
     ? specifier.split('/').slice(0, 2).join('/')
-    : specifier.split('/')[0];
+    : specifier.split('/')[0] ?? '';
   return BUILTIN_MODULES.has(root) ? null : root;
 }
 
