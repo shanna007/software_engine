@@ -5,7 +5,7 @@
  */
 
 import type {ICapabilityHub} from '../adapters/contracts.ts';
-import {existsSync} from 'node:fs';
+import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {detectTerminologyDrift} from '../core/ddd.ts';
 import type {
@@ -54,6 +54,47 @@ export class ExecutionCertifier {
     const cmd = node.gateCommand?.trim() || run.verifyCommand;
     const blocked = this.store.getConstitutionRule().blockedCommands;
     let setupOutput = '';
+    const packageJsonPath = join(run.worktreePath, 'package.json');
+    const tsconfigPath = join(run.worktreePath, 'tsconfig.json');
+
+    // Some generated Vite/React projects declare "tsc --noEmit" in their
+    // build script but omit tsconfig.json. In that case TypeScript prints its
+    // help text and exits 1 instead of checking the project. Add a conservative
+    // project config only when the project has a src directory and the build
+    // script explicitly invokes tsc; never mask an actual type-check failure.
+    if (existsSync(packageJsonPath) && !existsSync(tsconfigPath) &&
+        existsSync(join(run.worktreePath, 'src'))) {
+      try {
+        const packageJson = JSON.parse(readFileSync(packageJsonPath, 'utf8')) as {
+          scripts?: Record<string, unknown>;
+        };
+        const buildScript = packageJson.scripts?.build;
+        if (typeof buildScript === 'string' && /\\btsc(?:\\s|$)/i.test(buildScript)) {
+          const include = ['src'];
+          if (existsSync(join(run.worktreePath, 'vite.config.ts'))) include.push('vite.config.ts');
+          writeFileSync(tsconfigPath, JSON.stringify({
+            compilerOptions: {
+              target: 'ES2020',
+              useDefineForClassFields: true,
+              lib: ['ES2020', 'DOM', 'DOM.Iterable'],
+              module: 'ESNext',
+              skipLibCheck: true,
+              moduleResolution: 'Bundler',
+              allowImportingTsExtensions: true,
+              verbatimModuleSyntax: true,
+              moduleDetection: 'force',
+              noEmit: true,
+              jsx: 'react-jsx',
+            },
+            include,
+          }, null, 2) + '\\n', 'utf8');
+          setupOutput = '检测到 build 脚本调用 tsc --noEmit，但项目缺少 tsconfig.json；已为 src 目录生成基础 TypeScript 配置，后续仍执行真实类型检查。';
+        }
+      } catch (error) {
+        setupOutput = `TypeScript 配置自动补齐失败：${error instanceof Error ? error.message : String(error)}`;
+      }
+    }
+
     const isNpmProject =
       /(^|[;&|\s])npm\s+(run|test|exec|ci|install|build)\b/i.test(cmd) &&
       existsSync(join(run.worktreePath, 'package.json'));
