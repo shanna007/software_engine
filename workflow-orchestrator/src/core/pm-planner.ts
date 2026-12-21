@@ -1059,8 +1059,9 @@ export function planCustomizableTwinGraph(input: {
       phaseTitle: '阶段 3 · 验证与恢复',
       depth: 1,
       kind: 'selfcheck',
-      executorKind: 'tool',
-      capabilityId: shellCap,
+      // Self-check runs inside the orchestrator; it does not invoke the shell adapter.
+      executorKind: 'control',
+      capabilityId: controlCap,
       assignedRole: 'evaluator',
       assignedModel: null,
       title: '差异、验收标准与领域术语漂移检查',
