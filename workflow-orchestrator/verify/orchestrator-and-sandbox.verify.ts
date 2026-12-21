@@ -210,13 +210,13 @@ async function run(): Promise<void> {
         'fs.writeFileSync(p, String(n + 1));',
         'if (n < 2) { console.error("Intentional retry test failure " + (n + 1)); process.exit(1); }',
         'console.log("Manual retry passed"); process.exit(0);',
-      ].join('\\n'),
+      ].join('\n'),
       'utf8',
     );
     const manualRetryWf = planner.importRequirements({
       workspaceId: ws.id,
       title: 'Manual Gate Retry Flow',
-      markdown: '# Manual Retry\\n## Functional Requirements\\n- FR-01: Retry a failed gate after human authorization',
+      markdown: '# Manual Retry\n## Functional Requirements\n- FR-01: Retry a failed gate after human authorization',
       permissionTier: 'supervised',
       verifyCommand: `node "${manualGateScript}"`,
       maxReworkIterations: 1,
