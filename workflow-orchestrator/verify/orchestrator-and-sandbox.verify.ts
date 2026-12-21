@@ -338,7 +338,7 @@ async function run(): Promise<void> {
           return {
             exitCode: 1,
             stdout: '',
-            stderr: 'npm error code EUSAGE\\nnpm ci can only install packages when your package.json and package-lock.json are in sync.',
+            stderr: 'npm error code EUSAGE\nnpm ci can only install packages when your package.json and package-lock.json are in sync.',
             timedOut: false,
             durationMs: 5,
           };
@@ -393,7 +393,7 @@ async function run(): Promise<void> {
           return {
             exitCode: 1,
             stdout: '',
-            stderr: 'npm error code EUSAGE\\nnpm ci can only install packages when your package.json and package-lock.json are in sync.',
+            stderr: 'npm error code EUSAGE\nnpm ci can only install packages when your package.json and package-lock.json are in sync.',
             timedOut: false,
             durationMs: 5,
           };
@@ -402,7 +402,7 @@ async function run(): Promise<void> {
           return {
             exitCode: 1,
             stdout: '',
-            stderr: 'npm error code EINTEGRITY\\nintegrity checksum failed',
+            stderr: 'npm error code EINTEGRITY\nintegrity checksum failed',
             timedOut: false,
             durationMs: 5,
           };
