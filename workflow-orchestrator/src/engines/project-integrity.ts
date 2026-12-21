@@ -1,0 +1,217 @@
+import {existsSync, lstatSync, readFileSync, readdirSync} from 'node:fs';
+import {extname, join, relative, resolve, sep} from 'node:path';
+import type {GraphNode, GoalSpec} from '../shared/types.ts';
+
+export interface ProjectIntegrityDiagnostic {
+  readonly category: 'manifest_invalid' | 'entry_missing' | 'entry_undefined' |
+    'import_missing' | 'dependency_missing' | 'style_missing';
+  readonly path: string;
+  readonly relatedPath?: string;
+  readonly message: string;
+}
+
+const SOURCE_EXTENSIONS = ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.json', '.css', '.scss', '.sass'];
+const BUILTIN_MODULES = new Set([
+  'assert', 'buffer', 'child_process', 'crypto', 'events', 'fs', 'http', 'https',
+  'module', 'os', 'path', 'process', 'stream', 'timers', 'url', 'util', 'worker_threads',
+  'zlib', 'test', 'node:test',
+]);
+
+function safeFile(root: string, candidate: string): string | null {
+  const absolute = resolve(root, candidate);
+  const rel = relative(resolve(root), absolute);
+  if (rel === '..' || rel.startsWith(`..${sep}`) || absolute === resolve(root, '..')) return null;
+  return absolute;
+}
+
+function listSourceFiles(root: string, directory = ''): string[] {
+  const absolute = join(root, directory);
+  if (!existsSync(absolute)) return [];
+  const result: string[] = [];
+  for (const entry of readdirSync(absolute, {withFileTypes: true})) {
+    if (entry.isSymbolicLink() || ['node_modules', '.git', 'dist', 'coverage'].includes(entry.name)) continue;
+    const rel = directory ? join(directory, entry.name) : entry.name;
+    if (entry.isDirectory()) result.push(...listSourceFiles(root, rel));
+    else if (entry.isFile() && SOURCE_EXTENSIONS.includes(extname(entry.name))) result.push(rel.replace(/\\/g, '/'));
+  }
+  return result;
+}
+
+function resolveLocalImport(root: string, importer: string, specifier: string): string | null {
+  const normalized = specifier.startsWith('/')
+    ? specifier.slice(1)
+    : join(importer, '..', specifier).replace(/\\/g, '/');
+  const base = safeFile(root, normalized);
+  if (!base) return null;
+  const candidates = [base, ...SOURCE_EXTENSIONS.map(ext => base + ext),
+    ...SOURCE_EXTENSIONS.map(ext => join(base, 'index' + ext))];
+  return candidates.find(candidate => {
+    try { return lstatSync(candidate).isFile(); } catch { return false; }
+  }) ?? null;
+}
+
+function packageName(specifier: string): string | null {
+  if (!specifier || specifier.startsWith('.') || specifier.startsWith('/') ||
+      specifier.startsWith('#') || specifier.startsWith('node:')) return null;
+  const root = specifier.startsWith('@')
+    ? specifier.split('/').slice(0, 2).join('/')
+    : specifier.split('/')[0];
+  return BUILTIN_MODULES.has(root) ? null : root;
+}
+
+function addDiagnostic(
+  diagnostics: ProjectIntegrityDiagnostic[],
+  item: ProjectIntegrityDiagnostic,
+): void {
+  if (!diagnostics.some(existing => existing.category === item.category &&
+      existing.path === item.path && existing.relatedPath === item.relatedPath)) diagnostics.push(item);
+}
+
+export function inspectProjectStructure(
+  worktreePath: string,
+  goalSpec?: GoalSpec,
+): ProjectIntegrityDiagnostic[] {
+  const root = resolve(worktreePath);
+  const packagePath = join(root, 'package.json');
+  const htmlPath = join(root, 'index.html');
+  if (!existsSync(packagePath)) return [];
+  const diagnostics: ProjectIntegrityDiagnostic[] = [];
+  let manifest: {dependencies?: Record<string, unknown>; devDependencies?: Record<string, unknown>;
+    peerDependencies?: Record<string, unknown>; optionalDependencies?: Record<string, unknown>;
+    scripts?: Record<string, unknown>} = {};
+  try {
+    manifest = JSON.parse(readFileSync(packagePath, 'utf8')) as typeof manifest;
+  } catch (error) {
+    return [{
+      category: 'manifest_invalid', path: 'package.json',
+      message: `package.json 不是有效 JSON：${error instanceof Error ? error.message : String(error)}。请修复原文件，不要通过重装依赖绕过。`,
+    }];
+  }
+
+  const context = [goalSpec?.title, goalSpec?.goal, goalSpec?.rawMarkdown,
+    ...(goalSpec?.constraints ?? [])].filter(Boolean).join(' ').toLowerCase();
+  const scripts = manifest.scripts ?? {};
+  const webProject = existsSync(htmlPath) || existsSync(join(root, 'vite.config.ts')) ||
+    /网页|网站|web端|web app|website|browser|浏览器|前端|react|vue|vite/.test(context) ||
+    Object.values(scripts).some(value => typeof value === 'string' && /\\bvite\\b/.test(value));
+  if (!webProject) return diagnostics;
+
+  if (!existsSync(htmlPath)) {
+    addDiagnostic(diagnostics, {
+      category: 'entry_missing', path: 'index.html',
+      message: '检测到 Web 工程配置，但项目根目录缺少 index.html，Vite 等浏览器构建工具无法确定 HTML 入口。',
+    });
+  } else {
+    const html = readFileSync(htmlPath, 'utf8');
+    const scriptTags = [...html.matchAll(/<script\\b([^>]*)>/gi)];
+    const moduleScripts = scriptTags.filter(match => /type\\s*=\\s*["']module["']/i.test(match[1] ?? ''));
+    if (moduleScripts.length === 0) {
+      addDiagnostic(diagnostics, {
+        category: 'entry_undefined', path: 'index.html',
+        message: 'index.html 未声明 type="module" 的应用入口脚本。请确认唯一的浏览器启动入口，并让 HTML 指向真实文件。',
+      });
+    }
+    for (const tag of moduleScripts) {
+      const src = /\\bsrc\\s*=\\s*["']([^"']+)["']/i.exec(tag[1] ?? '')?.[1];
+      if (!src) {
+        addDiagnostic(diagnostics, {
+          category: 'entry_undefined', path: 'index.html',
+          message: 'index.html 中存在没有 src 的 module script；请明确应用入口文件。',
+        });
+        continue;
+      }
+      const entryPath = src.split(/[?#]/)[0]!.replace(/^\\.\\//, '').replace(/^\\//, '');
+      const absolute = safeFile(root, entryPath);
+      if (!absolute || !existsSync(absolute) || !lstatSync(absolute).isFile()) {
+        addDiagnostic(diagnostics, {
+          category: 'entry_missing', path: entryPath,
+          relatedPath: 'index.html',
+          message: `HTML 入口引用 ${src}，但对应文件不存在。请结合现有 src/index.ts、src/main.tsx 等实现确认架构后，修正引用或补齐真正的挂载入口；不要盲目创建重复入口。`,
+        });
+      }
+    }
+  }
+
+  const files = listSourceFiles(root);
+  const declared = new Set([
+    ...Object.keys(manifest.dependencies ?? {}), ...Object.keys(manifest.devDependencies ?? {}),
+    ...Object.keys(manifest.peerDependencies ?? {}), ...Object.keys(manifest.optionalDependencies ?? {}),
+  ]);
+  for (const file of files) {
+    const source = readFileSync(join(root, file), 'utf8');
+    const importPattern = /(?:\\bimport\\s+(?:[^'";]*?\\s+from\\s*)?|\\bexport\\s+[^'";]*?\\s+from\\s*|\\bimport\\s*\\(|\\brequire\\s*\\()(['"])([^'"]+)\\1/g;
+    for (const match of source.matchAll(importPattern)) {
+      const specifier = match[2] ?? '';
+      if (specifier.startsWith('.') || specifier.startsWith('/')) {
+        const resolved = resolveLocalImport(root, file, specifier);
+        if (!resolved) {
+          const css = /\\.(css|scss|sass)(?:$|\\?)/i.test(specifier);
+          addDiagnostic(diagnostics, {
+            category: css ? 'style_missing' : 'import_missing',
+            path: file,
+            relatedPath: specifier,
+            message: css
+              ? `样式导入 ${specifier} 无法解析。请补齐真实样式文件或修正导入路径。`
+              : `本地模块导入 ${specifier} 无法解析。请检查路径、文件扩展名、大小写及 index 模块，不要重复安装 npm 依赖。`,
+          });
+        }
+      } else {
+        const name = packageName(specifier);
+        if (name && !declared.has(name)) {
+          addDiagnostic(diagnostics, {
+            category: 'dependency_missing', path: file, relatedPath: name,
+            message: `源码直接导入外部包 ${name}，但 package.json 未声明该依赖。请核对技术栈并补齐依赖清单及锁文件。`,
+          });
+        }
+      }
+    }
+  }
+  return diagnostics;
+}
+
+export function formatProjectIntegrityDiagnostics(
+  diagnostics: readonly ProjectIntegrityDiagnostic[],
+): string {
+  return diagnostics.map(item => `[PROJECT_INTEGRITY] ${JSON.stringify(item)}`).join('\\n');
+}
+
+function scopeMatches(scope: string, path: string): boolean {
+  const normalized = path.replace(/\\\\/g, '/').replace(/^\\.\\//, '');
+  const pattern = scope.replace(/\\\\/g, '/').replace(/^\\.\\//, '');
+  if (pattern === '**' || pattern === normalized) return true;
+  if (pattern.endsWith('/**')) return normalized.startsWith(pattern.slice(0, -2));
+  if (pattern.startsWith('*.')) return normalized.endsWith(pattern.slice(1));
+  return false;
+}
+
+export function selectProjectRepairNode(
+  nodes: readonly GraphNode[],
+  diagnosticOutput: string,
+): GraphNode | undefined {
+  const paths = new Set<string>();
+  for (const line of diagnosticOutput.split('\\n')) {
+    const marker = line.match(/\\[PROJECT_INTEGRITY\\]\\s+(\\{.*\\})/);
+    if (!marker) continue;
+    try {
+      const item = JSON.parse(marker[1]!) as {path?: string; relatedPath?: string};
+      if (item.path) paths.add(item.path);
+      if (item.relatedPath && (item.relatedPath.startsWith('.') || item.relatedPath.includes('/'))) {
+        paths.add(item.relatedPath);
+      }
+    } catch { /* ignore malformed diagnostic lines */ }
+  }
+  const candidates = nodes.filter(node =>
+    node.code.startsWith('P2.') &&
+    (node.executorKind === 'agent' || node.executorKind === 'agent-coder') &&
+    node.status === 'succeeded' && node.fileScope.length > 0,
+  );
+  const scored = candidates.map(node => {
+    const matching = node.fileScope.filter(scope => [...paths].some(path => scopeMatches(scope, path)));
+    return {node, score: matching.reduce((best, scope) => Math.max(best, scope.length), 0)};
+  }).filter(item => item.score > 0).sort((a, b) => b.score - a.score);
+  if (scored.length > 0) return scored[0]!.node;
+  return candidates.find(node => node.fileScope.some(scope =>
+    ['package.json', 'index.html', 'src/main.ts', 'src/main.tsx'].includes(scope))) ??
+    candidates.find(node => /integrat|scaffold|frontend|前端|脚手架|集成/i.test(
+      [node.title, node.assignedRole, node.planningRationale].join(' ')));
+}
