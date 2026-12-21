@@ -2109,6 +2109,15 @@ export function WorkstationView(props: WorkstationViewProps): ReactElement {
                                 )}
                               </div>
                             )}
+                            {a.gateOutput && (
+                              <details style={{marginTop: 6}}>
+                                <summary style={{cursor: 'pointer', color: 'var(--text-primary)', fontWeight: 600}}>
+                                  {tr(lang, '查看门禁完整输出', 'View full gate output')}
+                                  {a.gatePassed === false ? ' · FAIL' : ''}
+                                </summary>
+                                <pre className="mono" style={{margin: '5px 0 0', padding: 8, maxHeight: 260, overflow: 'auto', whiteSpace: 'pre-wrap', wordBreak: 'break-word', background: 'var(--bg-page)', border: '1px solid var(--border-card)', borderRadius: 6}}>{a.gateOutput}</pre>
+                              </details>
+                            )}
                             {a.errorMessage && (
                               <div
                                 style={{
