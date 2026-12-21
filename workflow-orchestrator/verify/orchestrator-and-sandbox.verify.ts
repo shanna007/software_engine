@@ -269,6 +269,15 @@ async function run(): Promise<void> {
       run: async () => {throw new Error('unused');},
       runCommandString: async (commandLine: string) => {
         npmCommands.push(commandLine);
+        if (commandLine === 'npm ci --no-audit --no-fund') {
+          return {
+            exitCode: 1,
+            stdout: '',
+            stderr: 'npm error code EUSAGE\\nnpm ci can only install packages when your package.json and package-lock.json are in sync.',
+            timedOut: false,
+            durationMs: 5,
+          };
+        }
         return {exitCode: 0, stdout: 'ok', stderr: '', timedOut: false, durationMs: 5};
       },
     } as unknown as ISandboxProcessRunner;
@@ -289,7 +298,13 @@ async function run(): Promise<void> {
     assert.deepEqual(generatedTsconfig.include, ['src']);
     assert.equal(generatedTsconfig.compilerOptions?.noEmit, true);
     assert.equal(generatedTsconfig.compilerOptions?.jsx, 'react-jsx');
-    assert.deepEqual(npmCommands, ['npm ci --no-audit --no-fund', 'npm run build && npm test']);
+    assert.deepEqual(npmCommands, [
+      'npm ci --no-audit --no-fund',
+      'npm install --no-audit --no-fund',
+      'npm run build && npm test',
+    ], 'An npm EUSAGE lockfile-sync failure must recover with npm install before running the gate');
+    assert.ok(npmGateResult.output?.includes('检测到 package.json 与 package-lock.json 不同步'),
+      'The gate output must explain why npm install fallback was used');
 
     // 6. Windows shell builtin gate + Constitution blocked-command enforcement + orphan worktree cleanup
     const echoGate = await runner.runCommandString(
