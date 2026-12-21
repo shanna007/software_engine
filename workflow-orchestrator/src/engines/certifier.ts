@@ -55,7 +55,7 @@ export class ExecutionCertifier {
     const blocked = this.store.getConstitutionRule().blockedCommands;
     let setupOutput = '';
     const isNpmProject =
-      /(^|[;&|\\s])npm\\s+(run|test|exec|ci|install|build)\\b/i.test(cmd) &&
+      /(^|[;&|\s])npm\s+(run|test|exec|ci|install|build)\b/i.test(cmd) &&
       existsSync(join(run.worktreePath, 'package.json'));
 
     // Git worktrees do not carry ignored node_modules from the source checkout.
