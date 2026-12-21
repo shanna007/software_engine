@@ -16,7 +16,17 @@ export function computeCapabilityHealthProfile(
   capability: CapabilityAdapterManifest,
   attempts: readonly NodeAttemptRecord[],
 ): CapabilityHealthProfile {
-  const scoped = attempts.filter(a => a.capabilityId === capability.id);
+  // Project-level verification outcomes are not adapter health signals:
+  // a failing npm test means the target project failed its gate, not that the
+  // shell runner is unavailable. P3.SC is an in-process certifier as well.
+  // Exclude legacy attempts too, so old failed drafts recover without a DB reset.
+  const scoped = attempts.filter(
+    a =>
+      a.capabilityId === capability.id &&
+      a.executorKind === capability.executorKind &&
+      a.nodeCode !== 'P3.GATE' &&
+      a.nodeCode !== 'P3.SC',
+  );
   const totalRuns = scoped.length;
   let consecutiveFailures = 0;
   let successCount = 0;
