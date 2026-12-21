@@ -105,6 +105,13 @@ export class OrchestratorStore {
       UPDATE graph_nodes SET capability_id = 'human:reviewer' WHERE capability_id = 'human-gate';
       UPDATE node_attempts SET capability_id = 'tool:shell' WHERE capability_id = 'local-shell';
       UPDATE sessions SET capability_id = 'tool:shell' WHERE capability_id = 'local-shell';
+      -- P3.SC is an in-process certifier, not a shell-tool invocation.
+      UPDATE graph_nodes
+        SET executor_kind = 'control', capability_id = 'control:plane'
+        WHERE code = 'P3.SC' AND kind = 'selfcheck';
+      UPDATE node_attempts
+        SET executor_kind = 'control', capability_id = 'control:plane'
+        WHERE node_code = 'P3.SC';
     `);
     this.seedBuiltins();
   }
