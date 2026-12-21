@@ -1169,6 +1169,7 @@ export class OrchestratorStore {
       readonly worktreePath: string;
       readonly gitBranch: string;
       readonly baseCommitSha: string;
+      readonly maxReworkIterations: number;
       readonly reworkCount: number;
       readonly totalNodes: number;
       readonly completedNodes: number;
@@ -1189,6 +1190,7 @@ export class OrchestratorStore {
       worktreePath: patch.worktreePath ?? curr.worktreePath,
       gitBranch: patch.gitBranch ?? curr.gitBranch,
       baseCommitSha: patch.baseCommitSha ?? curr.baseCommitSha,
+      maxReworkIterations: patch.maxReworkIterations ?? curr.maxReworkIterations,
       reworkCount: patch.reworkCount ?? curr.reworkCount,
       totalNodes: patch.totalNodes ?? curr.totalNodes,
       completedNodes: patch.completedNodes ?? curr.completedNodes,
@@ -1205,7 +1207,7 @@ export class OrchestratorStore {
     this.db
       .prepare(
         `UPDATE workflow_runs SET status = ?, worktree_path = ?, git_branch = ?,
-         base_commit_sha = ?, rework_count = ?, total_nodes = ?, completed_nodes = ?,
+         base_commit_sha = ?, max_rework_iterations = ?, rework_count = ?, total_nodes = ?, completed_nodes = ?,
          failed_nodes = ?, skipped_nodes = ?, spent_usd = ?, total_input_tokens = ?,
          total_cached_tokens = ?, total_output_tokens = ?, finished_at = ?, updated_at = ?
          WHERE id = ?`,
@@ -1215,6 +1217,7 @@ export class OrchestratorStore {
         next.worktreePath,
         next.gitBranch,
         next.baseCommitSha,
+        next.maxReworkIterations,
         next.reworkCount,
         next.totalNodes,
         next.completedNodes,
