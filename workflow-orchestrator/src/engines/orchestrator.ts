@@ -386,37 +386,40 @@ export class WorkflowOrchestratorEngine {
     if (!failed.length) throw new OrchestratorError('CONFLICT', '所有验收项均已通过，无需返工。', 409);
     const version = this.store.getVersion(run.versionId);
     const context = [version.goalSpec.title, version.goalSpec.goal, version.goalSpec.rawMarkdown].join(' ').toLowerCase();
-    let verifyCommand = '' ;
-    if (/网页|网站|web端|web app|website|browser|浏览器|前端|react|vue|typescript|vite/.test(context)) {
-      verifyCommand = 'npm run build && npm test';
-    } else if (/python|fastapi|django|flask/.test(context)) {
+    let verifyCommand = '';
+    // Select only commands that are actually declared by the target project.
+    try {
+      const pkg = JSON.parse(readFileSync(join(run.worktreePath, 'package.json'), 'utf8')) as {scripts?: Record<string, unknown>};
+      const hasBuild = typeof pkg.scripts?.build === 'string';
+      const hasTest = typeof pkg.scripts?.test === 'string';
+      if (hasBuild && hasTest) verifyCommand = 'npm run build && npm test';
+      else if (hasBuild) verifyCommand = 'npm run build';
+      else if (hasTest) verifyCommand = 'npm test';
+    } catch { /* inspect language-specific project manifests below */ }
+    if (!verifyCommand && /python|fastapi|django|flask/.test(context) &&
+        ['pyproject.toml', 'pytest.ini', 'setup.cfg', 'tox.ini'].some(file => existsSync(join(run.worktreePath, file)))) {
       verifyCommand = 'python -m pytest';
-    } else if (/golang|\bgo\b/.test(context)) {
+    } else if (!verifyCommand && /golang|\bgo\b/.test(context) && existsSync(join(run.worktreePath, 'go.mod'))) {
       verifyCommand = 'go test ./...';
-    } else if (/java|spring boot|maven/.test(context)) {
+    } else if (!verifyCommand && /java|spring boot|maven/.test(context) && existsSync(join(run.worktreePath, 'pom.xml'))) {
       verifyCommand = 'mvn test';
-    } else if (/rust|cargo/.test(context)) {
+    } else if (!verifyCommand && /rust|cargo/.test(context) && existsSync(join(run.worktreePath, 'Cargo.toml'))) {
       verifyCommand = 'cargo test';
-    } else if (/\.net|csharp|c#|asp\.net/.test(context)) {
+    } else if (!verifyCommand && /\.net|csharp|c#|asp\.net/.test(context) &&
+        (existsSync(join(run.worktreePath, 'global.json')) || existsSync(join(run.worktreePath, 'Directory.Build.props')))) {
       verifyCommand = 'dotnet test';
-    } else {
-      try {
-        const pkg = JSON.parse(readFileSync(join(run.worktreePath, 'package.json'), 'utf8')) as {scripts?: Record<string, unknown>};
-        if (typeof pkg.scripts?.build === 'string' && typeof pkg.scripts?.test === 'string') verifyCommand = 'npm run build && npm test';
-        else if (typeof pkg.scripts?.test === 'string') verifyCommand = 'npm test';
-      } catch { /* project scaffold is missing; the coder task below must create it */ }
     }
     const done = this.store.listGraphNodes(runId).find(node => node.kind === 'done');
     const description = [
       '产品逐条验收未达到 100%，请直接修复现有工程，不要只解释问题。',
       '失败/未核验 AC：',
       ...failed.map(item => `${item.id}：${item.criterion}；状态=${item.status}；原验收命令=${item.gateCommand ?? '缺失'}；证据=${item.evidence ?? '无'}`),
-      '要求：逐条定位原因，补齐缺失工程文件和测试；每个 AC 都必须有真实测试及独立可执行命令；网页项目必须能 npm install、npm run dev、npm run build、npm test。完成后确保所有验收命令通过。',
+      '要求：逐条定位原因，补齐缺失工程文件和测试；每个 AC 都必须有真实测试及独立可执行命令。先检查目标工程真实存在的清单文件与 scripts，再选择可执行门禁；不得假定 npm test、pytest 或其他命令存在。缺少脚本时先补齐脚本和测试，再执行验证。',
     ].join('\n');
     this.store.updateRun(runId, {status: 'running', finishedAt: null});
     try {
       return this.proposeGhostNode(runId, {title: '修复未通过的 AC 验收项并重新生成产品', description,
-        executorKind: 'agent-coder', capabilityId: 'native-api', gateCommand: verifyCommand || 'npm run build && npm test',
+        executorKind: 'agent-coder', capabilityId: 'native-api', gateCommand: verifyCommand || undefined,
         insertBeforeNodeId: done?.id ?? null});
     } catch (error) {
       this.store.updateRun(runId, {status: run.status, finishedAt: run.finishedAt});
@@ -468,7 +471,39 @@ export class WorkflowOrchestratorEngine {
     );
     const run = this.store.getRun(item.runId);
 
-    if (item.nodeId) {
+    const reworkLimitGateRetry =
+      item.kind === 'escalation' &&
+      item.question.startsWith('已达到返工上限');
+    if (item.nodeId && reworkLimitGateRetry &&
+        (action === 'approve' || action === 'override')) {
+      // The intervention belongs to P3.RST, but the actual failure is the
+      // upstream P3.GATE. Grant exactly one additional recovery iteration.
+      const failedGates = this.store.listGraphNodes(run.id).filter(
+        node => node.kind === 'gate_shell' && node.status === 'failed',
+      );
+      this.store.updateRun(run.id, {
+        maxReworkIterations: run.maxReworkIterations + 1,
+      });
+      for (const gate of failedGates) {
+        this.store.updateNodeState(gate.id, {
+          status: 'pending',
+          outputSummary: '人工授权一次额外门禁重试。',
+        });
+      }
+      this.store.updateNodeState(item.nodeId, {
+        status: 'pending',
+        outputSummary: `人工授权额外返工额度（${run.maxReworkIterations + 1}）：${req.resolution}`,
+      });
+      this.store.recountRunProgress(run.id);
+      this.store.appendAudit({
+        workflowId: run.workflowId,
+        runId: run.id,
+        category: 'checkpoint',
+        author: 'Operator',
+        title: '人工授权一次额外门禁重试',
+        detail: `返工上限由 ${run.maxReworkIterations} 增至 ${run.maxReworkIterations + 1}；已重新排队 ${failedGates.map(node => node.code).join(', ') || '失败门禁'}。`,
+      });
+    } else if (item.nodeId) {
       if (action === 'approve' || action === 'override') {
         const coderGate = item.kind === 'human_gate' &&
           (item.question === AGENT_PREFLIGHT_QUESTION ||
@@ -1105,6 +1140,8 @@ export class WorkflowOrchestratorEngine {
             res.exitCode,
             res.errorMessage,
             res.sessionId,
+            undefined,
+            {gatePassed: res.passed, gateOutput: res.output ?? res.summary},
           );
         }
         return;
@@ -1787,6 +1824,7 @@ export class WorkflowOrchestratorEngine {
       readonly cachedTokens?: number;
       readonly outputTokens?: number;
     },
+    gate?: {readonly gatePassed: boolean; readonly gateOutput: string},
   ): void {
     const finishedAt = new Date().toISOString();
     const durationSec = Math.max(
@@ -1820,6 +1858,8 @@ export class WorkflowOrchestratorEngine {
       cachedTokens: metrics.cachedTokens,
       outputTokens: metrics.outputTokens,
       costUsd: metrics.costUsd,
+      gatePassed: gate?.gatePassed ?? null,
+      gateOutput: gate?.gateOutput ?? null,
       startedAt,
       finishedAt,
     });

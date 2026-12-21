@@ -276,6 +276,7 @@ export interface OrchestratorPreloadBridge {
   readonly apiBaseUrl: string;
   readonly sessionToken: string;
   readonly platform: string;
+  readonly selectDirectory?: () => Promise<string | null>;
 }
 
 export type SessionTranscriptView = {

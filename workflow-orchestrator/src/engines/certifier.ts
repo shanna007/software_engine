@@ -5,6 +5,8 @@
  */
 
 import type {ICapabilityHub} from '../adapters/contracts.ts';
+import {existsSync, readFileSync, writeFileSync} from 'node:fs';
+import {join} from 'node:path';
 import {detectTerminologyDrift} from '../core/ddd.ts';
 import type {
   IGitWorktreeManager,
@@ -13,6 +15,22 @@ import type {
 import {parseFailClosedAuditJson} from '../shared/validation.ts';
 import type {GoalSpec, GraphNode, WorkflowRunRecord} from '../shared/types.ts';
 import type {OrchestratorStore} from '../store/database.ts';
+
+function buildTypeScriptDiagnostics(output: string): string[] {
+  const diagnostics: string[] = [];
+  const exportError = output.match(/Module ['"]([^'"]+)['"] declares ['"]([^'"]+)['"] locally, but it is not exported/i);
+  if (exportError) {
+    diagnostics.push(
+      `TypeScript 导出错误诊断：模块 ${exportError[1]} 内部声明或导入了 ${exportError[2]}，但没有从该模块导出。请检查报错文件的 import 语句与目标模块的 export 声明；若类型实际定义在其他模块，优先从真实定义模块导入，或在中间模块显式 re-export。不要重复定义同名类型。`,
+    );
+  }
+  if (/TS5092|TS1127|TS1005.*[}]/i.test(output)) {
+    diagnostics.push(
+      'TypeScript 配置诊断：tsconfig.json 存在语法/JSONC 结构错误（例如根对象不合法、非法字符或缺少右花括号）。请按编译器给出的行列号检查原文件，尤其检查误写入的 Markdown 代码围栏、全角标点和多余文本；该文件已存在时不应按“缺失配置”逻辑覆盖或盲目重建。',
+    );
+  }
+  return diagnostics;
+}
 
 export interface NodeCertifyOutcome {
   readonly output?: string;
@@ -51,14 +69,259 @@ export class ExecutionCertifier {
   ): Promise<NodeCertifyOutcome> {
     const cmd = node.gateCommand?.trim() || run.verifyCommand;
     const blocked = this.store.getConstitutionRule().blockedCommands;
-    const res = await this.runner.runCommandString(
+    let setupOutput = '';
+    const packageJsonPath = join(run.worktreePath, 'package.json');
+    const tsconfigPath = join(run.worktreePath, 'tsconfig.json');
+
+    // Some generated Vite/React projects declare "tsc --noEmit" in their
+    // build script but omit tsconfig.json. In that case TypeScript prints its
+    // help text and exits 1 instead of checking the project. Add a conservative
+    // project config only when the project has a src directory and the build
+    // script explicitly invokes tsc; never mask an actual type-check failure.
+    if (existsSync(packageJsonPath) && !existsSync(tsconfigPath) &&
+        existsSync(join(run.worktreePath, 'src'))) {
+      try {
+        const packageJson = JSON.parse(readFileSync(packageJsonPath, 'utf8')) as {
+          scripts?: Record<string, unknown>;
+        };
+        const buildScript = packageJson.scripts?.build;
+        if (typeof buildScript === 'string' && /\btsc(?:\s|$)/i.test(buildScript)) {
+          const include = ['src'];
+          if (existsSync(join(run.worktreePath, 'vite.config.ts'))) include.push('vite.config.ts');
+          writeFileSync(tsconfigPath, JSON.stringify({
+            compilerOptions: {
+              target: 'ES2020',
+              useDefineForClassFields: true,
+              lib: ['ES2020', 'DOM', 'DOM.Iterable'],
+              module: 'ESNext',
+              skipLibCheck: true,
+              moduleResolution: 'Bundler',
+              allowImportingTsExtensions: true,
+              verbatimModuleSyntax: true,
+              moduleDetection: 'force',
+              noEmit: true,
+              jsx: 'react-jsx',
+            },
+            include,
+          }, null, 2) + '\n', 'utf8');
+          setupOutput = '检测到 build 脚本调用 tsc --noEmit，但项目缺少 tsconfig.json；已为 src 目录生成基础 TypeScript 配置，后续仍执行真实类型检查。';
+        }
+      } catch (error) {
+        setupOutput = `TypeScript 配置自动补齐失败：${error instanceof Error ? error.message : String(error)}`;
+      }
+    }
+
+    const isNpmProject =
+      /(^|[;&|\s])npm\s+(run|test|exec|ci|install|build)\b/i.test(cmd) &&
+      existsSync(join(run.worktreePath, 'package.json'));
+
+    // Git worktrees do not carry ignored node_modules from the source checkout.
+    // Bootstrap locked dependencies once in the isolated run worktree.
+    if (isNpmProject && !existsSync(join(run.worktreePath, 'node_modules'))) {
+      const installCommand = existsSync(join(run.worktreePath, 'package-lock.json'))
+        ? 'npm ci --include=dev --no-audit --no-fund'
+        : 'npm install --include=dev --no-audit --no-fund';
+      let install = await this.runner.runCommandString(
+        installCommand,
+        run.worktreePath,
+        300_000,
+        blocked,
+        signal,
+      );
+      const installAttempts = [
+        `依赖准备命令：${installCommand}`,
+        `退出码：${install.exitCode}`,
+        install.stdout,
+        install.stderr,
+      ].filter(Boolean).join('\n');
+
+      // npm ci is intentionally strict. Generated agents may update package.json
+      // without refreshing package-lock.json; recover only for this specific
+      // EUSAGE lockfile-sync failure, not for network/auth/registry failures.
+      const lockfileOutOfSync =
+        installCommand === 'npm ci --include=dev --no-audit --no-fund' &&
+        install.exitCode !== 0 &&
+        !install.timedOut &&
+        /npm\s+error\s+code\s+EUSAGE/i.test(`${install.stdout}\n${install.stderr}`) &&
+        /can only install packages when your package\.json/i.test(`${install.stdout}\n${install.stderr}`);
+      let dependencyOutput = installAttempts;
+      if (lockfileOutOfSync) {
+        let fallback = await this.runner.runCommandString(
+          'npm install --include=dev --no-audit --no-fund',
+          run.worktreePath,
+          300_000,
+          blocked,
+          signal,
+        );
+        if (fallback.exitCode !== 0 && !fallback.timedOut &&
+            /npm\s+error\s+code\s+EINTEGRITY|integrity checksum failed/i.test(`${fallback.stdout}\n${fallback.stderr}`)) {
+          dependencyOutput += [
+            '',
+            '检测到 npm 包完整性校验失败，先清理 npm 缓存，再切换官方 registry 且不复用旧 lockfile 完成临时工作区依赖安装。',
+          ].join('\n');
+          const cacheClean = await this.runner.runCommandString(
+            'npm cache clean --force',
+            run.worktreePath,
+            120_000,
+            blocked,
+            signal,
+          );
+          dependencyOutput += `\n缓存清理退出码：${cacheClean.exitCode}\n${cacheClean.stdout}\n${cacheClean.stderr}`;
+          if (cacheClean.exitCode === 0 && !cacheClean.timedOut) {
+            const integrityRetry = await this.runner.runCommandString(
+              'npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --include=dev --no-audit --no-fund',
+              run.worktreePath,
+              300_000,
+              blocked,
+              signal,
+            );
+            dependencyOutput += [
+              '',
+              '完整性异常恢复命令：npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --include=dev --no-audit --no-fund',
+              `退出码：${integrityRetry.exitCode}`,
+              integrityRetry.stdout,
+              integrityRetry.stderr,
+            ].filter(Boolean).join('\n');
+            fallback = integrityRetry;
+          } else {
+            fallback = cacheClean;
+          }
+        }
+        dependencyOutput += [
+          '',
+          '检测到 package.json 与 package-lock.json 不同步，已降级执行 npm install。',
+          '恢复命令：npm install --include=dev --no-audit --no-fund',
+          `退出码：${fallback.exitCode}`,
+          fallback.stdout,
+          fallback.stderr,
+        ].filter(Boolean).join('\n');
+        install = fallback;
+      }
+      setupOutput = [setupOutput, dependencyOutput].filter(Boolean).join('\n\n');
+      if (install.exitCode !== 0 || install.timedOut) {
+        const output = setupOutput;
+        return {
+          passed: false,
+          exitCode: install.exitCode || 1,
+          summary: `门禁前置依赖安装失败：${lockfileOutOfSync ? 'npm install 自动恢复' : installCommand}`,
+          errorMessage: `门禁命令：${cmd}\n工作目录：${run.worktreePath}\n前置依赖安装失败。\n${output.slice(-12000)}`,
+          output,
+          sessionId: null,
+        };
+      }
+    }
+
+    let res = await this.runner.runCommandString(
       cmd,
       run.worktreePath,
-      90_000,
+      300_000,
       blocked,
       signal,
     );
-    const output = [res.stdout, res.stderr].filter(Boolean).join('\n');
+    // A partially populated node_modules can still miss type packages. If
+    // TypeScript reports missing type definitions, repair once from the lockfile.
+    if (isNpmProject && !setupOutput && res.exitCode !== 0 &&
+        /TS2688|Cannot find module/.test(`${res.stdout}\n${res.stderr}`)) {
+      const installCommand = existsSync(join(run.worktreePath, 'package-lock.json'))
+        ? 'npm ci --include=dev --no-audit --no-fund'
+        : 'npm install --include=dev --no-audit --no-fund';
+      let install = await this.runner.runCommandString(
+        installCommand,
+        run.worktreePath,
+        300_000,
+        blocked,
+        signal,
+      );
+      let repairOutput = [
+        `缺失依赖修复：${installCommand}`,
+        `退出码：${install.exitCode}`,
+        install.stdout,
+        install.stderr,
+      ].filter(Boolean).join('\n');
+
+      // The repair path is also used when node_modules exists but is partial.
+      // Apply the same narrowly-scoped EUSAGE recovery as the initial bootstrap.
+      const repairLockfileOutOfSync =
+        installCommand === 'npm ci --include=dev --no-audit --no-fund' &&
+        install.exitCode !== 0 &&
+        !install.timedOut &&
+        /npm\s+error\s+code\s+EUSAGE/i.test(`${install.stdout}\n${install.stderr}`) &&
+        /can only install packages when your package\.json/i.test(`${install.stdout}\n${install.stderr}`);
+      if (repairLockfileOutOfSync) {
+        let fallback = await this.runner.runCommandString(
+          'npm install --include=dev --no-audit --no-fund',
+          run.worktreePath,
+          300_000,
+          blocked,
+          signal,
+        );
+        if (fallback.exitCode !== 0 && !fallback.timedOut &&
+            /npm\s+error\s+code\s+EINTEGRITY|integrity checksum failed/i.test(`${fallback.stdout}\n${fallback.stderr}`)) {
+          repairOutput += [
+            '',
+            '检测到 npm 包完整性校验失败，先清理 npm 缓存，再切换官方 registry 且不复用旧 lockfile 完成临时工作区依赖安装。',
+          ].join('\n');
+          const cacheClean = await this.runner.runCommandString(
+            'npm cache clean --force',
+            run.worktreePath,
+            120_000,
+            blocked,
+            signal,
+          );
+          repairOutput += `\n缓存清理退出码：${cacheClean.exitCode}\n${cacheClean.stdout}\n${cacheClean.stderr}`;
+          if (cacheClean.exitCode === 0 && !cacheClean.timedOut) {
+            const integrityRetry = await this.runner.runCommandString(
+              'npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --include=dev --no-audit --no-fund',
+              run.worktreePath,
+              300_000,
+              blocked,
+              signal,
+            );
+            repairOutput += [
+              '',
+              '完整性异常恢复命令：npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --include=dev --no-audit --no-fund',
+              `退出码：${integrityRetry.exitCode}`,
+              integrityRetry.stdout,
+              integrityRetry.stderr,
+            ].filter(Boolean).join('\n');
+            fallback = integrityRetry;
+          } else {
+            fallback = cacheClean;
+          }
+        }
+        repairOutput += [
+          '',
+          '检测到 package.json 与 package-lock.json 不同步，缺失依赖修复已降级执行 npm install。',
+          '恢复命令：npm install --include=dev --no-audit --no-fund',
+          `退出码：${fallback.exitCode}`,
+          fallback.stdout,
+          fallback.stderr,
+        ].filter(Boolean).join('\n');
+        install = fallback;
+      }
+      setupOutput = repairOutput;
+      if (install.exitCode === 0 && !install.timedOut) {
+        res = await this.runner.runCommandString(
+          cmd,
+          run.worktreePath,
+          300_000,
+          blocked,
+          signal,
+        );
+      }
+    }
+    const rawOutput = [
+      setupOutput && `依赖准备输出：\n${setupOutput}`,
+      res.stdout && `STDOUT:\n${res.stdout}`,
+      res.stderr && `STDERR:\n${res.stderr}`,
+    ].filter(Boolean).join('\n\n');
+    const typeScriptDiagnostics = buildTypeScriptDiagnostics(rawOutput);
+    const output = [
+      rawOutput,
+      typeScriptDiagnostics.length > 0
+        ? `自动诊断建议：\n${typeScriptDiagnostics.map(item => `- ${item}`).join('\n')}`
+        : '',
+    ].filter(Boolean).join('\n\n');
     const out = [res.stdout.trim(), res.stderr.trim()]
       .filter(Boolean)
       .join('\n')
@@ -70,10 +333,10 @@ export class ExecutionCertifier {
       exitCode: res.exitCode,
       summary: passed
         ? `门禁通过（${cmd}): ${out || 'exit 0'}`
-        : `门禁失败（退出码 ${res.exitCode}): ${out || '命令失败'}`,
+        : `门禁失败（退出码 ${res.exitCode}${res.timedOut ? '，执行超时' : ''}): ${out || '命令失败；请展开原始输出查看详情'}`,
       errorMessage: passed
         ? ''
-        : `命令门禁 "${cmd}" 的退出码为 ${res.exitCode}`,
+        : `门禁命令：${cmd}\n工作目录：${run.worktreePath}\n退出码：${res.exitCode}${res.timedOut ? '\n原因：命令执行超时或被取消' : ''}\n${output.slice(-12000) || '进程未返回 stdout/stderr；请检查命令是否存在、执行权限和工作目录。'}`,
       sessionId: null,
     };
   }

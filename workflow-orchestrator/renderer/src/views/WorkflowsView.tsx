@@ -111,6 +111,7 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
   const [importVerifyCmd, setImportVerifyCmd] = useState(
     'echo Verification gate passed',
   );
+  const [maxReworkIterations, setMaxReworkIterations] = useState(3);
   const [templatePreset, setTemplatePreset] =
     useState<WorkflowTemplatePreset>('fullstack_se');
   const [includeHumanGate, setIncludeHumanGate] = useState(true);
@@ -243,6 +244,7 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
         markdown: importMd,
         permissionTier: importTier,
         verifyCommand: importVerifyCmd.trim() || undefined,
+        maxReworkIterations,
         customization: {
           templatePreset,
           includeHumanGate,
@@ -1732,6 +1734,24 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
                   className="mono"
                   value={importVerifyCmd}
                   onChange={e => setImportVerifyCmd(e.target.value)}
+                />
+              </label>
+              <label>
+                <span style={{fontSize: 11.5, fontWeight: 600}}>
+                  {tr(lang, '最大自动返工次数（独立于模型请求次数）', 'Maximum automatic rework iterations (separate from model requests)')}
+                </span>
+                <input
+                  type="number"
+                  min={1}
+                  max={20}
+                  step={1}
+                  value={maxReworkIterations}
+                  onChange={e => {
+                    const value = Number(e.target.value);
+                    if (Number.isFinite(value)) {
+                      setMaxReworkIterations(Math.min(20, Math.max(1, Math.trunc(value))));
+                    }
+                  }}
                 />
               </label>
             </div>

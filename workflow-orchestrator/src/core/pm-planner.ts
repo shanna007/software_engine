@@ -257,17 +257,17 @@ export function planCustomizableTwinGraph(input: {
       ?.id ?? leadCap;
   const shellCap =
     selectHealthyCapability(capabilities, healthProfiles, 'tool', 'evaluator')
-      ?.id ?? 'local-shell';
+      ?.id ?? 'tool:shell';
   const controlCap =
     selectHealthyCapability(
       capabilities,
       healthProfiles,
       'control',
       'evaluator',
-    )?.id ?? 'git-control';
+    )?.id ?? 'control:plane';
   const humanCap =
     selectHealthyCapability(capabilities, healthProfiles, 'human', 'lead')
-      ?.id ?? 'human-gate';
+      ?.id ?? 'human:reviewer';
 
   const slices =
     input.pmSlices && input.pmSlices.length > 0
@@ -1059,8 +1059,9 @@ export function planCustomizableTwinGraph(input: {
       phaseTitle: '阶段 3 · 验证与恢复',
       depth: 1,
       kind: 'selfcheck',
-      executorKind: 'tool',
-      capabilityId: shellCap,
+      // Self-check runs inside the orchestrator; it does not invoke the shell adapter.
+      executorKind: 'control',
+      capabilityId: controlCap,
       assignedRole: 'evaluator',
       assignedModel: null,
       title: '差异、验收标准与领域术语漂移检查',

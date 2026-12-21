@@ -15,6 +15,7 @@ export function DesignStart({lang, baseline, workspaces, providers, onReturnToHa
   onOpenWorkflow: (id: string) => void;
 }) {
   const [workspaceId, setWorkspaceId] = useState('');
+  const [registeredWorkspaces, setRegisteredWorkspaces] = useState<readonly WorkspaceEntry[]>(workspaces);
   const [inventory, setInventory] = useState<WorkspaceInventory | null>(null);
   const [refresh, setRefresh] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -27,6 +28,27 @@ export function DesignStart({lang, baseline, workspaces, providers, onReturnToHa
   const [resumeId, setResumeId] = useState('');
   const [generation, setGeneration] = useState<DesignGeneration | null>(null);
   const validProviders = providers.filter(p => p.hasApiKey);
+  useEffect(() => setRegisteredWorkspaces(workspaces), [workspaces]);
+  const chooseLocalWorkspace = async () => {
+    const picker = window.workflowOrchestrator?.selectDirectory;
+    if (!picker) {
+      setError(tr(lang, '本地目录选择仅在桌面版可用；网页端请使用已登记工作区。', 'Local folder selection is available in the desktop app; use a registered workspace on the web.'));
+      return;
+    }
+    setBusy(true); setError('');
+    try {
+      const rootPath = await picker();
+      if (!rootPath) return;
+      const name = rootPath.split(/[\\/]/).filter(Boolean).at(-1) || rootPath;
+      const {workspace} = await orchApi.createWorkspace({name, rootPath, description: 'User-selected local project workspace'});
+      setRegisteredWorkspaces(current => [...current.filter(item => item.id !== workspace.id), workspace]);
+      setWorkspaceId(workspace.id); setInventory(null); setDraft(null); setGeneration(null);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
   useEffect(() => {
     let active = true;
     setInventory(null);
@@ -43,9 +65,10 @@ export function DesignStart({lang, baseline, workspaces, providers, onReturnToHa
       setWorkspaceId(e.target.value); setInventory(null); setDraft(null); setGeneration(null);
     }}>
       <option value="">{tr(lang, "请显式选择目标工程", "Select the target project explicitly")}</option>
-      {workspaces.filter(w => w.description !== 'hama-document-workspace').map(w =>
+      {registeredWorkspaces.filter(w => w.description !== 'hama-document-workspace').map(w =>
         <option key={w.id} value={w.id}>{w.name} · {w.rootPath}</option>)}
     </select></label>
+    <button className="btn" type="button" disabled={busy} onClick={() => void chooseLocalWorkspace()}>{tr(lang, '浏览本地文件夹并添加工作区', 'Browse local folder and add workspace')}</button>
     {inventory && <p>{tr(lang, "目标提交：", "Target commit: ")}{inventory.sourceCommit ?? tr(lang, "尚无提交（概念设计）", "No commit yet (conceptual design)")} {tr(lang, " · 已有文件 ", " · Existing files: ")}{inventory.existingPaths.length} {tr(lang, " 个", " files")}</p>}
     {baseline.mode === 'demo' && <p>{tr(lang, "演示基线仅供演练，正式交接需要真实模型生成的基线。", "Demo baselines are for rehearsal only. Formal handoff requires a live baseline.")}</p>}
     {inventory?.notes.map(note => <p key={note}>{note}</p>)}
@@ -77,9 +100,10 @@ export function DesignStart({lang, baseline, workspaces, providers, onReturnToHa
         <datalist id="design-models">{validProviders.find(p => p.id === providerId)?.models.map(m => <option value={m.id} key={m.id} />)}</datalist>
       </label>
       <label>{tr(lang, "本次设计反馈", "Feedback for this design")}<textarea value={feedback} disabled={busy} maxLength={6000} onChange={e => setFeedback(e.target.value)} /></label>
-    <label>{tr(lang, "本次最多模型请求次数", "Maximum model requests")}<select value={maxAttempts} disabled={busy} onChange={e => setMaxAttempts(Number(e.target.value))}>
-      {[1, 2, 3].map(n => <option key={n} value={n}>{n}</option>)}
-    </select></label>
+    <label>{tr(lang, "本次最多模型请求次数", "Maximum model requests")}<input type="number" min={1} max={20} step={1} value={maxAttempts} disabled={busy} onChange={e => {
+      const value = Number(e.target.value);
+      if (Number.isFinite(value)) setMaxAttempts(Math.min(20, Math.max(1, Math.trunc(value))));
+    }} /></label>
     {draft && <div className="hama-stack" role="status">
       <p>{tr(lang, "已保存设计输入草案 ", "Saved design input draft ")}{draft.designId} {tr(lang, " · 修订 ", " · Revision ")}{draft.revision} · {draft.contentSha256}</p>
       {draft.blockers.map(b => <p key={b}>{b}</p>)}

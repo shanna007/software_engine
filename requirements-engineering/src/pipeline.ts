@@ -179,6 +179,7 @@ export class HamaPipeline {
       rework.id !== history?.appliedReworkId ? rework : null;
     const dependency = this.artifact<DependencyMap, 'dependency_map'>('dependency_map');
     const clarifications = this.db.decisions(this.id).filter(d => ['clarify', 'resolve_issue'].includes(d.action));
+    const humanResolvedIssueIds = new Set(clarifications.filter(d => d.action === 'resolve_issue').flatMap(d => d.issueIds));
     const roles = this.input.roles;
     const baseIds = intake.data.intake.requirements.map(row => row.id);
     const agenda = history ? null : await this.call('agenda', 'Moderator', {intake, dependency, roles, clarifications},
@@ -192,21 +193,22 @@ export class HamaPipeline {
       issues: history.issues.map(issue => {
         const selected = targetedRework &&
           (targetedRework.data.issueIds.length === 0 || targetedRework.data.issueIds.includes(issue.id));
-        return selected ? {...issue, state: 'open', cycleRound: 0, pendingDecisionBy: null} : issue;
+        return selected && !issue.humanDecision ? {...issue, state: 'open', cycleRound: 0, pendingDecisionBy: null} : issue;
       }),
     } : {
       appliedReworkId: '',
       issues: agenda!.issues.map(issue => ({...issue, id: `issue-${issue.baseId}`, state: 'open',
         round: 0, cycleRound: 0, pendingDecisionBy: null})),
     };
-    const issue = board.issues.find(row => row.state === 'open' || row.state === 'discussing');
+    const issue = board.issues.find(row => (row.state === 'open' || row.state === 'discussing') && !row.humanDecision);
     if (!issue) return this.result('全部议题已有候选结论或人工裁决');
     const round = issue.round + 1;
     const cycleRound = issue.cycleRound + 1;
     const previous = this.db.latest<Discussion>(this.id, 'discussion', issue.id);
     const feedback = this.db.latest<Rework>(this.id, 'rework')?.data;
     const allowedSourceIds = intake.data.source.map(source => source.id);
-    const shared = {issue, round, evidence: intake.data, dependency, previous, feedback, clarifications, allowedSourceIds,
+    const shared = {issue, round, evidence: intake.data, dependency, previous, feedback, clarifications,
+      humanResolvedIssueIds: [...humanResolvedIssueIds], allowedSourceIds,
       base: intake.data.intake.requirements.find(row => row.id === issue.baseId)};
     const proposals = await Promise.allSettled(roles.map(async role => ({
       roleId: role.id, ...await this.call('propose', role.id, shared, proposalDraftSchema,

@@ -97,6 +97,22 @@ export class OrchestratorStore {
     this.db.exec(INITIAL_SCHEMA_SQL);
     this.ensureColumnMigrations();
     this.ensureSchemaVersion();
+    // Migrate legacy planner aliases to IDs that actually exist in BUILTIN_CAPABILITIES.
+    // This repairs already-persisted draft graphs as well as historical execution references.
+    this.db.exec(`
+      UPDATE graph_nodes SET capability_id = 'tool:shell' WHERE capability_id = 'local-shell';
+      UPDATE graph_nodes SET capability_id = 'control:plane' WHERE capability_id = 'git-control';
+      UPDATE graph_nodes SET capability_id = 'human:reviewer' WHERE capability_id = 'human-gate';
+      UPDATE node_attempts SET capability_id = 'tool:shell' WHERE capability_id = 'local-shell';
+      UPDATE sessions SET capability_id = 'tool:shell' WHERE capability_id = 'local-shell';
+      -- P3.SC is an in-process certifier, not a shell-tool invocation.
+      UPDATE graph_nodes
+        SET executor_kind = 'control', capability_id = 'control:plane'
+        WHERE code = 'P3.SC' AND kind = 'selfcheck';
+      UPDATE node_attempts
+        SET executor_kind = 'control', capability_id = 'control:plane'
+        WHERE node_code = 'P3.SC';
+    `);
     this.seedBuiltins();
   }
 
@@ -1153,6 +1169,7 @@ export class OrchestratorStore {
       readonly worktreePath: string;
       readonly gitBranch: string;
       readonly baseCommitSha: string;
+      readonly maxReworkIterations: number;
       readonly reworkCount: number;
       readonly totalNodes: number;
       readonly completedNodes: number;
@@ -1173,6 +1190,7 @@ export class OrchestratorStore {
       worktreePath: patch.worktreePath ?? curr.worktreePath,
       gitBranch: patch.gitBranch ?? curr.gitBranch,
       baseCommitSha: patch.baseCommitSha ?? curr.baseCommitSha,
+      maxReworkIterations: patch.maxReworkIterations ?? curr.maxReworkIterations,
       reworkCount: patch.reworkCount ?? curr.reworkCount,
       totalNodes: patch.totalNodes ?? curr.totalNodes,
       completedNodes: patch.completedNodes ?? curr.completedNodes,
@@ -1189,7 +1207,7 @@ export class OrchestratorStore {
     this.db
       .prepare(
         `UPDATE workflow_runs SET status = ?, worktree_path = ?, git_branch = ?,
-         base_commit_sha = ?, rework_count = ?, total_nodes = ?, completed_nodes = ?,
+         base_commit_sha = ?, max_rework_iterations = ?, rework_count = ?, total_nodes = ?, completed_nodes = ?,
          failed_nodes = ?, skipped_nodes = ?, spent_usd = ?, total_input_tokens = ?,
          total_cached_tokens = ?, total_output_tokens = ?, finished_at = ?, updated_at = ?
          WHERE id = ?`,
@@ -1199,6 +1217,7 @@ export class OrchestratorStore {
         next.worktreePath,
         next.gitBranch,
         next.baseCommitSha,
+        next.maxReworkIterations,
         next.reworkCount,
         next.totalNodes,
         next.completedNodes,
