@@ -11,7 +11,7 @@ export const generationRequestSchema = {
   parse(value: unknown): GenerationRequest {
     if (value && typeof value === 'object' && !Array.isArray(value) && Object.hasOwn(value, 'maxAttempts')) {
       const {maxAttempts, ...base} = value as Record<string, unknown>;
-      return {...baseGenerationRequestSchema.parse(base), maxAttempts: integer(1, 3).parse(maxAttempts)};
+      return {...baseGenerationRequestSchema.parse(base), maxAttempts: integer(1, 20).parse(maxAttempts)};
     }
     return baseGenerationRequestSchema.parse(value);
   },
