@@ -835,36 +835,56 @@ export function WorkstationView(props: WorkstationViewProps): ReactElement {
                 </div>
               </div>
               <div style={{display: 'flex', gap: 6, flexShrink: 0}}>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  disabled={busy}
-                  onClick={() =>
-                    void execAction(() =>
-                      orchApi.resolveIntervention(item.id, {
-                        action: 'approve',
-                        resolution: tr(lang, "操作员已批准。", "Approved by operator."),
-                      }),
-                    )
-                  }
-                >
-                  {tr(lang, '批准通过', 'Approve')}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-sm"
-                  disabled={busy}
-                  onClick={() =>
-                    void execAction(() =>
-                      orchApi.resolveIntervention(item.id, {
-                        action: 'override',
-                        resolution: tr(lang, "操作员已豁免。", "Waived by operator."),
-                      }),
-                    )
-                  }
-                >
-                  {tr(lang, '豁免', 'Waive')}
-                </button>
+                {item.kind === 'escalation' && item.question.startsWith('已达到返工上限') ? (
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    disabled={busy}
+                    onClick={() =>
+                      void execAction(() =>
+                        orchApi.resolveIntervention(item.id, {
+                          action: 'approve',
+                          resolution: tr(lang, "人工授权额外一次门禁重试。", "Authorize one additional gate retry."),
+                        }),
+                      )
+                    }
+                  >
+                    {tr(lang, '手动重试门禁（增加 1 次额度）', 'Retry gate (+1 attempt)')}
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      disabled={busy}
+                      onClick={() =>
+                        void execAction(() =>
+                          orchApi.resolveIntervention(item.id, {
+                            action: 'approve',
+                            resolution: tr(lang, "操作员已批准。", "Approved by operator."),
+                          }),
+                        )
+                      }
+                    >
+                      {tr(lang, '批准通过', 'Approve')}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      disabled={busy}
+                      onClick={() =>
+                        void execAction(() =>
+                          orchApi.resolveIntervention(item.id, {
+                            action: 'override',
+                            resolution: tr(lang, "操作员已豁免。", "Waived by operator."),
+                          }),
+                        )
+                      }
+                    >
+                      {tr(lang, '豁免', 'Waive')}
+                    </button>
+                  </>
+                )}
                 <button
                   type="button"
                   className="btn btn-danger btn-sm"
