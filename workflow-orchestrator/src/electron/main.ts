@@ -4,7 +4,7 @@
  * navigation guards, and opens the crisp light workbench window.
  */
 
-import {app, BrowserWindow, shell} from 'electron';
+import {app, BrowserWindow, dialog, ipcMain, shell} from 'electron';
 import {existsSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {
@@ -14,6 +14,17 @@ import {
 
 let runtime: OrchestratorRuntime | null = null;
 let mainWindow: BrowserWindow | null = null;
+
+ipcMain.handle('workflow:select-directory', async event => {
+  if (mainWindow && event.sender !== mainWindow.webContents) {
+    throw new Error('拒绝非工作台窗口的目录选择请求');
+  }
+  const options = {properties: ['openDirectory', 'createDirectory'] as Array<'openDirectory' | 'createDirectory'>};
+  const result = mainWindow
+    ? await dialog.showOpenDialog(mainWindow, options)
+    : await dialog.showOpenDialog(options);
+  return result.canceled ? null : result.filePaths[0] ?? null;
+});
 
 function createWindow(apiUrl: string, token: string): BrowserWindow {
   const win = new BrowserWindow({
