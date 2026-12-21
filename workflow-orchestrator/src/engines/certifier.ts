@@ -16,6 +16,22 @@ import {parseFailClosedAuditJson} from '../shared/validation.ts';
 import type {GoalSpec, GraphNode, WorkflowRunRecord} from '../shared/types.ts';
 import type {OrchestratorStore} from '../store/database.ts';
 
+function buildTypeScriptDiagnostics(output: string): string[] {
+  const diagnostics: string[] = [];
+  const exportError = output.match(/Module ['"]([^'"]+)['"] declares ['"]([^'"]+)['"] locally, but it is not exported/i);
+  if (exportError) {
+    diagnostics.push(
+      `TypeScript 导出错误诊断：模块 ${exportError[1]} 内部声明或导入了 ${exportError[2]}，但没有从该模块导出。请检查报错文件的 import 语句与目标模块的 export 声明；若类型实际定义在其他模块，优先从真实定义模块导入，或在中间模块显式 re-export。不要重复定义同名类型。`,
+    );
+  }
+  if (/TS5092|TS1127|TS1005.*[}]/i.test(output)) {
+    diagnostics.push(
+      'TypeScript 配置诊断：tsconfig.json 存在语法/JSONC 结构错误（例如根对象不合法、非法字符或缺少右花括号）。请按编译器给出的行列号检查原文件，尤其检查误写入的 Markdown 代码围栏、全角标点和多余文本；该文件已存在时不应按“缺失配置”逻辑覆盖或盲目重建。',
+    );
+  }
+  return diagnostics;
+}
+
 export interface NodeCertifyOutcome {
   readonly output?: string;
   readonly passed: boolean;
@@ -294,10 +310,17 @@ export class ExecutionCertifier {
         );
       }
     }
-    const output = [
+    const rawOutput = [
       setupOutput && `依赖准备输出：\n${setupOutput}`,
       res.stdout && `STDOUT:\n${res.stdout}`,
       res.stderr && `STDERR:\n${res.stderr}`,
+    ].filter(Boolean).join('\n\n');
+    const typeScriptDiagnostics = buildTypeScriptDiagnostics(rawOutput);
+    const output = [
+      rawOutput,
+      typeScriptDiagnostics.length > 0
+        ? `自动诊断建议：\n${typeScriptDiagnostics.map(item => `- ${item}`).join('\n')}`
+        : '',
     ].filter(Boolean).join('\n\n');
     const out = [res.stdout.trim(), res.stderr.trim()]
       .filter(Boolean)
