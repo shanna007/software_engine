@@ -1001,6 +1001,45 @@ export function planCustomizableTwinGraph(input: {
     conditionExpr: null,
   });
 
+  // Project integration preflight is a deterministic, fail-closed gate between
+  // the Phase 2 integration checkpoint and the ordinary build/test gate.
+  const integrityId = makeNodeId('p2integrity');
+  nodes.push({
+    id: integrityId,
+    scopeId,
+    code: 'P2.INT',
+    parentWbsId: p3ContainerId,
+    containerNodeId: p3ContainerId,
+    phaseId: p3ContainerId,
+    phaseTitle: '阶段 2 → 阶段 3 项目整合预检',
+    depth: 1,
+    kind: 'selfcheck',
+    executorKind: 'control',
+    capabilityId: controlCap,
+    assignedRole: 'evaluator',
+    assignedModel: null,
+    title: '项目整合与结构预检',
+    description: '检查 HTML 启动入口、本地模块导入、样式文件、依赖声明及入口架构一致性；失败时按文件范围定向返回责任编码任务。',
+    planningRationale: '在安装依赖和运行构建前识别静态工程结构错误，避免把源代码缺陷误判为依赖故障。',
+    requirementRefs: allReqCodes,
+    inputContract: 'P2.CKPT 阶段 2 集成快照',
+    outputContract: '结构检查报告及可路由诊断',
+    fileScope: [],
+    gateCommand: null,
+    branchCondition: null,
+    status: 'pending',
+    attemptCount: 0,
+    maxAttempts: 1,
+    collapsed: false,
+    positionX: 64,
+    positionY: p3Row1Y - 82,
+    width: 248,
+    height: 70,
+    outputSummary: '',
+    restoreTargetCheckpointId: null,
+    updatedAt: now,
+  });
+
   // Phase 3 Verification, Audit & Recovery Loop
   const gateId = makeNodeId('p3gate');
   const selfcheckId = makeNodeId('p3sc');
@@ -1245,9 +1284,27 @@ export function planCustomizableTwinGraph(input: {
       id: makeNodeId('edge'),
       scopeId,
       sourceNodeId: p2CkptId,
-      targetNodeId: gateId,
+      targetNodeId: integrityId,
       kind: 'dep',
-      label: 'verify',
+      label: 'project preflight',
+      conditionExpr: null,
+    },
+    {
+      id: makeNodeId('edge'),
+      scopeId,
+      sourceNodeId: integrityId,
+      targetNodeId: gateId,
+      kind: 'pass',
+      label: 'structure passed',
+      conditionExpr: null,
+    },
+    {
+      id: makeNodeId('edge'),
+      scopeId,
+      sourceNodeId: integrityId,
+      targetNodeId: restoreId,
+      kind: 'fail',
+      label: 'targeted integration repair',
       conditionExpr: null,
     },
     {
