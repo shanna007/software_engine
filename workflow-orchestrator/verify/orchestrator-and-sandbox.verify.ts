@@ -306,6 +306,61 @@ async function run(): Promise<void> {
     assert.ok(npmGateResult.output?.includes('检测到 package.json 与 package-lock.json 不同步'),
       'The gate output must explain why npm install fallback was used');
 
+    // A partially populated node_modules directory takes the TS2688 repair path,
+    // which must also recover from an out-of-sync lockfile.
+    const repairProject = join(tempRoot, 'npm-repair-project');
+    mkdirSync(join(repairProject, 'src'), {recursive: true});
+    mkdirSync(join(repairProject, 'node_modules'), {recursive: true});
+    writeFileSync(join(repairProject, 'package.json'), JSON.stringify({
+      name: 'npm-repair-project',
+      version: '1.0.0',
+      scripts: {build: 'tsc --noEmit && vite build'},
+    }));
+    writeFileSync(join(repairProject, 'package-lock.json'), JSON.stringify({
+      name: 'npm-repair-project', version: '1.0.0', lockfileVersion: 3, packages: {},
+    }));
+    const repairCommands: string[] = [];
+    const repairRunner = {
+      resolveExecutable: () => 'npm',
+      run: async () => {throw new Error('unused');},
+      runCommandString: async (commandLine: string) => {
+        repairCommands.push(commandLine);
+        if (commandLine === 'npm run build && npm test' && repairCommands.length === 1) {
+          return {
+            exitCode: 2,
+            stdout: 'error TS2688: Cannot find type definition file for node.',
+            stderr: '',
+            timedOut: false,
+            durationMs: 5,
+          };
+        }
+        if (commandLine === 'npm ci --no-audit --no-fund') {
+          return {
+            exitCode: 1,
+            stdout: '',
+            stderr: 'npm error code EUSAGE\\nnpm ci can only install packages when your package.json and package-lock.json are in sync.',
+            timedOut: false,
+            durationMs: 5,
+          };
+        }
+        return {exitCode: 0, stdout: 'ok', stderr: '', timedOut: false, durationMs: 5};
+      },
+    } as unknown as ISandboxProcessRunner;
+    const repairCertifier = new ExecutionCertifier(store, repairRunner, worktrees, hub);
+    const repairResult = await repairCertifier.runShellGate({
+      id: 'npm-repair-run',
+      worktreePath: repairProject,
+      verifyCommand: 'npm run build && npm test',
+    } as WorkflowRunRecord, {gateCommand: null});
+    assert.equal(repairResult.passed, true);
+    assert.deepEqual(repairCommands, [
+      'npm run build && npm test',
+      'npm ci --no-audit --no-fund',
+      'npm install --no-audit --no-fund',
+      'npm run build && npm test',
+    ], 'The TS2688 repair path must fall back from npm ci to npm install for EUSAGE');
+    assert.ok(repairResult.output?.includes('缺失依赖修复已降级执行 npm install'));
+
     // 6. Windows shell builtin gate + Constitution blocked-command enforcement + orphan worktree cleanup
     const echoGate = await runner.runCommandString(
       'echo Verification gate passed',
