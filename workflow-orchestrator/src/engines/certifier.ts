@@ -13,6 +13,7 @@ import type {
   ISandboxProcessRunner,
 } from '../sandbox/contracts.ts';
 import {parseFailClosedAuditJson} from '../shared/validation.ts';
+import {formatProjectIntegrityDiagnostics, inspectProjectStructure} from './project-integrity.ts';
 import type {GoalSpec, GraphNode, WorkflowRunRecord} from '../shared/types.ts';
 import type {OrchestratorStore} from '../store/database.ts';
 
@@ -337,6 +338,26 @@ export class ExecutionCertifier {
       errorMessage: passed
         ? ''
         : `门禁命令：${cmd}\n工作目录：${run.worktreePath}\n退出码：${res.exitCode}${res.timedOut ? '\n原因：命令执行超时或被取消' : ''}\n${output.slice(-12000) || '进程未返回 stdout/stderr；请检查命令是否存在、执行权限和工作目录。'}`,
+      sessionId: null,
+    };
+  }
+
+  runProjectIntegrityGate(
+    run: WorkflowRunRecord,
+    goalSpec: GoalSpec,
+  ): NodeCertifyOutcome {
+    const diagnostics = inspectProjectStructure(run.worktreePath, goalSpec);
+    const output = diagnostics.length > 0
+      ? formatProjectIntegrityDiagnostics(diagnostics)
+      : '项目结构预检通过：未发现 HTML 入口缺失、本地模块导入断裂、样式文件缺失或 package.json 直接依赖声明缺失。';
+    return {
+      passed: diagnostics.length === 0,
+      exitCode: diagnostics.length === 0 ? 0 : 1,
+      summary: diagnostics.length === 0
+        ? output
+        : `项目整合预检发现 ${diagnostics.length} 个问题，已生成可路由诊断。`,
+      errorMessage: diagnostics.length === 0 ? '' : output,
+      output,
       sessionId: null,
     };
   }
