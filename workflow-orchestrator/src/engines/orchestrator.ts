@@ -406,7 +406,7 @@ export class WorkflowOrchestratorEngine {
     } else if (!verifyCommand && /rust|cargo/.test(context) && existsSync(join(run.worktreePath, 'Cargo.toml'))) {
       verifyCommand = 'cargo test';
     } else if (!verifyCommand && /\\.net|csharp|c#|asp\\.net/.test(context) &&
-        (existsSync(join(run.worktreePath, 'global.json')) || existsSync(join(run.worktreePath, 'Directory.Build.props'))) {
+        (existsSync(join(run.worktreePath, 'global.json')) || existsSync(join(run.worktreePath, 'Directory.Build.props')))) {
       verifyCommand = 'dotnet test';
     }
     const done = this.store.listGraphNodes(runId).find(node => node.kind === 'done');
