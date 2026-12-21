@@ -38,9 +38,14 @@ function listSourceFiles(root: string, directory = ''): string[] {
 }
 
 function resolveLocalImport(root: string, importer: string, specifier: string): string | null {
-  const normalized = specifier.startsWith('/')
-    ? specifier.slice(1)
-    : join(importer, '..', specifier).replace(/\\/g, '/');
+  const aliasPath = specifier.startsWith('@/') || specifier.startsWith('~/')
+    ? join('src', specifier.slice(2))
+    : specifier;
+  const normalized = aliasPath.startsWith('/')
+    ? aliasPath.slice(1)
+    : aliasPath.startsWith('src/')
+      ? aliasPath
+      : join(importer, '..', aliasPath).replace(/\\/g, '/');
   const base = safeFile(root, normalized);
   if (!base) return null;
   const candidates = [base, ...SOURCE_EXTENSIONS.map(ext => base + ext),
@@ -117,7 +122,9 @@ export function inspectProjectStructure(
       if (!/rel\s*=\s*["']stylesheet["']/i.test(attrs)) continue;
       const href = /\bhref\s*=\s*["']([^"']+)["']/i.exec(attrs)?.[1];
       if (!href || /^(?:https?:|data:|\/\/)/i.test(href)) continue;
-      const stylePath = href.split(/[?#]/)[0]!.replace(/^\.\//, '');
+      const rawStylePath = href.split(/[?#]/)[0]!;
+      const stylePath = rawStylePath.startsWith('/') ? rawStylePath.slice(1) :
+        rawStylePath.startsWith('./') ? rawStylePath.slice(2) : rawStylePath;
       const absoluteStylePath = safeFile(root, stylePath);
       if (!absoluteStylePath || !existsSync(absoluteStylePath)) {
         addDiagnostic(diagnostics, {
@@ -167,7 +174,8 @@ export function inspectProjectStructure(
     const importPattern = /(?:\bimport\s+(?:[^'";]*?\s+from\s*)?|\bexport\s+[^'";]*?\s+from\s*|\bimport\s*\(|\brequire\s*\()(['"])([^'"]+)\1/g;
     for (const match of source.matchAll(importPattern)) {
       const specifier = match[2] ?? '';
-      if (specifier.startsWith('.') || specifier.startsWith('/')) {
+      if (specifier.startsWith('.') || specifier.startsWith('/') ||
+          specifier.startsWith('@/') || specifier.startsWith('~/')) {
         const resolved = resolveLocalImport(root, file, specifier);
         if (!resolved) {
           const css = /\.(css|scss|sass)(?:$|\?)/i.test(specifier);
