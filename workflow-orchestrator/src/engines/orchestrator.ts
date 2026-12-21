@@ -14,6 +14,7 @@ import {existsSync, mkdirSync, readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {executeAgentCoder, getAgentCoderConfig, RunConcurrencyLimiter} from '../adapters/agent-coder.ts';
 import {buildAgentTaskPrompt} from './agent-prompt.ts';
+import {selectProjectRepairNode} from './project-integrity.ts';
 import {ProductManager, type ProductAcResult} from './product-manager.ts';
 import {buildRehydrationCapsule} from '../core/cognitive.ts';
 import {renderUbiquitousLanguageSection} from '../core/ddd.ts';
@@ -1072,10 +1073,20 @@ export class WorkflowOrchestratorEngine {
         });
 
         const edges = this.store.listGraphEdges(runId);
+        const currentNodes = this.store.listGraphNodes(runId);
+        const integrityFailure = currentNodes.find(
+          item => item.code === 'P2.INT' && item.status === 'failed',
+        );
+        const repairTarget = integrityFailure
+          ? selectProjectRepairNode(currentNodes, integrityFailure.outputSummary)
+          : undefined;
         const loopEdge = edges.find(
           e => e.sourceNodeId === node.id && e.kind === 'loop',
         );
-        const targetNodeId =
+        // For structural integration failures, rewind only the responsible
+        // Phase 2 slice and its dependants. The latest P2 checkpoint preserves
+        // unrelated parallel deliverables and prevents loss of accepted work.
+        const targetNodeId = repairTarget?.id ??
           node.restoreTargetCheckpointId ?? loopEdge?.targetNodeId ?? node.id;
         const resetSet = computeRewindSet(
           this.store.listGraphNodes(runId),
@@ -1094,11 +1105,15 @@ export class WorkflowOrchestratorEngine {
             category: 'checkpoint',
             author: 'RecoveryController',
             title: `有界返工 #${run.reworkCount + 1} 已通过以下引用回退：${rewound.rescueRef}`,
-            detail: `已重置 ${resetSet.size} 个节点，起点为 ${node.code}`,
+            detail: integrityFailure && repairTarget
+              ? `项目结构诊断已定向路由至 ${repairTarget.code}（${repairTarget.title}）；保留其他并行切片，仅重置 ${resetSet.size} 个相关节点。`
+              : `已重置 ${resetSet.size} 个节点，起点为 ${node.code}`,
           });
         });
 
-        const summary = `已回退 ${resetSet.size} 个节点，使用恢复引用 ${rewound.rescueRef}`;
+        const summary = integrityFailure && repairTarget
+          ? `结构预检定向返工：${repairTarget.code}；已保留无关阶段交付物，恢复引用 ${rewound.rescueRef}`
+          : `已回退 ${resetSet.size} 个节点，使用恢复引用 ${rewound.rescueRef}`;
         this.finishNodeSuccess(
           runId,
           run.workflowId,
@@ -1148,16 +1163,31 @@ export class WorkflowOrchestratorEngine {
       }
 
       if (node.kind === 'selfcheck') {
-        const res = await this.certifier.runSelfCheck(run, goalSpec);
-        this.finishNodeSuccess(
-          runId,
-          run.workflowId,
-          node,
-          attemptId,
-          startedAt,
-          res.summary,
-          res.sessionId,
-        );
+        const res = node.code === 'P2.INT'
+          ? this.certifier.runProjectIntegrityGate(run, goalSpec)
+          : await this.certifier.runSelfCheck(run, goalSpec);
+        if (res.passed) {
+          this.finishNodeSuccess(
+            runId,
+            run.workflowId,
+            node,
+            attemptId,
+            startedAt,
+            res.summary,
+            res.sessionId,
+          );
+        } else {
+          this.finishNodeFailure(
+            runId,
+            run.workflowId,
+            node,
+            attemptId,
+            startedAt,
+            res.exitCode,
+            res.errorMessage,
+            res.sessionId,
+          );
+        }
         return;
       }
 
