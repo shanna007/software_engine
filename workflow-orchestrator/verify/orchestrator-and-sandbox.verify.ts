@@ -269,7 +269,7 @@ async function run(): Promise<void> {
       run: async () => {throw new Error('unused');},
       runCommandString: async (commandLine: string) => {
         npmCommands.push(commandLine);
-        if (commandLine === 'npm ci --no-audit --no-fund') {
+        if (commandLine === 'npm ci --include=dev --no-audit --no-fund') {
           return {
             exitCode: 1,
             stdout: '',
@@ -299,8 +299,8 @@ async function run(): Promise<void> {
     assert.equal(generatedTsconfig.compilerOptions?.noEmit, true);
     assert.equal(generatedTsconfig.compilerOptions?.jsx, 'react-jsx');
     assert.deepEqual(npmCommands, [
-      'npm ci --no-audit --no-fund',
-      'npm install --no-audit --no-fund',
+      'npm ci --include=dev --no-audit --no-fund',
+      'npm install --include=dev --no-audit --no-fund',
       'npm run build && npm test',
     ], 'An npm EUSAGE lockfile-sync failure must recover with npm install before running the gate');
     assert.ok(npmGateResult.output?.includes('检测到 package.json 与 package-lock.json 不同步'),
@@ -334,7 +334,7 @@ async function run(): Promise<void> {
             durationMs: 5,
           };
         }
-        if (commandLine === 'npm ci --no-audit --no-fund') {
+        if (commandLine === 'npm ci --include=dev --no-audit --no-fund') {
           return {
             exitCode: 1,
             stdout: '',
@@ -355,8 +355,8 @@ async function run(): Promise<void> {
     assert.equal(repairResult.passed, true);
     assert.deepEqual(repairCommands, [
       'npm run build && npm test',
-      'npm ci --no-audit --no-fund',
-      'npm install --no-audit --no-fund',
+      'npm ci --include=dev --no-audit --no-fund',
+      'npm install --include=dev --no-audit --no-fund',
       'npm run build && npm test',
     ], 'The TS2688 repair path must fall back from npm ci to npm install for EUSAGE');
     assert.ok(repairResult.output?.includes('缺失依赖修复已降级执行 npm install'));
@@ -389,7 +389,7 @@ async function run(): Promise<void> {
             durationMs: 5,
           };
         }
-        if (commandLine === 'npm ci --no-audit --no-fund') {
+        if (commandLine === 'npm ci --include=dev --no-audit --no-fund') {
           return {
             exitCode: 1,
             stdout: '',
@@ -398,7 +398,7 @@ async function run(): Promise<void> {
             durationMs: 5,
           };
         }
-        if (commandLine === 'npm install --no-audit --no-fund') {
+        if (commandLine === 'npm install --include=dev --no-audit --no-fund') {
           return {
             exitCode: 1,
             stdout: '',
@@ -419,10 +419,10 @@ async function run(): Promise<void> {
     assert.equal(integrityResult.passed, true);
     assert.deepEqual(integrityCommands, [
       'npm run build && npm test',
-      'npm ci --no-audit --no-fund',
-      'npm install --no-audit --no-fund',
+      'npm ci --include=dev --no-audit --no-fund',
+      'npm install --include=dev --no-audit --no-fund',
       'npm cache clean --force',
-      'npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --no-audit --no-fund',
+      'npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --include=dev --no-audit --no-fund',
       'npm run build && npm test',
     ], 'An npm EINTEGRITY failure must retry using a clean cache and the official registry');
     assert.ok(integrityResult.output?.includes('npm 包完整性校验失败'));
