@@ -103,6 +103,20 @@ export function inspectProjectStructure(
     });
   } else {
     const html = readFileSync(htmlPath, 'utf8');
+    for (const link of html.matchAll(/<link\b([^>]*)>/gi)) {
+      const attrs = link[1] ?? '';
+      if (!/rel\s*=\s*["']stylesheet["']/i.test(attrs)) continue;
+      const href = /\bhref\s*=\s*["']([^"']+)["']/i.exec(attrs)?.[1];
+      if (!href || /^(?:https?:|data:|\/\/)/i.test(href)) continue;
+      const stylePath = href.split(/[?#]/)[0]!.replace(/^\.\//, '');
+      const absoluteStylePath = safeFile(root, stylePath);
+      if (!absoluteStylePath || !existsSync(absoluteStylePath)) {
+        addDiagnostic(diagnostics, {
+          category: 'style_missing', path: 'index.html', relatedPath: href,
+          message: `HTML 样式表 ${href} 无法解析，请补齐样式文件或修正链接。`,
+        });
+      }
+    }
     const scriptTags = [...html.matchAll(/<script\b([^>]*)>/gi)];
     const moduleScripts = scriptTags.filter(match => /type\s*=\s*["']module["']/i.test(match[1] ?? ''));
     if (moduleScripts.length === 0) {
