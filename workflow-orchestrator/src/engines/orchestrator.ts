@@ -1077,8 +1077,15 @@ export class WorkflowOrchestratorEngine {
         const integrityFailure = currentNodes.find(
           item => item.code === 'P2.INT' && item.status === 'failed',
         );
-        const repairTarget = integrityFailure
-          ? selectProjectRepairNode(currentNodes, integrityFailure.outputSummary)
+        const buildFailure = currentNodes.find(
+          item => item.code === 'P3.GATE' && item.status === 'failed',
+        );
+        const buildOutput = buildFailure?.outputSummary ?? '';
+        const environmentFailure = /前置依赖安装失败|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|network timeout|registry.*unavailable/i.test(buildOutput);
+        const diagnosticOutput = integrityFailure?.outputSummary ??
+          (!environmentFailure ? buildOutput : '');
+        const repairTarget = diagnosticOutput
+          ? selectProjectRepairNode(currentNodes, diagnosticOutput)
           : undefined;
         const loopEdge = edges.find(
           e => e.sourceNodeId === node.id && e.kind === 'loop',
@@ -1105,14 +1112,14 @@ export class WorkflowOrchestratorEngine {
             category: 'checkpoint',
             author: 'RecoveryController',
             title: `有界返工 #${run.reworkCount + 1} 已通过以下引用回退：${rewound.rescueRef}`,
-            detail: integrityFailure && repairTarget
-              ? `项目结构诊断已定向路由至 ${repairTarget.code}（${repairTarget.title}）；保留其他并行切片，仅重置 ${resetSet.size} 个相关节点。`
+            detail: (integrityFailure || buildFailure) && repairTarget
+              ? `项目诊断已定向路由至 ${repairTarget.code}（${repairTarget.title}）；保留其他并行切片，仅重置 ${resetSet.size} 个相关节点。`
               : `已重置 ${resetSet.size} 个节点，起点为 ${node.code}`,
           });
         });
 
-        const summary = integrityFailure && repairTarget
-          ? `结构预检定向返工：${repairTarget.code}；已保留无关阶段交付物，恢复引用 ${rewound.rescueRef}`
+        const summary = (integrityFailure || buildFailure) && repairTarget
+          ? `项目诊断定向返工：${repairTarget.code}；已保留无关阶段交付物，恢复引用 ${rewound.rescueRef}`
           : `已回退 ${resetSet.size} 个节点，使用恢复引用 ${rewound.rescueRef}`;
         this.finishNodeSuccess(
           runId,
