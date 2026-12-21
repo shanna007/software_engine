@@ -361,6 +361,73 @@ async function run(): Promise<void> {
     ], 'The TS2688 repair path must fall back from npm ci to npm install for EUSAGE');
     assert.ok(repairResult.output?.includes('缺失依赖修复已降级执行 npm install'));
 
+    // An integrity mismatch from a configured mirror must clean npm's cache,
+    // then retry against the official registry without trusting the stale lockfile.
+    const integrityProject = join(tempRoot, 'npm-integrity-project');
+    mkdirSync(join(integrityProject, 'src'), {recursive: true});
+    mkdirSync(join(integrityProject, 'node_modules'), {recursive: true});
+    writeFileSync(join(integrityProject, 'package.json'), JSON.stringify({
+      name: 'npm-integrity-project',
+      version: '1.0.0',
+      scripts: {build: 'tsc --noEmit && vite build'},
+    }));
+    writeFileSync(join(integrityProject, 'package-lock.json'), JSON.stringify({
+      name: 'npm-integrity-project', version: '1.0.0', lockfileVersion: 3, packages: {},
+    }));
+    const integrityCommands: string[] = [];
+    const integrityRunner = {
+      resolveExecutable: () => 'npm',
+      run: async () => {throw new Error('unused');},
+      runCommandString: async (commandLine: string) => {
+        integrityCommands.push(commandLine);
+        if (commandLine === 'npm run build && npm test' && integrityCommands.length === 1) {
+          return {
+            exitCode: 2,
+            stdout: 'error TS2688: Cannot find type definition file for node.',
+            stderr: '',
+            timedOut: false,
+            durationMs: 5,
+          };
+        }
+        if (commandLine === 'npm ci --no-audit --no-fund') {
+          return {
+            exitCode: 1,
+            stdout: '',
+            stderr: 'npm error code EUSAGE\\nnpm ci can only install packages when your package.json and package-lock.json are in sync.',
+            timedOut: false,
+            durationMs: 5,
+          };
+        }
+        if (commandLine === 'npm install --no-audit --no-fund') {
+          return {
+            exitCode: 1,
+            stdout: '',
+            stderr: 'npm error code EINTEGRITY\\nintegrity checksum failed',
+            timedOut: false,
+            durationMs: 5,
+          };
+        }
+        return {exitCode: 0, stdout: 'ok', stderr: '', timedOut: false, durationMs: 5};
+      },
+    } as unknown as ISandboxProcessRunner;
+    const integrityCertifier = new ExecutionCertifier(store, integrityRunner, worktrees, hub);
+    const integrityResult = await integrityCertifier.runShellGate({
+      id: 'npm-integrity-run',
+      worktreePath: integrityProject,
+      verifyCommand: 'npm run build && npm test',
+    } as WorkflowRunRecord, {gateCommand: null});
+    assert.equal(integrityResult.passed, true);
+    assert.deepEqual(integrityCommands, [
+      'npm run build && npm test',
+      'npm ci --no-audit --no-fund',
+      'npm install --no-audit --no-fund',
+      'npm cache clean --force',
+      'npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --no-audit --no-fund',
+      'npm run build && npm test',
+    ], 'An npm EINTEGRITY failure must retry using a clean cache and the official registry');
+    assert.ok(integrityResult.output?.includes('npm 包完整性校验失败'));
+    assert.ok(integrityResult.output?.includes('registry.npmjs.org'));
+
     // 6. Windows shell builtin gate + Constitution blocked-command enforcement + orphan worktree cleanup
     const echoGate = await runner.runCommandString(
       'echo Verification gate passed',
