@@ -69,7 +69,7 @@ export class ExecutionCertifier {
           scripts?: Record<string, unknown>;
         };
         const buildScript = packageJson.scripts?.build;
-        if (typeof buildScript === 'string' && /\\btsc(?:\\s|$)/i.test(buildScript)) {
+        if (typeof buildScript === 'string' && /\btsc(?:\s|$)/i.test(buildScript)) {
           const include = ['src'];
           if (existsSync(join(run.worktreePath, 'vite.config.ts'))) include.push('vite.config.ts');
           writeFileSync(tsconfigPath, JSON.stringify({
