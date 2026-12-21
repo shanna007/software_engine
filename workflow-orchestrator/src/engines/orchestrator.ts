@@ -471,7 +471,39 @@ export class WorkflowOrchestratorEngine {
     );
     const run = this.store.getRun(item.runId);
 
-    if (item.nodeId) {
+    const reworkLimitGateRetry =
+      item.kind === 'escalation' &&
+      item.question.startsWith('已达到返工上限');
+    if (item.nodeId && reworkLimitGateRetry &&
+        (action === 'approve' || action === 'override')) {
+      // The intervention belongs to P3.RST, but the actual failure is the
+      // upstream P3.GATE. Grant exactly one additional recovery iteration.
+      const failedGates = this.store.listGraphNodes(run.id).filter(
+        node => node.kind === 'gate_shell' && node.status === 'failed',
+      );
+      this.store.updateRun(run.id, {
+        maxReworkIterations: run.maxReworkIterations + 1,
+      });
+      for (const gate of failedGates) {
+        this.store.updateNodeState(gate.id, {
+          status: 'pending',
+          outputSummary: '人工授权一次额外门禁重试。',
+        });
+      }
+      this.store.updateNodeState(item.nodeId, {
+        status: 'pending',
+        outputSummary: `人工授权额外返工额度（${run.maxReworkIterations + 1}）：${req.resolution}`,
+      });
+      this.store.recountRunProgress(run.id);
+      this.store.appendAudit({
+        workflowId: run.workflowId,
+        runId: run.id,
+        category: 'checkpoint',
+        author: 'Operator',
+        title: '人工授权一次额外门禁重试',
+        detail: `返工上限由 ${run.maxReworkIterations} 增至 ${run.maxReworkIterations + 1}；已重新排队 ${failedGates.map(node => node.code).join(', ') || '失败门禁'}。`,
+      });
+    } else if (item.nodeId) {
       if (action === 'approve' || action === 'override') {
         const coderGate = item.kind === 'human_gate' &&
           (item.question === AGENT_PREFLIGHT_QUESTION ||
