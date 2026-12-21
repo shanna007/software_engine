@@ -6,6 +6,8 @@ import {parseRequirementsMarkdown} from '../src/core/spec-parser.ts';
 import {BUILTIN_DESIGN_SPEC_PRESETS} from '../src/core/presets.ts';
 import {exportWorkflowPlan} from '../src/core/pm-planner.ts';
 import {hasForwardCycle} from '../src/core/twin-graph.ts';
+import {computeCapabilityHealthProfile} from '../src/core/telemetry.ts';
+import type {NodeAttemptRecord} from '../src/shared/types.ts';
 import {CognitiveConsolidator} from '../src/engines/dreaming.ts';
 import {WorkflowPlannerEngine} from '../src/engines/planner.ts';
 import {OrchestratorStore} from '../src/store/database.ts';
@@ -92,13 +94,57 @@ function run(): void {
       'Every non-container node must carry a Planning Rationale',
     );
     assert.equal(imported.validation.valid, true);
-    for (const code of ['P3.GATE', 'P3.SC']) {
-      assert.equal(
-        imported.nodes.find(n => n.code === code)?.capabilityId,
-        'tool:shell',
-        `${code} must bind to the registered shell capability`,
-      );
-    }
+    const gateNode = imported.nodes.find(n => n.code === 'P3.GATE');
+    const selfCheckNode = imported.nodes.find(n => n.code === 'P3.SC');
+    assert.equal(gateNode?.capabilityId, 'tool:shell');
+    assert.equal(gateNode?.executorKind, 'tool');
+    assert.equal(selfCheckNode?.capabilityId, 'control:plane');
+    assert.equal(selfCheckNode?.executorKind, 'control');
+
+    const attempt = (
+      nodeCode: string,
+      index: number,
+      executorKind: NodeAttemptRecord['executorKind'] = 'tool',
+    ): NodeAttemptRecord => ({
+      id: `telemetry-${nodeCode}-${index}`,
+      runId: 'telemetry-run',
+      nodeId: `node-${nodeCode}`,
+      nodeCode,
+      attemptNumber: index + 1,
+      executorKind,
+      capabilityId: 'tool:shell',
+      model: '',
+      status: 'failed',
+      exitCode: 1,
+      durationSec: 1,
+      inputSnapshotJson: '{}',
+      outputSummary: '',
+      errorMessage: 'npm run build && npm test exited with code 1',
+      sessionId: null,
+      startedAt: new Date(Date.UTC(2026, 0, 1, 0, 0, index)).toISOString(),
+      finishedAt: new Date(Date.UTC(2026, 0, 1, 0, 0, index + 1)).toISOString(),
+      gatePassed: false,
+      gateOutput: 'project verification failed',
+    });
+    const shellCapability = store.listCapabilities().find(c => c.id === 'tool:shell');
+    assert.ok(shellCapability);
+    const projectFailures = [
+      ...[0, 1, 2].map(i => attempt('P3.GATE', i)),
+      ...[0, 1, 2].map(i => attempt('P3.SC', i)),
+    ];
+    const projectFailureHealth = computeCapabilityHealthProfile(shellCapability, projectFailures);
+    assert.equal(projectFailureHealth.recentFailureCount, 0);
+    assert.equal(projectFailureHealth.circuitState, 'closed');
+
+    const executorFailures = [0, 1, 2].map(i => ({
+      ...attempt('TOOL.RUN', i),
+      gatePassed: undefined,
+      gateOutput: undefined,
+      errorMessage: 'shell process could not be spawned',
+    }));
+    const executorFailureHealth = computeCapabilityHealthProfile(shellCapability, executorFailures);
+    assert.equal(executorFailureHealth.recentFailureCount, 3);
+    assert.equal(executorFailureHealth.circuitState, 'open');
     for (const ckptCode of ['P1.CKPT', 'P2.CKPT', 'P3.CKPT']) {
       assert.ok(
         imported.nodes.some(
