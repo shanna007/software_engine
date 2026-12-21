@@ -1108,6 +1108,8 @@ export class WorkflowOrchestratorEngine {
             res.exitCode,
             res.errorMessage,
             res.sessionId,
+            undefined,
+            {gatePassed: res.passed, gateOutput: res.output ?? res.summary},
           );
         }
         return;
@@ -1790,6 +1792,7 @@ export class WorkflowOrchestratorEngine {
       readonly cachedTokens?: number;
       readonly outputTokens?: number;
     },
+    gate?: {readonly gatePassed: boolean; readonly gateOutput: string},
   ): void {
     const finishedAt = new Date().toISOString();
     const durationSec = Math.max(
@@ -1823,6 +1826,8 @@ export class WorkflowOrchestratorEngine {
       cachedTokens: metrics.cachedTokens,
       outputTokens: metrics.outputTokens,
       costUsd: metrics.costUsd,
+      gatePassed: gate?.gatePassed ?? null,
+      gateOutput: gate?.gateOutput ?? null,
       startedAt,
       finishedAt,
     });
