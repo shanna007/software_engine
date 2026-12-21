@@ -92,7 +92,7 @@ export class HamaService implements WorkflowHandler {
     if (!gate.options.includes(input.action)) reject('该审批关口不支持此动作');
     if (!input.feedback && !['approve', 'confirm'].includes(input.action)) reject('请填写原因、澄清答复或条件证据');
     const target = this.db.read(runId, gate.target);
-    const decision: Decision = {...input, id: gate.id, gateKind: gate.kind,
+    let decision: Decision = {...input, id: gate.id, gateKind: gate.kind,
       targetRevision: gate.target.revision, decidedAt: new Date().toISOString()};
     const pipeline = new HamaPipeline(context, this.db, this.agents, AbortSignal.abort());
     const save = (summary: string, next: Partial<WorkflowStepResult> = {}, extra = () => {}) =>
@@ -126,6 +126,8 @@ export class HamaService implements WorkflowHandler {
       const board = this.db.read<Board>(runId, gate.target);
       const issue = board.data.issues.find(row => row.pendingDecisionBy !== null);
       if (!issue?.discussion) reject('当前审批请求没有阻塞议题');
+      // Persist the stable issue identity with the human decision; never rely on blocker wording.
+      decision = {...decision, issueIds: [...new Set([...decision.issueIds, issue.id])]};
       const updated = pipeline.stage('issue_board', {...board.data, issues: board.data.issues.map(row => row.id === issue.id ?
         {...row, state: 'escalated', blockers: [], pendingDecisionBy: null, humanDecision: decision.id} : row)});
       const trigger = this.db.latest<Rework>(runId, 'rework', `A-${issue.id}`);
