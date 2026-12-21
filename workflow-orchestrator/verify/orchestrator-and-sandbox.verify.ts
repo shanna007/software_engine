@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {existsSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {CapabilityHub} from '../src/adapters/index.ts';
@@ -12,6 +12,8 @@ import {
 } from '../src/sandbox/index.ts';
 import {HostSecretVault} from '../src/server/secret-vault.ts';
 import type {RunDetailSnapshot} from '../src/shared/api.ts';
+import type {ISandboxProcessRunner} from '../src/sandbox/contracts.ts';
+import type {WorkflowRunRecord} from '../src/shared/types.ts';
 import {OrchestratorStore} from '../src/store/database.ts';
 
 async function waitForRunCondition(
@@ -196,7 +198,89 @@ async function run(): Promise<void> {
       finished2.rehydrationCapsule?.workflowId === reworkWf.workflow.id,
     );
 
-    // 4. Windows shell builtin gate + Constitution blocked-command enforcement + orphan worktree cleanup
+    // 4. Reaching the automatic rework cap must offer a real, bounded manual gate retry.
+    const manualMarker = join(tempRoot, 'manual-gate-attempt-count.txt');
+    const manualGateScript = join(tempRoot, 'manual-gate.cjs');
+    writeFileSync(
+      manualGateScript,
+      [
+        'const fs = require("node:fs");',
+        `const p = ${JSON.stringify(manualMarker)};`,
+        'const n = fs.existsSync(p) ? Number(fs.readFileSync(p, "utf8")) : 0;',
+        'fs.writeFileSync(p, String(n + 1));',
+        'if (n < 2) { console.error("Intentional retry test failure " + (n + 1)); process.exit(1); }',
+        'console.log("Manual retry passed"); process.exit(0);',
+      ].join('\\n'),
+      'utf8',
+    );
+    const manualRetryWf = planner.importRequirements({
+      workspaceId: ws.id,
+      title: 'Manual Gate Retry Flow',
+      markdown: '# Manual Retry\\n## Functional Requirements\\n- FR-01: Retry a failed gate after human authorization',
+      permissionTier: 'supervised',
+      verifyCommand: `node "${manualGateScript}"`,
+      maxReworkIterations: 1,
+    });
+    const manualRetryVersion = planner.confirmVersion(manualRetryWf.workflow.id);
+    const manualRetryRun = await orchestrator.startRun({
+      workflowId: manualRetryWf.workflow.id,
+      versionId: manualRetryVersion.id,
+      title: 'Manual Gate Retry',
+    });
+    const cappedRun = await waitForRunCondition(
+      () => orchestrator.getRunDetail(manualRetryRun.run.id),
+      d => d.run.status === 'waiting_human' &&
+        d.interventions.some(i => i.status === 'open' && i.question.startsWith('已达到返工上限')),
+    );
+    assert.equal(cappedRun.run.reworkCount, 1);
+    assert.equal(cappedRun.run.maxReworkIterations, 1);
+    const reworkIntervention = cappedRun.interventions.find(
+      i => i.status === 'open' && i.question.startsWith('已达到返工上限'),
+    );
+    assert.ok(reworkIntervention);
+    const failedGate = cappedRun.nodes.find(n => n.kind === 'gate_shell');
+    assert.equal(failedGate?.status, 'failed');
+    orchestrator.resolveIntervention(reworkIntervention.id, {
+      resolution: 'Authorize one additional gate retry',
+      action: 'approve',
+    });
+    const requeued = orchestrator.getRunDetail(manualRetryRun.run.id);
+    assert.equal(requeued.run.maxReworkIterations, 2);
+    assert.equal(requeued.nodes.find(n => n.kind === 'gate_shell')?.status, 'pending');
+    assert.equal(requeued.nodes.find(n => n.kind === 'restore')?.status, 'pending');
+    const finishedManualRetry = await waitForRunCondition(
+      () => orchestrator.getRunDetail(manualRetryRun.run.id),
+      d => d.run.status === 'succeeded' || d.run.status === 'failed',
+    );
+    assert.equal(finishedManualRetry.run.status, 'succeeded');
+    assert.equal(finishedManualRetry.run.reworkCount, 1);
+    assert.equal(finishedManualRetry.run.maxReworkIterations, 2);
+
+    // 5. Clean Git worktrees must install locked npm dependencies before build/test.
+    const npmProject = join(tempRoot, 'npm-gate-project');
+    mkdirSync(npmProject, {recursive: true});
+    writeFileSync(join(npmProject, 'package.json'), JSON.stringify({name: 'npm-gate-project', version: '1.0.0'}));
+    writeFileSync(join(npmProject, 'package-lock.json'), JSON.stringify({name: 'npm-gate-project', version: '1.0.0', lockfileVersion: 3, packages: {}}));
+    const npmCommands: string[] = [];
+    const bootstrapRunner = {
+      resolveExecutable: () => 'npm',
+      run: async () => {throw new Error('unused');},
+      runCommandString: async (commandLine: string) => {
+        npmCommands.push(commandLine);
+        return {exitCode: 0, stdout: 'ok', stderr: '', timedOut: false, durationMs: 5};
+      },
+    } as unknown as ISandboxProcessRunner;
+    const bootstrapCertifier = new ExecutionCertifier(store, bootstrapRunner, worktrees, hub);
+    const npmGateRun = {
+      id: 'npm-gate-run',
+      worktreePath: npmProject,
+      verifyCommand: 'npm run build && npm test',
+    } as WorkflowRunRecord;
+    const npmGateResult = await bootstrapCertifier.runShellGate(npmGateRun, {gateCommand: null});
+    assert.equal(npmGateResult.passed, true);
+    assert.deepEqual(npmCommands, ['npm ci --no-audit --no-fund', 'npm run build && npm test']);
+
+    // 6. Windows shell builtin gate + Constitution blocked-command enforcement + orphan worktree cleanup
     const echoGate = await runner.runCommandString(
       'echo Verification gate passed',
       repoDir,
