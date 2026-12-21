@@ -58,7 +58,8 @@ export class ExecutionCertifier {
       blocked,
       signal,
     );
-    const output = [res.stdout, res.stderr].filter(Boolean).join('\n');
+    const output = [res.stdout && `STDOUT:\n${res.stdout}`, res.stderr && `STDERR:\n${res.stderr}`]
+      .filter(Boolean).join('\n\n');
     const out = [res.stdout.trim(), res.stderr.trim()]
       .filter(Boolean)
       .join('\n')
@@ -70,10 +71,10 @@ export class ExecutionCertifier {
       exitCode: res.exitCode,
       summary: passed
         ? `门禁通过（${cmd}): ${out || 'exit 0'}`
-        : `门禁失败（退出码 ${res.exitCode}): ${out || '命令失败'}`,
+        : `门禁失败（退出码 ${res.exitCode}${res.timedOut ? '，执行超时' : ''}): ${out || '命令失败；请展开原始输出查看详情'}`,
       errorMessage: passed
         ? ''
-        : `命令门禁 "${cmd}" 的退出码为 ${res.exitCode}`,
+        : `门禁命令：${cmd}\n工作目录：${run.worktreePath}\n退出码：${res.exitCode}${res.timedOut ? '\n原因：命令执行超时或被取消' : ''}\n${output.slice(-12000) || '进程未返回 stdout/stderr；请检查命令是否存在、执行权限和工作目录。'}`,
       sessionId: null,
     };
   }
