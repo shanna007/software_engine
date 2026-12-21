@@ -10,7 +10,8 @@ export interface ProjectIntegrityDiagnostic {
   readonly message: string;
 }
 
-const SOURCE_EXTENSIONS = ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.json', '.css', '.scss', '.sass'];
+const SOURCE_EXTENSIONS = ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.json', '.css', '.scss', '.sass', '.vue', '.svelte'];
+const RESOLVABLE_EXTENSIONS = [...SOURCE_EXTENSIONS, '.svg', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.ico', '.woff', '.woff2', '.ttf', '.otf', '.mp4'];
 const BUILTIN_MODULES = new Set([
   'assert', 'buffer', 'child_process', 'crypto', 'events', 'fs', 'http', 'https',
   'module', 'os', 'path', 'process', 'stream', 'timers', 'url', 'util', 'worker_threads',
@@ -48,8 +49,8 @@ function resolveLocalImport(root: string, importer: string, specifier: string): 
       : join(importer, '..', aliasPath).replace(/\\/g, '/');
   const base = safeFile(root, normalized);
   if (!base) return null;
-  const candidates = [base, ...SOURCE_EXTENSIONS.map(ext => base + ext),
-    ...SOURCE_EXTENSIONS.map(ext => join(base, 'index' + ext))];
+  const candidates = [base, ...RESOLVABLE_EXTENSIONS.map(ext => base + ext),
+    ...RESOLVABLE_EXTENSIONS.map(ext => join(base, 'index' + ext))];
   return candidates.find(candidate => {
     try { return lstatSync(candidate).isFile(); } catch { return false; }
   }) ?? null;
