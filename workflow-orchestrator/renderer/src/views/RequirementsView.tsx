@@ -599,7 +599,7 @@ export function RequirementsView({lang, refreshTick, providers, workspaces, onOp
     try {
       const rootPath = await picker();
       if (!rootPath) return;
-      const name = rootPath.split(/[\\\\/]/).filter(Boolean).at(-1) || rootPath;
+      const name = rootPath.split(/[\\/]/).filter(Boolean).at(-1) || rootPath;
       const {workspace} = await orchApi.createWorkspace({name, rootPath, description: 'User-selected downstream project workspace'});
       setAvailableWorkspaces(current => [...current.filter(item => item.id !== workspace.id), workspace]);
       setTargetWorkspace(workspace.id);
