@@ -168,18 +168,18 @@ export function inspectProjectStructure(
           message: `HTML 入口引用 ${src}，但对应文件不存在。请结合现有 src/index.ts、src/main.tsx 等实现确认架构后，修正引用或补齐真正的挂载入口；不要盲目创建重复入口。`,
         });
       }
-      else if (/\\.(tsx|jsx)$/.test(entryPath) &&
+      else if (/\.(tsx|jsx)$/.test(entryPath) &&
           (declaredReactPackage(manifest))) {
         const entrySource = readFileSync(absolute, 'utf8');
-        if (!/(?:createRoot|hydrateRoot|ReactDOM\\.render)\\s*\\(/.test(entrySource)) {
+        if (!/(?:createRoot|hydrateRoot|ReactDOM\.render)\s*\(/.test(entrySource)) {
           addDiagnostic(diagnostics, {
             category: 'architecture_conflict', path: entryPath,
             relatedPath: 'index.html',
             message: 'React/TSX HTML 入口未发现 createRoot、hydrateRoot 或 ReactDOM.render 挂载调用。请检查 React 页面与实际运行入口是否属于同一套架构，避免只生成 App.tsx 却没有 React 挂载逻辑。',
           });
         } else {
-          const mountId = /getElementById\\(\\s*['"]([^'"]+)['"]\\s*\\)/.exec(entrySource)?.[1];
-          if (mountId && !new RegExp(`id\\\\s*=\\\\s*["']${mountId}["']`, 'i').test(html)) {
+          const mountId = /getElementById\(\s*['"]([^'"]+)['"]\s*\)/.exec(entrySource)?.[1];
+          if (mountId && !new RegExp(`id\\\s*=\\\s*["']${mountId}["']`, 'i').test(html)) {
             addDiagnostic(diagnostics, {
               category: 'architecture_conflict', path: entryPath,
               relatedPath: 'index.html',
