@@ -29,13 +29,14 @@ async function run(): Promise<void> {
       devDependencies: {vite: '^8.0.0'},
     }));
     writeFileSync(join(root, 'index.html'),
-      '<!doctype html><html><head></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>');
+      '<!doctype html><html><head><link rel="stylesheet" href="/styles.css"></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>');
     writeFileSync(join(root, 'src/main.tsx'), "import React from 'react'; import App from './App';");
     writeFileSync(join(root, 'src/App.tsx'),
       "import './App.css'; import './missing-module'; import axios from 'axios'; export default App;");
     const goal = {title: '网页番茄钟', goal: '构建浏览器端 React 应用', constraints: [], rawMarkdown: ''} as unknown as GoalSpec;
     const diagnostics = inspectProjectStructure(root, goal);
     assert.ok(diagnostics.some(item => item.category === 'style_missing' && item.relatedPath === './App.css'));
+    assert.ok(diagnostics.some(item => item.category === 'style_missing' && item.relatedPath === '/styles.css'));
     assert.ok(diagnostics.some(item => item.category === 'import_missing' && item.relatedPath === './missing-module'));
     assert.ok(diagnostics.some(item => item.category === 'dependency_missing' && item.relatedPath === 'axios'));
     assert.ok(!diagnostics.some(item => item.category === 'entry_missing'), 'existing HTML module entry must resolve');
