@@ -1962,6 +1962,10 @@ export class WorkflowOrchestratorEngine {
       readonly cachedTokens?: number;
       readonly outputTokens?: number;
     },
+    gateResult?: {
+      readonly gatePassed?: boolean | null;
+      readonly gateOutput?: string | null;
+    },
   ): void {
     const finishedAt = new Date().toISOString();
     const durationSec = Math.max(
@@ -1995,6 +1999,8 @@ export class WorkflowOrchestratorEngine {
       cachedTokens: metrics.cachedTokens,
       outputTokens: metrics.outputTokens,
       costUsd: metrics.costUsd,
+      gatePassed: gateResult?.gatePassed,
+      gateOutput: gateResult?.gateOutput,
       startedAt,
       finishedAt,
     });
