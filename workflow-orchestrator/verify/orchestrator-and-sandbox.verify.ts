@@ -273,7 +273,7 @@ async function run(): Promise<void> {
           return {
             exitCode: 1,
             stdout: '',
-            stderr: 'npm error code EUSAGE\\nnpm ci can only install packages when your package.json and package-lock.json are in sync.',
+            stderr: 'npm error code EUSAGE\nnpm ci can only install packages when your package.json and package-lock.json are in sync.',
             timedOut: false,
             durationMs: 5,
           };
