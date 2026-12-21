@@ -75,6 +75,7 @@ export class WorkflowOrchestratorEngine {
 
   private readonly activeAbortByRun = new Map<string, AbortController>();
   private readonly activeTaskCountByRun = new Map<string, number>();
+  private readonly finalizingProductRuns = new Set<string>();
   private readonly handlers: WorkflowHandler[] = [];
   private stopping = false;
   private readonly tasks = new Set<Promise<void>>();
@@ -841,16 +842,12 @@ export class WorkflowOrchestratorEngine {
       if (runningCount === 0 && inFlight === 0) {
         const updatedRun = this.store.recountRunProgress(runId);
         if (doneNode?.status === 'succeeded') {
-          this.store.updateRun(runId, {
-            status: 'succeeded',
-            finishedAt: new Date().toISOString(),
-          });
-          void this.snapshotProduct(runId);
-          this.broadcast(
-            'run.status',
-            {workflowId: run.workflowId, runId},
-            {status: 'succeeded'},
-          );
+          // Product APIs must not observe a succeeded run before its immutable
+          // product snapshot exists. Keep the run in "running" while snapshotting.
+          if (!this.finalizingProductRuns.has(runId)) {
+            this.finalizingProductRuns.add(runId);
+            void this.finalizeSuccessfulRun(runId, run.workflowId);
+          }
         } else if (updatedRun.failedNodes > 0) {
           this.store.updateRun(runId, {
             status: 'failed',
@@ -1590,6 +1587,29 @@ export class WorkflowOrchestratorEngine {
     }
   }
 
+  private async finalizeSuccessfulRun(runId: string, workflowId: string): Promise<void> {
+    try {
+      await this.snapshotProduct(runId);
+      this.store.updateRun(runId, {
+        status: 'succeeded',
+        finishedAt: new Date().toISOString(),
+      });
+      this.broadcast('run.status', {workflowId, runId}, {status: 'succeeded'});
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.store.updateRun(runId, {
+        status: 'failed',
+        finishedAt: new Date().toISOString(),
+      });
+      this.appendProductAudit(workflowId, runId, '产物快照失败，运行未标记成功', message);
+      this.broadcast('run.status', {workflowId, runId}, {
+        status: 'failed', reason: 'product_snapshot_failed', errorMessage: message,
+      });
+    } finally {
+      this.finalizingProductRuns.delete(runId);
+    }
+  }
+
   private async snapshotProduct(runId: string): Promise<void> {
     const run = this.store.getRun(runId);
     if (!run.worktreePath || !existsSync(run.worktreePath)) return;
@@ -1611,6 +1631,7 @@ export class WorkflowOrchestratorEngine {
         workflow.id, runId, '产物快照失败',
         error instanceof Error ? error.message : String(error),
       );
+      throw error;
     }
   }
 
