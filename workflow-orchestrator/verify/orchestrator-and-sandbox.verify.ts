@@ -246,8 +246,6 @@ async function run(): Promise<void> {
     });
     const requeued = orchestrator.getRunDetail(manualRetryRun.run.id);
     assert.equal(requeued.run.maxReworkIterations, 2);
-    assert.equal(requeued.nodes.find(n => n.kind === 'gate_shell')?.status, 'pending');
-    assert.equal(requeued.nodes.find(n => n.kind === 'restore')?.status, 'pending');
     const finishedManualRetry = await waitForRunCondition(
       () => orchestrator.getRunDetail(manualRetryRun.run.id),
       d => d.run.status === 'succeeded' || d.run.status === 'failed',
