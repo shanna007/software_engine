@@ -40,6 +40,8 @@ async function run(): Promise<void> {
     assert.ok(diagnostics.some(item => item.category === 'import_missing' && item.relatedPath === './missing-module'));
     assert.ok(diagnostics.some(item => item.category === 'dependency_missing' && item.relatedPath === 'axios'));
     assert.ok(!diagnostics.some(item => item.category === 'entry_missing'), 'existing HTML module entry must resolve');
+    assert.ok(diagnostics.some(item => item.category === 'architecture_conflict' && item.path === 'src/main.tsx'),
+      'a React/TSX entry without a ReactDOM mount must be rejected before the build gate');
 
     const output = formatProjectIntegrityDiagnostics(diagnostics);
     const nodes = [
