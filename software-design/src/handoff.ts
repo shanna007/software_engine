@@ -40,7 +40,8 @@ export function verifyPmReceipt(source: DesignPmInput, detail: WorkflowDetailSna
   if (!report.slices.length) add('missing_slices', 'pmReport.slices', 'PM 报告未提供本次模块的拆分结果');
   report.slices.forEach((s, i) => {
     if (s.requirementRefs.some((id: string) => !required.has(id))) add('unknown_requirement', `pmReport.slices[${i}].requirementRefs`, '拆分包含输入外的需求引用');
-    if (s.fileScope.some((path: string) => !files.has(path))) add('unexpected_file_scope', `pmReport.slices[${i}].fileScope`, '拆分文件范围超出了确认设计的目标文件');
+    const unexpectedFiles = s.fileScope.filter((path: string) => !files.has(path));
+    if (unexpectedFiles.length) add('unexpected_file_scope', `pmReport.slices[${i}].fileScope`, `拆分文件范围超出了确认设计的目标文件：${unexpectedFiles.join(', ')}`);
   });
   for (const req of required) if (!report.slices.some(s => s.requirementRefs.includes(req))) add('uncovered_requirement', 'pmReport.slices', `需求 ${req} 未出现在 PM 拆分中`);
   source.goalSpec.modules?.forEach((m, i) => {
