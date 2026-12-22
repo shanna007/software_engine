@@ -4,7 +4,7 @@ import type {GraphNode, GoalSpec} from '../shared/types.ts';
 
 export interface ProjectIntegrityDiagnostic {
   readonly category: 'manifest_invalid' | 'manifest_missing' | 'entry_missing' | 'entry_undefined' |
-    'import_missing' | 'dependency_missing' | 'style_missing' | 'architecture_conflict' | 'design_token_missing';
+    'import_missing' | 'dependency_missing' | 'style_missing' | 'architecture_conflict' | 'design_token_missing' | 'config_invalid';
   readonly path: string;
   readonly relatedPath?: string;
   readonly message: string;
@@ -70,6 +70,89 @@ function packageName(specifier: string): string | null {
     ? specifier.split('/').slice(0, 2).join('/')
     : specifier.split('/')[0] ?? '';
   return BUILTIN_MODULES.has(root) ? null : root;
+}
+
+
+function parseJsonc(source: string): Record<string, unknown> {
+  let out = '', quoted = false, escaped = false;
+  for (let i = 0; i < source.length; i += 1) {
+    const c = source[i]!, n = source[i + 1];
+    if (quoted) { out += c; if (escaped) escaped = false; else if (c === '\\') escaped = true; else if (c === '"') quoted = false; continue; }
+    if (c === '"') { quoted = true; out += c; continue; }
+    if (c === '/' && n === '/') { while (i < source.length && source[i] !== '\n') i += 1; out += '\n'; continue; }
+    if (c === '/' && n === '*') { i += 2; while (i < source.length && !(source[i] === '*' && source[i + 1] === '/')) { if (source[i] === '\n') out += '\n'; i += 1; } i += 1; continue; }
+    out += c;
+  }
+  let clean = ''; quoted = false; escaped = false;
+  for (let i = 0; i < out.length; i += 1) {
+    const c = out[i]!;
+    if (quoted) { clean += c; if (escaped) escaped = false; else if (c === '\\') escaped = true; else if (c === '"') quoted = false; continue; }
+    if (c === '"') { quoted = true; clean += c; continue; }
+    if (c === ',') { let j = i + 1; while (/\\s/.test(out[j] ?? '')) j += 1; if (out[j] === '}' || out[j] === ']') continue; }
+    clean += c;
+  }
+  const value: unknown = JSON.parse(clean);
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('根配置必须是对象');
+  return value as Record<string, unknown>;
+}
+function typeReferencePackage(name: string): string | null {
+  const known: Record<string, string> = {node: '@types/node', jest: '@types/jest', mocha: '@types/mocha', chai: '@types/chai'};
+  return known[name] ?? (name.startsWith('@types/') ? name : packageName(name));
+}
+function inspectTypeScriptConfig(root: string, declared: ReadonlySet<string>, diagnostics: ProjectIntegrityDiagnostic[]): void {
+  const rootConfig = join(root, 'tsconfig.json');
+  if (!existsSync(rootConfig)) return;
+  const visited = new Set<string>();
+  const typeRoots: Array<{path: string; roots: unknown[]}> = [];
+  const packageExtends: string[] = [];
+  const visit = (configPath: string): Record<string, unknown> => {
+    const absolute = resolve(configPath);
+    if (visited.has(absolute)) throw new Error('tsconfig extends 循环引用');
+    visited.add(absolute);
+    const config = parseJsonc(readFileSync(absolute, 'utf8'));
+    const options = config.compilerOptions && typeof config.compilerOptions === 'object' && !Array.isArray(config.compilerOptions)
+      ? config.compilerOptions as Record<string, unknown> : {};
+    if (Array.isArray(options.typeRoots)) typeRoots.push({path: absolute, roots: options.typeRoots});
+    let parentOptions: Record<string, unknown> = {};
+    if (typeof config.extends === 'string' && config.extends.trim()) {
+      const ext = config.extends;
+      if (ext.startsWith('.') || ext.startsWith('/')) {
+        const base = resolve(absolute, '..', ext);
+        const parent = [base, base + '.json', join(base, 'tsconfig.json')].find(p => existsSync(p) && lstatSync(p).isFile());
+        if (!parent) addDiagnostic(diagnostics, {category: 'config_invalid', path: relative(root, absolute).replace(/\\\\/g, '/'),
+          relatedPath: ext, message: 'tsconfig extends 本地配置不存在：' + ext});
+        else parentOptions = visit(parent);
+      } else { const pkg = packageName(ext); if (pkg) packageExtends.push(pkg); }
+    }
+    return {...parentOptions, ...options};
+  };
+  let options: Record<string, unknown>;
+  try { options = visit(rootConfig); }
+  catch (error) { addDiagnostic(diagnostics, {category: 'config_invalid', path: 'tsconfig.json',
+    message: 'TypeScript 配置 JSONC/extends 无法解析：' + (error instanceof Error ? error.message : String(error))}); return; }
+  for (const pkg of packageExtends) if (!declared.has(pkg)) addDiagnostic(diagnostics, {
+    category: 'dependency_missing', path: 'tsconfig.json', relatedPath: pkg,
+    message: 'tsconfig extends 外部配置包 ' + pkg + ' 未在 package.json 声明。'});
+  if (options.types !== undefined && (!Array.isArray(options.types) || options.types.some(x => typeof x !== 'string'))) {
+    addDiagnostic(diagnostics, {category: 'config_invalid', path: 'tsconfig.json', relatedPath: 'compilerOptions.types',
+      message: 'compilerOptions.types 必须是字符串数组。'});
+  } else if (Array.isArray(options.types)) for (const typeName of options.types as string[]) {
+    const pkg = typeReferencePackage(typeName);
+    if (pkg && !declared.has(pkg)) addDiagnostic(diagnostics, {category: 'dependency_missing',
+      path: 'tsconfig.json', relatedPath: pkg,
+      message: 'tsconfig compilerOptions.types 引用了 ' + typeName + '，但对应包 ' + pkg +
+        ' 未在 package.json 声明。请按当前框架兼容版本补齐依赖，禁止直接安装 latest。'});
+  }
+  for (const item of typeRoots) for (const value of item.roots) {
+    if (typeof value !== 'string') { addDiagnostic(diagnostics, {category: 'config_invalid',
+      path: relative(root, item.path).replace(/\\\\/g, '/'), relatedPath: 'compilerOptions.typeRoots',
+      message: 'compilerOptions.typeRoots 必须是字符串数组。'}); continue; }
+    const absolute = resolve(item.path, '..', value), rel = relative(resolve(root), absolute);
+    if (rel === '..' || rel.startsWith('..' + sep) || !existsSync(absolute) || !lstatSync(absolute).isDirectory()) {
+      addDiagnostic(diagnostics, {category: 'config_invalid', path: relative(root, item.path).replace(/\\\\/g, '/'),
+        relatedPath: value, message: 'compilerOptions.typeRoots 路径不存在或超出工程目录：' + value});
+    }
+  }
 }
 
 function addDiagnostic(
@@ -231,6 +314,7 @@ export function inspectProjectStructure(
     ...Object.keys(manifest.dependencies ?? {}), ...Object.keys(manifest.devDependencies ?? {}),
     ...Object.keys(manifest.peerDependencies ?? {}), ...Object.keys(manifest.optionalDependencies ?? {}),
   ]);
+  inspectTypeScriptConfig(root, declared, diagnostics);
   for (const file of files) {
     const source = readFileSync(join(root, file), 'utf8');
     const importPattern = /(?:\bimport\s+(?:[^'";]*?\s+from\s*)?|\bexport\s+[^'";]*?\s+from\s*|\bimport\s*\(|\brequire\s*\()(['"])([^'"]+)\1/g;
