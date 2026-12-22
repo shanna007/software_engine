@@ -186,132 +186,53 @@ export class PmAgentDecomposer {
       const dddText = renderUbiquitousLanguageSection(
         this.store.listDomainTerms().slice(0, 6),
       );
+      const blueprint = input.goalSpec.engineeringBlueprint;
+      const sliceLimit = blueprint
+        ? Math.max(1, input.goalSpec.modules?.length ?? 0)
+        : baseline.customization.maxParallelWorkers;
       const userPrompt = [
-        `拆解设计规格 "${input.goalSpec.title}"，生成 2..${baseline.customization.maxParallelWorkers} 个并行软件工程任务切片。`,
+        blueprint
+          ? `拆解设计规格 "${input.goalSpec.title}"。存在已确认工程蓝图：必须每个设计模块恰好生成一个切片，切片数等于模块数；并行 worker 上限只限制同时运行数。每个切片必须输出 moduleId、该模块全部蓝图文件的精确路径、该模块全部关联 FR，不得跨模块分配文件或合并模块。`
+          : `拆解设计规格 "${input.goalSpec.title}"，生成 2..${baseline.customization.maxParallelWorkers} 个并行软件工程任务切片。`,
         `目标：${input.goalSpec.goal}`,
-        `模块：${(input.goalSpec.modules ?? []).map(m => `${m.name} (${m.artifacts.join(',')})`).join('; ') || '根据功能需求生成'}`,
+        `模块：${(input.goalSpec.modules ?? []).map(m => `${m.id ?? m.name} / ${m.name} (${m.artifacts.join(',')})`).join('; ') || '根据功能需求生成'}`,
+        blueprint ? `蓝图文件所有权：${blueprint.files.map(f => `${f.path} -> ${f.ownerModuleId}`).join('; ')}` : '',
         `需求：${input.goalSpec.requirements.map(r => `${r.code}: ${r.title}`).join('; ')}`,
         dddText,
         skillsText ? `可复用技能：\n${skillsText}` : '',
-        '严格返回 JSON：{"narrative": string, "slices": [{"title": string, "layer": "backend"|"frontend"|"data"|"security"|"integration"|"contract", "fileScope": string[], "requirementRefs": string[], "rationale": string}]}',
-      ]
-        .filter(Boolean)
-        .join('\n\n');
+        '严格返回 JSON：{"narrative": string, "slices": [{"moduleId": string, "title": string, "layer": "backend"|"frontend"|"data"|"security"|"integration"|"contract", "fileScope": string[], "requirementRefs": string[], "rationale": string}]}',
+      ].filter(Boolean).join('\n\n');
 
       const isAnthropic = activeProvider.protocol === 'anthropic-messages';
       const url = isAnthropic
         ? `${activeProvider.baseUrl.replace(/\/$/, '')}/messages`
         : `${activeProvider.baseUrl.replace(/\/$/, '')}/chat/completions`;
-      const providerRow = orderedProviders.find(
-        p => p.id === activeProvider.providerId,
-      );
-      const modelId =
-        providerRow?.models[0]?.id ??
-        (activeProvider.providerId === 'opencode-go'
-          ? 'deepseek-v4.1-flash'
-          : 'gpt-4o-mini');
-
+      const providerRow = orderedProviders.find(p => p.id === activeProvider.providerId);
+      const modelId = providerRow?.models[0]?.id ??
+        (activeProvider.providerId === 'opencode-go' ? 'deepseek-v4.1-flash' : 'gpt-4o-mini');
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',
-        ...(isAnthropic
-          ? {
-              'x-api-key': activeProvider.apiKey,
-              'anthropic-version': '2023-06-01',
-            }
+        ...(isAnthropic ? {'x-api-key': activeProvider.apiKey, 'anthropic-version': '2023-06-01'}
           : {Authorization: `Bearer ${activeProvider.apiKey}`}),
       };
-      if (activeProvider.providerId === 'opencode-go') {
-        headers['x-opencode-session'] = `ses-pm-${input.workflowId}`;
-      }
-
+      if (activeProvider.providerId === 'opencode-go') headers['x-opencode-session'] = `ses-pm-${input.workflowId}`;
       const lowerModel = modelId.toLowerCase();
-      const useLowReasoning =
-        lowerModel.includes('deepseek-v4') ||
-        lowerModel.includes('dsv4') ||
-        lowerModel.includes('flash');
-
+      const useLowReasoning = lowerModel.includes('deepseek-v4') || lowerModel.includes('dsv4') || lowerModel.includes('flash');
       const bodyPayload = isAnthropic
-        ? {
-            model: modelId,
-            max_tokens: 2048,
-            messages: [{role: 'user', content: userPrompt}],
-          }
-        : {
-            model: modelId,
-            max_tokens: 2048,
-            temperature: 0.2,
-            ...(activeProvider.providerId === 'deepseek' ? {thinking: {type: 'disabled'}} : useLowReasoning ? {reasoning_effort: 'low'} : {}),
-            messages: [
-              {
-                role: 'system',
-                content:
-                  '你是资深软件工程项目管理智能体。仅输出有效 JSON。',
-              },
-              {role: 'user', content: userPrompt},
-            ],
-          };
+        ? {model: modelId, max_tokens: blueprint ? 8192 : 2048, messages: [{role: 'user', content: userPrompt}]}
+        : {model: modelId, max_tokens: blueprint ? 8192 : 2048, temperature: 0.2,
+          ...(activeProvider.providerId === 'deepseek' ? {thinking: {type: 'disabled'}} : useLowReasoning ? {reasoning_effort: 'low'} : {}),
+          messages: [{role: 'system', content: '你是资深软件工程项目管理智能体。仅输出有效 JSON。'}, {role: 'user', content: userPrompt}]};
 
-      const res = await postJsonWithOptionalProxy(
-        url,
-        headers,
-        bodyPayload,
-        controller.signal,
-      );
-
-      if (!res.ok) {
-        return fallback(`HTTP ${res.status}`);
-      }
-
+      const res = await postJsonWithOptionalProxy(url, headers, bodyPayload, controller.signal);
+      if (!res.ok) return fallback(`HTTP ${res.status}`);
       const data = res.json() as Record<string, unknown>;
       const rawText = extractLlmText(data, isAnthropic);
       const jsonMatch = /\{[\s\S]*\}/.exec(rawText);
-      if (!jsonMatch) {
-        return fallback('JSON 无效');
-      }
-      const parsed = JSON.parse(jsonMatch[0]) as {
-        narrative?: unknown;
-        slices?: unknown;
-      };
-      if (!Array.isArray(parsed.slices) || parsed.slices.length < 2) {
-        return fallback('缺少任务切片');
-      }
-
-      const validLayers = new Set<DesignSpecModule['layer']>([
-        'contract',
-        'backend',
-        'frontend',
-        'data',
-        'security',
-        'integration',
-      ]);
-
-      const llmSlices: PmDecompositionSlice[] = parsed.slices
-        .slice(0, baseline.customization.maxParallelWorkers)
-        .map((item, idx) => {
-          const obj = item as Record<string, unknown>;
-          const fallback =
-            baseline.report.slices[idx] ?? baseline.report.slices[0]!;
-          const rawScopes = Array.isArray(obj['fileScope'])
-            ? obj['fileScope'].map(String).filter(Boolean)
-            : fallback.fileScope;
-          const rawRefs = Array.isArray(obj['requirementRefs'])
-            ? obj['requirementRefs'].map(String).filter(Boolean)
-            : fallback.requirementRefs;
-          const layerStr = String(obj['layer'] ?? fallback.layer);
-          const layer = validLayers.has(layerStr as DesignSpecModule['layer'])
-            ? (layerStr as DesignSpecModule['layer'])
-            : fallback.layer;
-          return {
-            ...fallback,
-            code: `P2.T${idx + 1}`,
-            title: String(obj['title'] ?? fallback.title).slice(0, 46),
-            layer,
-            fileScope: rawScopes.length > 0 ? rawScopes : fallback.fileScope,
-            requirementRefs:
-              rawRefs.length > 0 ? rawRefs : fallback.requirementRefs,
-            rationale: String(obj['rationale'] ?? fallback.rationale),
-          };
-        });
+      if (!jsonMatch) return fallback('JSON 无效');
+      const parsed = JSON.parse(jsonMatch[0]) as {narrative?: unknown; slices?: unknown};
+      if (!blueprint && (!Array.isArray(parsed.slices) || parsed.slices.length < 2)) return fallback('缺少任务切片');
+      const llmSlices = validateStrictPmOutput(parsed, input.goalSpec, sliceLimit);
 
       return {
         customization: baseline.customization,
