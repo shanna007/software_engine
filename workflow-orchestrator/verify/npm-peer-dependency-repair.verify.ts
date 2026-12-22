@@ -119,6 +119,7 @@ async function run(): Promise<void> {
     assert.equal(nonEresolve.repaired, false);
 
     // Exercise the actual deterministic gate recovery path without network access.
+    rmSync(join(root, 'node_modules'), {recursive: true, force: true});
     writeManifest(root, {
       name: 'pomodoro-single-page',
       devDependencies: {
