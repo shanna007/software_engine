@@ -15,7 +15,7 @@ const conflictOutput = [
   'npm error While resolving: pomodoro-single-page@0.1.0',
   'npm error Found: @testing-library/dom@9.3.4',
   'npm error Could not resolve dependency:',
-  'npm error peer @testing-library/dom@">=10 <11" from @testing-library/jest-dom@6.10.0',
+  'npm error peer @testing-library/dom@">=9.4 <10" from @testing-library/jest-dom@6.10.0',
 ].join('\n');
 
 function writeManifest(root: string, value: unknown): void {
@@ -44,10 +44,10 @@ async function run(): Promise<void> {
     assert.equal(repaired.repaired, true);
     assert.equal(repaired.packageName, '@testing-library/dom');
     assert.equal(repaired.previousRange, '^9.3.4');
-    assert.equal(repaired.requiredRange, '>=10 <11');
+    assert.equal(repaired.requiredRange, '>=9.4 <10');
     const manifest = readManifest(root);
     const manifestDependencies = manifest.devDependencies as Record<string, unknown>;
-    assert.equal(manifestDependencies['@testing-library/dom'], '>=10 <11');
+    assert.equal(manifestDependencies['@testing-library/dom'], '>=9.4 <10');
     assert.equal(manifestDependencies['@testing-library/jest-dom'], '^6.4.8');
     assert.equal(manifestDependencies.vitest, '^1.6.1');
 
@@ -86,6 +86,13 @@ async function run(): Promise<void> {
     assert.equal(unsafe.repaired, false);
     assert.match(unsafe.reason, /不是受支持的简单 semver 范围/);
 
+    writeManifest(root, {name:'vitest-two',devDependencies:{vitest:'^2.1.9','@testing-library/jest-dom':'^8.0.0'}});
+    const majorConflict = repairNpmPeerDependencyConflict(root, [
+      'npm error code ERESOLVE', 'npm error peer vitest@">=5 <6" from @testing-library/jest-dom@8.0.0',
+    ].join('\\n'));
+    assert.equal(majorConflict.repaired, false, 'must not auto-upgrade Vitest 2 to 5');
+    assert.match(majorConflict.reason, /禁止跨主版本升级/);
+    assert.equal((readManifest(root).devDependencies as Record<string, unknown>).vitest, '^2.1.9');
     const nonEresolve = repairNpmPeerDependencyConflict(root, 'npm error code ECONNRESET');
     assert.equal(nonEresolve.detected, false);
     assert.equal(nonEresolve.repaired, false);
@@ -135,7 +142,7 @@ async function run(): Promise<void> {
       'npm run build && npm test',
     ]);
     assert.match(gateResult.output ?? '', /npm-peer-repair/);
-    assert.equal((readManifest(root).devDependencies as Record<string, unknown>)['@testing-library/dom'], '>=10 <11');
+    assert.equal((readManifest(root).devDependencies as Record<string, unknown>)['@testing-library/dom'], '>=9.4 <10');
 
     console.log('Bounded npm peer dependency repair checks passed.');
   } finally {
