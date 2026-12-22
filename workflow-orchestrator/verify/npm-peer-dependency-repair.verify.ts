@@ -81,7 +81,7 @@ async function run(): Promise<void> {
       devDependencies: {'@testing-library/dom': '^9.3.4'},
     });
     const unsafe = repairNpmPeerDependencyConflict(root,
-      conflictOutput.replace('">=10 <11"', '"^10 || ^11"'));
+      conflictOutput.replace('">=9.4 <10"', '"^9 || ^10"'));
     assert.equal(unsafe.detected, true);
     assert.equal(unsafe.repaired, false);
     assert.match(unsafe.reason, /不是受支持的简单 semver 范围/);
@@ -89,7 +89,7 @@ async function run(): Promise<void> {
     writeManifest(root, {name:'vitest-two',devDependencies:{vitest:'^2.1.9','@testing-library/jest-dom':'^8.0.0'}});
     const majorConflict = repairNpmPeerDependencyConflict(root, [
       'npm error code ERESOLVE', 'npm error peer vitest@">=5 <6" from @testing-library/jest-dom@8.0.0',
-    ].join('\\n'));
+    ].join('\n'));
     assert.equal(majorConflict.repaired, false, 'must not auto-upgrade Vitest 2 to 5');
     assert.match(majorConflict.reason, /禁止跨主版本升级/);
     assert.equal((readManifest(root).devDependencies as Record<string, unknown>).vitest, '^2.1.9');
