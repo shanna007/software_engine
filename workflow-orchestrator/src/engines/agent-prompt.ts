@@ -168,6 +168,33 @@ function formatAcceptanceCriteria(
 
 function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): string {
   if (!goalSpec) return '';
+  const blueprint = goalSpec.engineeringBlueprint;
+  if (blueprint) {
+    const files = blueprint.files.map(file =>
+      `- ${file.path} [${file.required ? 'required' : 'optional'}; owner=${file.ownerModuleId}; action=${file.action}]: ${file.purpose}`).join('\n');
+    return [
+      '产品工程蓝图（唯一权威工程契约；优先级高于 Agent 默认模板和个人偏好）：',
+      `产品类型：${blueprint.productType}；复杂度：${blueprint.complexity}；判断依据：${blueprint.rationale}`,
+      `技术架构：${JSON.stringify(blueprint.architecture)}`,
+      '目标文件清单（不得自行增加/删除/改名文件；需要变更必须先更新已确认蓝图）：',
+      files,
+      'UI/UX 设计系统：',
+      `视觉方向：${blueprint.designSystem.visualDirection}`,
+      `颜色 Token：${blueprint.designSystem.colorTokens.join('；')}`,
+      `字体：${blueprint.designSystem.typography.join('；')}`,
+      `间距：${blueprint.designSystem.spacing.join('；')}`,
+      `布局：${blueprint.designSystem.layout}`,
+      `组件：${blueprint.designSystem.components.join('；')}`,
+      `交互状态：${blueprint.designSystem.interactionStates.join('；')}`,
+      `响应式：${blueprint.designSystem.responsiveRules.join('；')}`,
+      `可访问性：${blueprint.designSystem.accessibility.join('；')}`,
+      `必须遵守：${blueprint.rules.must.join('；')}`,
+      `禁止事项：${blueprint.rules.mustNot.join('；')}`,
+      '不得擅自更换框架、包管理器、构建工具、数据存储、公共接口、视觉 Token 或文件所有权。简单静态网页不需要 package.json/React/Vite/TypeScript，除非蓝图明确指定。',
+      '只修改当前任务 fileScope 中由你负责的文件；跨模块调用严格遵循已确认接口。若蓝图与已批准需求冲突，停止并报告，不得自行猜测。',
+      `统一命令：start=${blueprint.architecture.startCommand || '不适用'}；build=${blueprint.architecture.buildCommand || '不适用'}；test=${blueprint.architecture.testCommand || '按 AC 指定验证'}`,
+    ].join('\n');
+  }
   const context = [goalSpec.title, goalSpec.goal, goalSpec.rawMarkdown, ...goalSpec.constraints].join(' ').toLowerCase();
   const isWeb = /网页|网站|web app|website|browser|浏览器|前端|react|vue|typescript|vite/.test(context);
   const isBackend = /后端|服务端|api 服务|api server|数据库|全栈|full.?stack|backend|python|fastapi|django|flask|node(?:\.js)?|express|nestjs|golang|java|spring boot|rust|cargo|\.net|asp\.net/.test(context);
@@ -227,6 +254,7 @@ export function buildAgentTaskPrompt(
     `输出契约：${node.outputContract}（文件范围：${fileScope}）`,
     `已批准需求：${formatRequirements(input.goalSpec, node.requirementRefs)}`,
     `验收标准：${formatAcceptanceCriteria(input.goalSpec, node.requirementRefs)}`,
+    input.goalSpec?.engineeringBlueprint ? `共享工程蓝图 JSON（所有 Agent 必须遵循）：\n${JSON.stringify(input.goalSpec.engineeringBlueprint, null, 2)}` : '',
     buildProjectDeliveryContract(input.goalSpec),
     `验收命令：${node.gateCommand ?? '无'} —— 该命令由编排器在你结束后于沙箱运行，你必须保证它全部通过。`,
     `上游已完成输出：${input.upstreamLines.length > 0 ? input.upstreamLines.join('\n') : '无'}`,
