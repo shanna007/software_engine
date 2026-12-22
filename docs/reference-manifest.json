@@ -449,6 +449,10 @@
     "workflow-orchestrator/src/electron/preload.ts": {
       "sha256": "05c89c831e193cf600d45f6f2b4cdf45ecf03dc2992672abe6cb6b4b3e96b6e2",
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
+    },
+    "software-design/verify/design-review.test.ts": {
+      "sha256": "0e5415203d30ca7786cefc6430fbec99ef40df85cac3c50cc0396006f8aca9a8",
+      "reason": "P7 工程蓝图要求更新后同步设计评审生成夹具，确保重新生成请求包含结构化工程蓝图。"
     }
   },
   "localAdditions": {
