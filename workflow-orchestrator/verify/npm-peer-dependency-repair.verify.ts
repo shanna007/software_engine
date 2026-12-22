@@ -93,6 +93,7 @@ async function run(): Promise<void> {
     assert.equal(majorConflict.repaired, false, 'must not auto-upgrade Vitest 2 to 5');
     assert.match(majorConflict.reason, /禁止跨主版本升级/);
     assert.equal((readManifest(root).devDependencies as Record<string, unknown>).vitest, '^2.1.9');
+    mkdirSync(join(root, 'node_modules'), {recursive: true});
     writeManifest(root, {name:'missing-types',devDependencies:{vitest:'^2.1.9'}});
     writeFileSync(join(root, 'tsconfig.json'), JSON.stringify({compilerOptions:{types:['vitest/globals','@testing-library/jest-dom']}}));
     writeFileSync(join(root, 'index.html'), '<html><body></body></html>');
