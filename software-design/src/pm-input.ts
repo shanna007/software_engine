@@ -68,7 +68,7 @@ export function projectConfirmedDesign(snapshot: DesignRevision, expectedHash: s
       id: a.id, code: a.id, requirementId: r.id, label: acceptanceText(a), verified: false,
     }))),
     modules: body.modules.map(m => ({
-      name: m.name, layer: m.layer, artifacts: m.files.map(f => f.path), relatedFrCodes: [...m.requirementIds],
+      id: m.id, name: m.name, layer: m.layer, artifacts: m.files.map(f => f.path), relatedFrCodes: [...m.requirementIds],
       summary: [
         `模块 ${m.id}：${m.responsibility}`,
         `输入：${m.inputs.join('；')}\n输出：${m.outputs.join('；')}`,
