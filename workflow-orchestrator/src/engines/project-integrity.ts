@@ -87,9 +87,14 @@ export function inspectProjectStructure(
   const root = resolve(worktreePath);
   const packagePath = join(root, 'package.json');
   const htmlPath = join(root, 'index.html');
+  const blueprint = goalSpec?.engineeringBlueprint;
+  const staticNoBuild = blueprint?.productType === 'static_web' &&
+    blueprint.architecture.buildTool === 'none' && blueprint.architecture.packageManager === 'none';
   const context = [goalSpec?.title, goalSpec?.goal, goalSpec?.rawMarkdown,
     ...(goalSpec?.constraints ?? [])].filter(Boolean).join(' ').toLowerCase();
-  const webIntent = /网页|网站|web端|web app|website|browser|浏览器|前端|react|vue|vite/.test(context);
+  const webIntent = blueprint
+    ? ['static_web', 'lightweight_app', 'complex_web', 'fullstack_app'].includes(blueprint.productType)
+    : /网页|网站|web端|web app|website|browser|浏览器|前端|react|vue|vite/.test(context);
   const hasPackage = existsSync(packagePath);
   if (!hasPackage && !webIntent && !existsSync(htmlPath) &&
       !existsSync(join(root, 'vite.config.ts'))) return [];
@@ -106,10 +111,10 @@ export function inspectProjectStructure(
         message: `package.json 不是有效 JSON：${error instanceof Error ? error.message : String(error)}。请修复原文件，不要通过重装依赖绕过。`,
       }];
     }
-  } else {
+  } else if (!staticNoBuild) {
     addDiagnostic(diagnostics, {
       category: 'manifest_missing', path: 'package.json',
-      message: '检测到 Web 工程需求但缺少 package.json。请依据现有源码和技术栈补齐依赖与 dev/build/test 脚本。',
+      message: '当前工程蓝图要求包管理/构建工程，但缺少 package.json。请按已确认蓝图补齐，不得自行更换技术栈。',
     });
   }
   const scripts = manifest.scripts ?? {};
@@ -143,13 +148,14 @@ export function inspectProjectStructure(
     }
     const scriptTags = [...html.matchAll(/<script\b([^>]*)>/gi)];
     const moduleScripts = scriptTags.filter(match => /type\s*=\s*["']module["']/i.test(match[1] ?? ''));
-    if (moduleScripts.length === 0) {
+    const entryScripts = staticNoBuild ? scriptTags.filter(match => /\bsrc\s*=\s*["'][^"']+["']/i.test(match[1] ?? '')) : moduleScripts;
+    if (entryScripts.length === 0 && !staticNoBuild) {
       addDiagnostic(diagnostics, {
         category: 'entry_undefined', path: 'index.html',
         message: 'index.html 未声明 type="module" 的应用入口脚本。请确认唯一的浏览器启动入口，并让 HTML 指向真实文件。',
       });
     }
-    for (const tag of moduleScripts) {
+    for (const tag of entryScripts) {
       const src = /\bsrc\s*=\s*["']([^"']+)["']/i.exec(tag[1] ?? '')?.[1];
       if (!src) {
         addDiagnostic(diagnostics, {
@@ -169,7 +175,7 @@ export function inspectProjectStructure(
           message: `HTML 入口引用 ${src}，但对应文件不存在。请结合现有 src/index.ts、src/main.tsx 等实现确认架构后，修正引用或补齐真正的挂载入口；不要盲目创建重复入口。`,
         });
       }
-      else if (/\.(tsx|jsx)$/.test(entryPath) &&
+      else if (!staticNoBuild && /\.(tsx|jsx)$/.test(entryPath) &&
           (declaredReactPackage(manifest))) {
         const entrySource = readFileSync(absolute, 'utf8');
         if (!/(?:createRoot|hydrateRoot|ReactDOM\.render)\s*\(/.test(entrySource)) {
@@ -189,6 +195,15 @@ export function inspectProjectStructure(
           }
         }
       }
+    }
+  }
+
+  if (blueprint) for (const file of blueprint.files) {
+    if (file.required && !existsSync(join(root, file.path))) {
+      addDiagnostic(diagnostics, {
+        category: 'entry_missing', path: file.path,
+        message: `工程蓝图要求的${file.path}不存在（模块 ${file.ownerModuleId}）。请由对应文件所有者补齐，不得创建替代目录结构。`,
+      });
     }
   }
 
