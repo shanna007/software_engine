@@ -102,6 +102,8 @@ export interface WorkflowCustomization {
 }
 
 export interface DesignSpecModule {
+  /** Stable module identity carried from the confirmed design revision. */
+  readonly id?: string;
   readonly name: string;
   readonly layer:
     'contract' | 'backend' | 'frontend' | 'data' | 'security' | 'integration';
@@ -111,6 +113,8 @@ export interface DesignSpecModule {
 }
 
 export interface PmDecompositionSlice {
+  /** Confirmed design module identity; absent only for legacy/fallback slices. */
+  readonly moduleId?: string;
   readonly code: string;
   readonly title: string;
   readonly phase: 'P1' | 'P2' | 'P3';
