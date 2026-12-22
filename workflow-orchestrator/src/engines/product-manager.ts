@@ -652,12 +652,10 @@ export class ProductManager {
     // rooted and applying traversal/symlink checks to every candidate.
     const requestedPaths = cleaned === ''
       ? [manifest.previewPath ?? 'index.html', 'index.html']
-      : [
-          cleaned,
-          ...(previewDirectory && previewDirectory !== '.'
-            ? [join(previewDirectory, cleaned)]
-            : []),
-        ];
+      : previewDirectory && previewDirectory !== '.' &&
+          !cleaned.startsWith(`${previewDirectory}/`)
+        ? [join(previewDirectory, cleaned), cleaned]
+        : [cleaned];
     let resolved: string | null = null;
     for (const requestedPath of requestedPaths) {
       const candidate = resolve(root, requestedPath);
