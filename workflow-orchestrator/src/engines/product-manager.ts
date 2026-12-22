@@ -264,34 +264,34 @@ function rewritePreviewAssetUrls(
   const baseDirectory = pathPosix.dirname(requestPath || 'index.html');
 
   const rewrite = (url: string): string => {
-    if (!url.startsWith('/') || url.startsWith('//') || /^\\/api(?:\\/|$)/i.test(url)) {
+    if (!url.startsWith('/') || url.startsWith('//') || /^\/api(?:\/|$)/i.test(url)) {
       return url;
     }
     const suffixIndex = url.search(/[?#]/);
     const pathname = suffixIndex >= 0 ? url.slice(0, suffixIndex) : url;
     const suffix = suffixIndex >= 0 ? url.slice(suffixIndex) : '';
-    const target = pathPosix.join(routePrefix, pathname.replace(/^\\/+/, ''));
+    const target = pathPosix.join(routePrefix, pathname.replace(/^\/+/, ''));
     const relativeUrl = pathPosix.relative(baseDirectory, target) || '.';
     return `${relativeUrl.startsWith('.') ? relativeUrl : `./${relativeUrl}`}${suffix}`;
   };
 
   if (mime === 'text/html') {
     return source
-      .replace(/\\b(src|href|poster|action)\\s*=\\s*(["'])(\\/[^"']*)\\2/gi,
+      .replace(/\b(src|href|poster|action)\s*=\s*(["'])(\/[^"']*)\2/gi,
         (_match, attribute: string, quote: string, url: string) =>
           `${attribute}=${quote}${rewrite(url)}${quote}`)
-      .replace(/url\\(\\s*(["']?)(\\/[^)'"]+)\\1\\s*\\)/gi,
+      .replace(/url\(\s*(["']?)(\/[^)'"]+)\1\s*\)/gi,
         (_match, quote: string, url: string) => `url(${quote}${rewrite(url)}${quote})`);
   }
   if (mime === 'text/css') {
     return source
-      .replace(/url\\(\\s*(["']?)(\\/[^)'"]+)\\1\\s*\\)/gi,
+      .replace(/url\(\s*(["']?)(\/[^)'"]+)\1\s*\)/gi,
         (_match, quote: string, url: string) => `url(${quote}${rewrite(url)}${quote})`)
-      .replace(/@import\\s+(["'])(\\/[^"']+)\\1/gi,
+      .replace(/@import\s+(["'])(\/[^"']+)\1/gi,
         (_match, quote: string, url: string) => `@import ${quote}${rewrite(url)}${quote}`);
   }
   if (mime === 'text/javascript') {
-    return source.replace(/(["'])(\\/(?!\\/)[^"']+)\\1/g,
+    return source.replace(/(["'])(\/(?!\/)[^"']+)\1/g,
       (_match, quote: string, url: string) => `${quote}${rewrite(url)}${quote}`);
   }
   return source;
