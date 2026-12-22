@@ -118,14 +118,14 @@ async function run(): Promise<void> {
     const certifier = new ExecutionCertifier(
       fakeStore,
       fakeRunner,
-      {} as IGitWorktreeManager,
-      {} as ICapabilityHub,
+      {} as unknown as IGitWorktreeManager,
+      {} as unknown as ICapabilityHub,
     );
     const gateResult = await certifier.runShellGate(
       {
         worktreePath: root,
         verifyCommand: 'npm run build && npm test',
-      } as WorkflowRunRecord,
+      } as unknown as WorkflowRunRecord,
       {gateCommand: 'npm run build && npm test'},
     );
     assert.equal(gateResult.passed, true);
