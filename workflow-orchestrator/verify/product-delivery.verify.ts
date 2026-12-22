@@ -15,6 +15,11 @@ async function run(): Promise<void> {
     const {mkdirSync} = await import('node:fs');
     mkdirSync(worktree, {recursive: true});
     writeFileSync(join(worktree, 'index.html'), '<!doctype html><html><body><div id="root"></div></body></html>');
+    mkdirSync(join(worktree, 'dist', 'assets'), {recursive: true});
+    writeFileSync(join(worktree, 'dist', 'index.html'),
+      '<!doctype html><html><head><link rel="stylesheet" href="/assets/app.css"></head><body><div id="root"></div><script type="module" src="/assets/app.js"></script></body></html>');
+    writeFileSync(join(worktree, 'dist', 'assets', 'app.js'), 'document.body.dataset.previewLoaded = "true";');
+    writeFileSync(join(worktree, 'dist', 'assets', 'app.css'), 'body { color: #123456; }');
     writeFileSync(join(worktree, 'package.json'), JSON.stringify({scripts: {dev: 'vite', build: 'tsc -b && vite build', test: 'vitest run'}}));
     const goalSpec = {title: '网页端番茄钟', goal: '构建一个可运行的浏览器端番茄钟', rawMarkdown: '# 已确认需求\n\n实现基础番茄钟。',
       constraints: [], acceptanceCriteria: [], requirements: []} as unknown as GoalSpec;
@@ -32,12 +37,23 @@ async function run(): Promise<void> {
       versionNumber: 1, worktreePath: worktree, nodes: [], attempts: [], goalSpec});
     assert.equal(manifest.readmePath, 'README.md', 'approved PRD should be used when the agent did not write a README');
     assert.equal(manifest.startCommand, 'npm run dev', 'the development script should be offered as the launch command');
+    assert.equal(manifest.previewPath, 'dist/index.html', 'the production build entry should be preferred over the source HTML entry');
+    const previewHtml = manager.readSiteFile('run-test', '');
+    assert.ok(previewHtml?.content.toString('utf8').includes('__bpq-preview-banner'));
+    assert.ok(manager.readSiteFile('run-test', 'assets/app.js')?.content.toString('utf8').includes('previewLoaded'),
+      'root-absolute Vite /assets URLs must resolve against dist/assets');
+    assert.ok(manager.readSiteFile('run-test', 'assets/app.css')?.mime.startsWith('text/css'));
+    assert.equal(manager.readSiteFile('run-test', 'assets/missing.js'), null);
+    assert.throws(() => manager.buildZip('run-test'), /产品暂不可下载/,
+      'ZIP must remain blocked until every AC is passed');
     const readme = readFileSync(join(dataDir, 'products', 'wf-test', 'run-test', 'files', 'README.md'), 'utf8');
     assert.match(readme, /已确认需求/);
     assert.match(readme, /npm install/);
     const updated = await manager.updateAcceptanceResults('run-test', [{id: 'AC-01', criterion: '番茄钟可以启动', status: 'passed', gateCommand: 'npm test -- -t AC-01', evidence: '1 test passed'}]);
     assert.equal(updated.acResults[0]?.status, 'passed');
     assert.equal(manager.getManifest('run-test').acResults[0]?.evidence, '1 test passed', 'verification evidence must persist in the manifest');
+    const downloadableZip = manager.buildZip('run-test');
+    assert.ok(downloadableZip.buffer.length > 0, 'ZIP becomes available only after all ACs pass');
 
     const node = {code: 'WEB.01', title: '搭建网页应用', description: '实现网页端应用', kind: 'task',
       assignedRole: 'worker', outputContract: '完整网页工程', fileScope: []} as unknown as GraphNode;
