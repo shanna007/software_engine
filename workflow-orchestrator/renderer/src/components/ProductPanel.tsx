@@ -64,6 +64,7 @@ export interface ProductPanelProps {
   downloadZip: (runId: string) => Promise<void>;
   verifyAcceptance?: (runId: string) => Promise<ProductPanelManifest>;
   reworkAcceptance?: (runId: string) => Promise<unknown>;
+  onAcceptanceUpdated?: () => void;
 }
 
 const styles = {
@@ -338,7 +339,7 @@ function AcceptanceResults({results, onVerify, onRework, verifying, reworking, r
   </div>;
 }
 
-function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFile, downloadZip, verifyAcceptance, reworkAcceptance}: ProductPanelProps) {
+function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFile, downloadZip, verifyAcceptance, reworkAcceptance, onAcceptanceUpdated}: ProductPanelProps) {
   const [manifest, setManifest] = useState<ProductPanelManifest | null>(null);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -380,7 +381,11 @@ function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFil
   const verifyAc = async () => {
     if (!verifyAcceptance || verifying) return;
     setVerifying(true); setAcceptanceError('');
-    try {setManifest(await verifyAcceptance(runId)); setReworkStarted(false);}
+    try {
+      setManifest(await verifyAcceptance(runId));
+      setReworkStarted(false);
+      onAcceptanceUpdated?.();
+    }
     catch (error) {setAcceptanceError(error instanceof Error ? error.message : String(error));}
     finally {setVerifying(false);}
   };
