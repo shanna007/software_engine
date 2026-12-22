@@ -747,7 +747,7 @@ export class ProductManager {
     const notPassed = manifest.acResults.filter(item => item.status !== 'passed');
     if (manifest.acResults.length === 0 || notPassed.length > 0) {
       throw new OrchestratorError(
-        'ACCEPTANCE_REQUIRED',
+        'CONFLICT',
         manifest.acResults.length === 0
           ? '产品暂不可下载：当前需求没有定义 AC，无法完成逐条验收。'
           : `产品暂不可下载：${notPassed.length}/${manifest.acResults.length} 条 AC 尚未全部通过，请完成逐条验收后再下载 ZIP。`,
