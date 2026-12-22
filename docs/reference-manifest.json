@@ -455,7 +455,7 @@
       "reason": "P7 工程蓝图要求更新后同步设计评审生成夹具，确保重新生成请求包含结构化工程蓝图。"
     },
     "software-design/verify/acceptance-fixtures.ts": {
-      "sha256": "34fe7aa32ad8a8b2dcfe876e13a4f8a9703d3ad3fbc7ff631b4402218cb38351",
+      "sha256": "3f2c128c005cfb68fe6c6887632668f0fb5a1f4344e941eaa92be2592a2c87dd",
       "reason": "P7 工程蓝图要求更新验收用模型响应夹具，覆盖静态网页、CLI 与后端服务产品类型。"
     }
   },
