@@ -12,6 +12,28 @@ export function validateDesign(body: DesignBody, input: DesignInputDraft): Desig
   const add = (path: string, code: string, message: string, severity: 'error' | 'warning' = 'error') => issues.push({path, code, message, severity});
   const requirements = new Map(input.baseline.prd.requirements.map(r => [r.id, r]));
   const modules = new Map(body.modules.map(m => [m.id, m]));
+  if (body.engineeringBlueprint) {
+    const blueprint = body.engineeringBlueprint;
+    unique(blueprint.files.map(f => f.path), 'engineeringBlueprint.files.path');
+    for (const [i, file] of blueprint.files.entries()) {
+      const owner = modules.get(file.ownerModuleId);
+      if (!owner) add(`engineeringBlueprint.files[${i}].ownerModuleId`, 'unknown_file_owner', `文件 ${file.path} 指向不存在的模块 ${file.ownerModuleId}`);
+      else if (!owner.files.some(f => f.path === file.path && f.action === file.action)) add(`engineeringBlueprint.files[${i}]`, 'file_contract_mismatch', `文件 ${file.path} 的蓝图归属/动作必须与模块 ${file.ownerModuleId} 的文件清单一致`);
+    }
+    for (const module of body.modules) for (const file of module.files) {
+      if (!blueprint.files.some(f => f.path === file.path && f.ownerModuleId === module.id && f.action === file.action)) add('engineeringBlueprint.files', 'file_contract_missing', `模块 ${module.id} 的文件 ${file.path} 未进入统一工程蓝图`);
+    }
+    if (blueprint.productType === 'static_web') {
+      const a = blueprint.architecture;
+      if (a.backendFramework !== 'none' || a.buildTool !== 'none' || a.packageManager !== 'none' ||
+          !['vanilla_html_css_js', 'none'].includes(a.frontendFramework)) {
+        add('engineeringBlueprint.architecture', 'static_web_overengineered', 'static_web 必须采用无后端、无构建工具、无包管理器的原生前端架构；若确有复杂工程需求，应重新分类为 lightweight_app 或 complex_web');
+      }
+      if (!blueprint.files.some(f => f.path === 'index.html')) add('engineeringBlueprint.files', 'static_entry_missing', '静态网页蓝图必须包含 index.html');
+    }
+    if (blueprint.productType === 'fullstack_app' && blueprint.architecture.backendFramework === 'none') add('engineeringBlueprint.architecture.backendFramework', 'fullstack_backend_missing', '全栈产品必须明确后端技术栈');
+    if (blueprint.productType === 'cli_tool' && blueprint.architecture.frontendFramework !== 'none') add('engineeringBlueprint.architecture.frontendFramework', 'cli_frontend_unexpected', 'CLI 工具不应无需求地引入前端框架');
+  }
   const existing = new Set(input.workspace.existingPaths);
   const evidence = new Set(designEvidenceIds(input));
   const unique = (ids: string[], path: string) => {if (new Set(ids).size !== ids.length) add(path, 'duplicate', '编号或引用重复');};
