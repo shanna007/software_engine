@@ -88,7 +88,7 @@ function parseJsonc(source: string): Record<string, unknown> {
     const c = out[i]!;
     if (quoted) { clean += c; if (escaped) escaped = false; else if (c === '\\') escaped = true; else if (c === '"') quoted = false; continue; }
     if (c === '"') { quoted = true; clean += c; continue; }
-    if (c === ',') { let j = i + 1; while (/\\s/.test(out[j] ?? '')) j += 1; if (out[j] === '}' || out[j] === ']') continue; }
+    if (c === ',') { let j = i + 1; while (/\s/.test(out[j] ?? '')) j += 1; if (out[j] === '}' || out[j] === ']') continue; }
     clean += c;
   }
   const value: unknown = JSON.parse(clean);
@@ -119,7 +119,7 @@ function inspectTypeScriptConfig(root: string, declared: ReadonlySet<string>, di
       if (ext.startsWith('.') || ext.startsWith('/')) {
         const base = resolve(absolute, '..', ext);
         const parent = [base, base + '.json', join(base, 'tsconfig.json')].find(p => existsSync(p) && lstatSync(p).isFile());
-        if (!parent) addDiagnostic(diagnostics, {category: 'config_invalid', path: relative(root, absolute).replace(/\\\\/g, '/'),
+        if (!parent) addDiagnostic(diagnostics, {category: 'config_invalid', path: relative(root, absolute).replace(/\\/g, '/'),
           relatedPath: ext, message: 'tsconfig extends 本地配置不存在：' + ext});
         else parentOptions = visit(parent);
       } else { const pkg = packageName(ext); if (pkg) packageExtends.push(pkg); }
@@ -145,11 +145,11 @@ function inspectTypeScriptConfig(root: string, declared: ReadonlySet<string>, di
   }
   for (const item of typeRoots) for (const value of item.roots) {
     if (typeof value !== 'string') { addDiagnostic(diagnostics, {category: 'config_invalid',
-      path: relative(root, item.path).replace(/\\\\/g, '/'), relatedPath: 'compilerOptions.typeRoots',
+      path: relative(root, item.path).replace(/\\/g, '/'), relatedPath: 'compilerOptions.typeRoots',
       message: 'compilerOptions.typeRoots 必须是字符串数组。'}); continue; }
     const absolute = resolve(item.path, '..', value), rel = relative(resolve(root), absolute);
     if (rel === '..' || rel.startsWith('..' + sep) || !existsSync(absolute) || !lstatSync(absolute).isDirectory()) {
-      addDiagnostic(diagnostics, {category: 'config_invalid', path: relative(root, item.path).replace(/\\\\/g, '/'),
+      addDiagnostic(diagnostics, {category: 'config_invalid', path: relative(root, item.path).replace(/\\/g, '/'),
         relatedPath: value, message: 'compilerOptions.typeRoots 路径不存在或超出工程目录：' + value});
     }
   }
@@ -205,6 +205,11 @@ export function inspectProjectStructure(
     });
   }
   const scripts = manifest.scripts ?? {};
+  const declared = new Set([
+    ...Object.keys(manifest.dependencies ?? {}), ...Object.keys(manifest.devDependencies ?? {}),
+    ...Object.keys(manifest.peerDependencies ?? {}), ...Object.keys(manifest.optionalDependencies ?? {}),
+  ]);
+  inspectTypeScriptConfig(root, declared, diagnostics);
   const webProject = existsSync(htmlPath) || existsSync(join(root, 'vite.config.ts')) ||
     webIntent ||
     Object.values(scripts).some(value => typeof value === 'string' && /\bvite\b/.test(value));
@@ -310,11 +315,6 @@ export function inspectProjectStructure(
       }
     }
   }
-  const declared = new Set([
-    ...Object.keys(manifest.dependencies ?? {}), ...Object.keys(manifest.devDependencies ?? {}),
-    ...Object.keys(manifest.peerDependencies ?? {}), ...Object.keys(manifest.optionalDependencies ?? {}),
-  ]);
-  inspectTypeScriptConfig(root, declared, diagnostics);
   for (const file of files) {
     const source = readFileSync(join(root, file), 'utf8');
     const importPattern = /(?:\bimport\s+(?:[^'";]*?\s+from\s*)?|\bexport\s+[^'";]*?\s+from\s*|\bimport\s*\(|\brequire\s*\()(['"])([^'"]+)\1/g;
