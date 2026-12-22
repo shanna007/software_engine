@@ -203,10 +203,11 @@ export function inspectProjectStructure(
   }
 
   if (blueprint) for (const file of blueprint.files) {
-    if (file.required && !existsSync(join(root, file.path))) {
+    const absolute = safeFile(root, file.path);
+    if (!absolute || (file.required && !existsSync(absolute))) {
       addDiagnostic(diagnostics, {
         category: 'entry_missing', path: file.path,
-        message: `工程蓝图要求的${file.path}不存在（模块 ${file.ownerModuleId}）。请由对应文件所有者补齐，不得创建替代目录结构。`,
+        message: `工程蓝图要求的${file.path}不存在或超出工程根目录（模块 ${file.ownerModuleId}）。请由对应文件所有者补齐合法的工程内文件，不得创建替代目录结构。`,
       });
     }
   }
