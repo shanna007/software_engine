@@ -99,6 +99,10 @@ export function inspectProjectStructure(
   if (!hasPackage && !webIntent && !existsSync(htmlPath) &&
       !existsSync(join(root, 'vite.config.ts'))) return [];
   const diagnostics: ProjectIntegrityDiagnostic[] = [];
+  if (staticNoBuild && hasPackage) addDiagnostic(diagnostics, {
+    category: 'architecture_conflict', path: 'package.json',
+    message: '已确认蓝图为无构建工具的静态网页，但工程中出现 package.json。请确认是否误套用了 Node/Vite 模板；除非先更新蓝图，否则不要依赖包管理器。',
+  });
   let manifest: {dependencies?: Record<string, unknown>; devDependencies?: Record<string, unknown>;
     peerDependencies?: Record<string, unknown>; optionalDependencies?: Record<string, unknown>;
     scripts?: Record<string, unknown>} = {};
