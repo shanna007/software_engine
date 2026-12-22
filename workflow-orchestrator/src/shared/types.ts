@@ -137,6 +137,28 @@ export interface PmDecompositionReport {
   readonly createdAt: string;
 }
 
+export interface ProductEngineeringBlueprint {
+  readonly productType: 'static_web' | 'lightweight_app' | 'complex_web' | 'fullstack_app' | 'cli_tool' | 'library' | 'automation' | 'desktop_app' | 'mobile_app' | 'unknown';
+  readonly complexity: 'simple' | 'moderate' | 'complex';
+  readonly rationale: string;
+  readonly architecture: {
+    readonly frontendFramework: 'none' | 'vanilla_html_css_js' | 'react' | 'vue' | 'svelte';
+    readonly backendFramework: 'none' | 'node' | 'python' | 'java' | 'go' | 'dotnet' | 'rust' | 'other';
+    readonly database: 'none' | 'sqlite' | 'postgresql' | 'mysql' | 'mongodb' | 'other';
+    readonly buildTool: 'none' | 'vite' | 'webpack' | 'other';
+    readonly packageManager: 'none' | 'npm' | 'pnpm' | 'yarn' | 'other';
+    readonly runtime: 'browser' | 'node' | 'python' | 'desktop' | 'mobile' | 'mixed';
+    readonly startCommand: string; readonly buildCommand: string; readonly testCommand: string;
+  };
+  readonly files: readonly {readonly path: string; readonly purpose: string; readonly required: boolean;
+    readonly ownerModuleId: string; readonly action: 'create' | 'modify' | 'reuse'}[];
+  readonly designSystem: {readonly visualDirection: string; readonly colorTokens: readonly string[];
+    readonly typography: readonly string[]; readonly spacing: readonly string[]; readonly layout: string;
+    readonly components: readonly string[]; readonly interactionStates: readonly string[];
+    readonly responsiveRules: readonly string[]; readonly accessibility: readonly string[]};
+  readonly rules: {readonly must: readonly string[]; readonly mustNot: readonly string[]};
+}
+
 export interface GoalSpec {
   readonly id: string;
   readonly workflowId: string;
@@ -154,6 +176,8 @@ export interface GoalSpec {
   readonly constraints: readonly string[];
   readonly domainRules: readonly string[];
   readonly modules?: readonly DesignSpecModule[];
+  /** Confirmed structured engineering baseline; absent on legacy workflows. */
+  readonly engineeringBlueprint?: ProductEngineeringBlueprint;
   readonly requirements: readonly GoalRequirement[];
   readonly acceptanceCriteria: readonly AcceptanceCriterion[];
   readonly assumptions: readonly GoalAssumption[];
