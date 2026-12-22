@@ -113,6 +113,11 @@ export class DesignGenerator {
             body.dataRules = [...new Set([...input.baseline.prd.sections.businessRules, ...body.dataRules])];
             generation.body = body;
             generation.diagnostics = validateDesign(body, input);
+            if (!body.engineeringBlueprint) generation.diagnostics.push({
+              path: 'engineeringBlueprint', code: 'missing_engineering_blueprint',
+              message: '新设计必须生成结构化 Product Engineering Blueprint；旧版已确认快照保持兼容。',
+              severity: 'error',
+            });
             if (!generation.diagnostics.some(d => d.severity === 'error')) {
               Object.assign(generation, renderDesign(body, input));
               generation.diagnostics.push(...validatePreview(body, input, generation.pmMarkdown));
