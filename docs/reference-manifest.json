@@ -147,7 +147,7 @@
   },
   "localFixes": {
     "software-design/src/handoff.ts": {
-      "sha256": "c7c79130468de96a64b594d5ff3fb45e6a635fe0522d89e668e75f4747823b34",
+      "sha256": "9d06c7745de9313cb5dc743ab44cfd4be6a6061eda624be8a72dacb6ca18e509",
       "reason": "正式交接支持严格 DeepSeek PM；事务外完成模型规划，事务内重验确认稿、源提交和回执并原子写入，保留结构化路径与幂等回执。；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
     },
     "software-design/verify/handoff.test.ts": {
