@@ -126,6 +126,13 @@ export function repairNpmPeerDependencyConflict(
       reason: `当前声明“${String(previousRange)}”不是普通 semver 范围；不覆盖别名、工作区或自定义来源。`,
     };
   }
+
+  const previousMajor = /(?:^|[<>=~^v\\s])v?(\\d+)/.exec(previousRange.trim())?.[1];
+  const requiredMajor = /(?:^|[<>=~^v\\s])v?(\\d+)/.exec(conflict.requiredRange.trim())?.[1];
+  if (previousMajor && requiredMajor && previousMajor !== requiredMajor) return {
+    detected: true, repaired: false, packageName: conflict.packageName, previousRange, requiredRange: conflict.requiredRange,
+    peerOwner: conflict.peerOwner, reason: `peer 冲突要求跨主版本升级 ${conflict.packageName}（${previousMajor} → ${requiredMajor}）；自动修复禁止跨主版本升级，已停止重试。`,
+  };
   if (previousRange.trim() === conflict.requiredRange) {
     return {
       detected: true,
