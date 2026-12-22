@@ -175,7 +175,7 @@
       "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "requirements-engineering/verify/hama.test.ts": {
-      "sha256": "0dd371f79a53d4218d2f3d1d63036c4e265c45c44392e8f7cd9129a995d42bf3",
+      "sha256": "986a06143f05ec1526db6f62704f59691183a6ee66e08d832b80721dc906ce5b",
       "reason": "保留既有需求工程、门禁及工具预算测试；将纯文本必须失败的旧断言替换为当前要求的有界纠正后保底落盘，检查精确文件内容、modifiedFiles 与透明记录。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "workflow-orchestrator/src/adapters/contracts.ts": {
