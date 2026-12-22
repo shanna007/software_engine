@@ -213,7 +213,7 @@ export function inspectProjectStructure(
 
   const files = listSourceFiles(root);
   if (blueprint?.designSystem.colorTokens.length) {
-    const styles = files.filter(file => /\\.(?:css|scss|sass)$/i.test(file))
+    const styles = files.filter(file => /\.(?:css|scss|sass)$/i.test(file))
       .map(file => readFileSync(join(root, file), 'utf8'));
     for (const token of blueprint.designSystem.colorTokens) {
       const tokenName = token.split(':', 1)[0]?.trim();
