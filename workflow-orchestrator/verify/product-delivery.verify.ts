@@ -18,8 +18,8 @@ async function run(): Promise<void> {
     mkdirSync(join(worktree, 'dist', 'assets'), {recursive: true});
     writeFileSync(join(worktree, 'dist', 'index.html'),
       '<!doctype html><html><head><link rel="stylesheet" href="/assets/app.css"></head><body><div id="root"></div><script type="module" src="/assets/app.js"></script></body></html>');
-    writeFileSync(join(worktree, 'dist', 'assets', 'app.js'), 'document.body.dataset.previewLoaded = "true";');
-    writeFileSync(join(worktree, 'dist', 'assets', 'app.css'), 'body { color: #123456; }');
+    writeFileSync(join(worktree, 'dist', 'assets', 'app.js'), 'document.body.dataset.previewLoaded = "true"; import("/assets/lazy.js");');
+    writeFileSync(join(worktree, 'dist', 'assets', 'app.css'), 'body { color: #123456; background-image: url(/assets/font.woff2); }');
     writeFileSync(join(worktree, 'package.json'), JSON.stringify({scripts: {dev: 'vite', build: 'tsc -b && vite build', test: 'vitest run'}}));
     const goalSpec = {title: '网页端番茄钟', goal: '构建一个可运行的浏览器端番茄钟', rawMarkdown: '# 已确认需求\n\n实现基础番茄钟。',
       constraints: [], acceptanceCriteria: [], requirements: []} as unknown as GoalSpec;
@@ -39,10 +39,19 @@ async function run(): Promise<void> {
     assert.equal(manifest.startCommand, 'npm run dev', 'the development script should be offered as the launch command');
     assert.equal(manifest.previewPath, 'dist/index.html', 'the production build entry should be preferred over the source HTML entry');
     const previewHtml = manager.readSiteFile('run-test', '');
-    assert.ok(previewHtml?.content.toString('utf8').includes('__bpq-preview-banner'));
-    assert.ok(manager.readSiteFile('run-test', 'assets/app.js')?.content.toString('utf8').includes('previewLoaded'),
+    const previewHtmlText = previewHtml?.content.toString('utf8') ?? '';
+    assert.ok(previewHtmlText.includes('__bpq-preview-banner'));
+    assert.match(previewHtmlText, /src="\.\/assets\/app\.js"/,
+      'root-absolute HTML script URLs must become preview-relative URLs');
+    const previewJs = manager.readSiteFile('run-test', 'assets/app.js');
+    assert.ok(previewJs?.content.toString('utf8').includes('previewLoaded'),
       'root-absolute Vite /assets URLs must resolve against dist/assets');
-    assert.ok(manager.readSiteFile('run-test', 'assets/app.css')?.mime.startsWith('text/css'));
+    assert.match(previewJs?.content.toString('utf8') ?? '', /import\("\.\/lazy\.js"\)/,
+      'dynamic chunk imports must remain inside the product preview route');
+    const previewCss = manager.readSiteFile('run-test', 'assets/app.css');
+    assert.ok(previewCss?.mime.startsWith('text/css'));
+    assert.match(previewCss?.content.toString('utf8') ?? '', /url\(\.\/font\.woff2\)/,
+      'CSS root-absolute asset URLs must be rewritten relative to the stylesheet');
     assert.equal(manager.readSiteFile('run-test', 'assets/missing.js'), null);
     assert.throws(() => manager.buildZip('run-test'), /产品暂不可下载/,
       'ZIP must remain blocked until every AC is passed');
