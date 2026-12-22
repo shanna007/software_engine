@@ -103,7 +103,9 @@ async function run(): Promise<void> {
     assert.equal(runResp.status, 201);
     const startedRun = (await runResp.json()) as RunDetailSnapshot;
 
-    const deadline = Date.now() + 15_000;
+    // Windows worktree execution can be slower under Defender and filesystem indexing.
+    // Keep a bounded wait and report the unfinished graph instead of masking a stuck run.
+    const deadline = Date.now() + 60_000;
     let finalRun = startedRun;
     while (
       Date.now() < deadline &&
@@ -118,7 +120,14 @@ async function run(): Promise<void> {
       assert.equal(pollResp.status, 200);
       finalRun = (await pollResp.json()) as RunDetailSnapshot;
     }
-    assert.equal(finalRun.run.status, 'succeeded');
+    const unfinished = finalRun.nodes
+      .filter(node => node.status === 'pending' || node.status === 'running')
+      .map(node => `${node.code}[${node.status}]`);
+    assert.equal(
+      finalRun.run.status,
+      'succeeded',
+      `smoke run did not succeed before timeout: status=${finalRun.run.status}, completed=${finalRun.run.completedNodes}/${finalRun.run.totalNodes}, failed=${finalRun.run.failedNodes}, unfinished=${unfinished.join(' | ')}`,
+    );
 
     // Preview assets do not carry the original query token. The preview redirect
     // must establish a path-scoped cookie that authorizes subsequent site requests.
