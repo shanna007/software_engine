@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict';
+import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {repairNpmPeerDependencyConflict} from '../src/engines/npm-peer-dependency-repair.ts';
+
+const conflictOutput = [
+  'npm error code ERESOLVE',
+  'npm error ERESOLVE unable to resolve dependency tree',
+  'npm error While resolving: pomodoro-single-page@0.1.0',
+  'npm error Found: @testing-library/dom@9.3.4',
+  'npm error Could not resolve dependency:',
+  'npm error peer @testing-library/dom@">=10 <11" from @testing-library/jest-dom@6.10.0',
+].join('\\n');
+
+function writeManifest(root: string, value: unknown): void {
+  writeFileSync(join(root, 'package.json'), JSON.stringify(value, null, 2) + '\\n', 'utf8');
+}
+
+function readManifest(root: string): Record<string, any> {
+  return JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as Record<string, any>;
+}
+
+function run(): void {
+  const root = mkdtempSync(join(tmpdir(), 'npm-peer-repair-'));
+  try {
+    writeManifest(root, {
+      name: 'pomodoro-single-page',
+      version: '0.1.0',
+      devDependencies: {
+        '@testing-library/dom': '^9.3.4',
+        '@testing-library/jest-dom': '^6.4.8',
+        vitest: '^1.6.1',
+      },
+    });
+
+    const repaired = repairNpmPeerDependencyConflict(root, conflictOutput);
+    assert.equal(repaired.detected, true);
+    assert.equal(repaired.repaired, true);
+    assert.equal(repaired.packageName, '@testing-library/dom');
+    assert.equal(repaired.previousRange, '^9.3.4');
+    assert.equal(repaired.requiredRange, '>=10 <11');
+    const manifest = readManifest(root);
+    assert.equal(manifest.devDependencies['@testing-library/dom'], '>=10 <11');
+    assert.equal(manifest.devDependencies['@testing-library/jest-dom'], '^6.4.8');
+    assert.equal(manifest.devDependencies.vitest, '^1.6.1');
+
+    const repeated = repairNpmPeerDependencyConflict(root, conflictOutput);
+    assert.equal(repeated.repaired, false, 'the same conflict must not be rewritten repeatedly');
+    assert.match(repeated.reason, /相同 peer 范围/);
+
+    writeManifest(root, {
+      name: 'transitive-conflict',
+      dependencies: {app: '^1.0.0'},
+    });
+    const transitive = repairNpmPeerDependencyConflict(root, conflictOutput);
+    assert.equal(transitive.detected, true);
+    assert.equal(transitive.repaired, false);
+    assert.match(transitive.reason, /不是项目直接依赖/);
+
+    writeManifest(root, {
+      name: 'ambiguous-conflict',
+      devDependencies: {'@testing-library/dom': '^9.3.4'},
+    });
+    const ambiguous = repairNpmPeerDependencyConflict(root, [
+      conflictOutput,
+      'npm error peer @testing-library/dom@"^8" from another-plugin@1.0.0',
+    ].join('\\n'));
+    assert.equal(ambiguous.detected, true);
+    assert.equal(ambiguous.repaired, false);
+    assert.match(ambiguous.reason, /无法唯一识别/);
+
+    writeManifest(root, {
+      name: 'unsafe-range',
+      devDependencies: {'@testing-library/dom': '^9.3.4'},
+    });
+    const unsafe = repairNpmPeerDependencyConflict(root,
+      conflictOutput.replace('">=10 <11"', '"^10 || ^11"'));
+    assert.equal(unsafe.detected, true);
+    assert.equal(unsafe.repaired, false);
+    assert.match(unsafe.reason, /不是受支持的简单 semver 范围/);
+
+    const nonEresolve = repairNpmPeerDependencyConflict(root, 'npm error code ECONNRESET');
+    assert.equal(nonEresolve.detected, false);
+    assert.equal(nonEresolve.repaired, false);
+
+    console.log('Bounded npm peer dependency repair checks passed.');
+  } finally {
+    rmSync(root, {recursive: true, force: true});
+  }
+}
+
+run();
