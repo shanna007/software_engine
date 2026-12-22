@@ -56,14 +56,19 @@ async function run(): Promise<void> {
     assert.equal(selectProjectRepairNode(nodes,
       "src/core/timer.ts(12,3): error TS2339: Property 'start' does not exist.")?.code,
     'P2.LOGIC', 'core logic compiler failures must route to the core module owner');
-    const multiOwnerNodes = [...nodes, makeNode('P2.TEST', ['tests/**'])];
+    const multiOwnerNodes = [
+      ...nodes,
+      makeNode('P2.TEST', ['tests/**']),
+      makeNode('P2.PKG', ['package.json']),
+      makeNode('P2.CSS', ['src/index.css']),
+    ];
     const multiOwnerOutput = [
       '[PROJECT_INTEGRITY] {"category":"style_missing","path":"src/main.tsx","relatedPath":"./index.css","message":"missing css"}',
       '[PROJECT_INTEGRITY] {"category":"dependency_missing","path":"tests/setup.ts","relatedPath":"@testing-library/jest-dom","message":"missing test dependency"}',
     ].join(String.fromCharCode(10));
     assert.deepEqual(selectProjectRepairNodes(multiOwnerNodes, multiOwnerOutput).map(node => node.code).sort(),
-      ['P2.TEST', 'P2.UI'],
-      'one integrity report must route every independent diagnostic to its file owner in a single repair iteration');
+      ['P2.CSS', 'P2.PKG', 'P2.TEST', 'P2.UI'],
+      'one integrity report must route importers, missing local files, and the package manifest to all responsible owners in one repair iteration');
 
     writeFileSync(join(root, 'index.html'),
       '<!doctype html><html><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>');

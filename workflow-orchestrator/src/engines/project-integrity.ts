@@ -1,5 +1,5 @@
 import {existsSync, lstatSync, readFileSync, readdirSync} from 'node:fs';
-import {extname, join, relative, resolve, sep} from 'node:path';
+import {dirname, extname, join, normalize, relative, resolve, sep} from 'node:path';
 import type {GraphNode, GoalSpec} from '../shared/types.ts';
 
 export interface ProjectIntegrityDiagnostic {
@@ -376,10 +376,19 @@ export function selectProjectRepairNodes(
     const marker = line.match(/\[PROJECT_INTEGRITY\]\s+(\{.*\})/);
     if (marker) {
       try {
-        const item = JSON.parse(marker[1]!) as {path?: string; relatedPath?: string};
+        const item = JSON.parse(marker[1]!) as {category?: string; path?: string; relatedPath?: string};
         if (item.path) paths.add(item.path);
+        if (item.category === 'dependency_missing') {
+          // The importer is not the only owner: the package manifest must be
+          // edited by its own module so the declared dependency can be added.
+          paths.add('package.json');
+        }
         if (item.relatedPath && (item.relatedPath.startsWith('.') || item.relatedPath.includes('/'))) {
           paths.add(item.relatedPath);
+          if (item.path && item.relatedPath.startsWith('.')) {
+            const resolvedImport = normalize(join(dirname(item.path), item.relatedPath)).replaceAll('\\', '/');
+            paths.add(resolvedImport);
+          }
         }
       } catch { /* ignore malformed diagnostic lines */ }
     }

@@ -501,8 +501,8 @@
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "workflow-orchestrator/src/engines/project-integrity.ts": {
-      "sha256": "c4ec98f2304d2e81bf02bba59eea27a6539620c84b2b8155f4cdee29f7808705",
-      "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。；P7.1：项目完整性报告按文件范围同时路由到所有责任 P2 模块；避免一份报告含多个文件缺陷时每次只修复一个文件。"
+      "sha256": "289f1f86cfb1ad347ceb5beba2f21533e2309c6a06ad341c4ba71fee3780307b",
+      "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。；P7.1：依赖诊断同时路由 package.json 所有者；相对 CSS/模块导入同时路由缺失目标文件所有者。"
     },
     "workflow-orchestrator/src/engines/npm-peer-dependency-repair.ts": {
       "sha256": "f50dbc861a2baa583484b23b0f0918ac42920ffbf906cd3ee88a9d5618bf8007",
@@ -533,8 +533,8 @@
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7：回归验证 AC 独立命令解析、空命令不通过、验收结果完整性和通过证据约束。"
     },
     "workflow-orchestrator/verify/project-integrity.verify.ts": {
-      "sha256": "8108b27dcbf17e6d6d596d367c630a44348a1fcdeb7fd86727a15d65558d26d2",
-      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7.1：完整性报告按文件范围同时路由所有责任模块；多诊断问题在一次返工中合并修复，避免反复只处理首个文件。"
+      "sha256": "9e87235f4b5ff8400dd5aaa386a1b889b69eb47d19e2242cd1be87edddd64fab",
+      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7.1：回归覆盖多个责任模块，包括源文件、缺失 CSS 文件、测试 setup 和 package.json 的联合路由。"
     },
     "workflow-orchestrator/src/engines/acceptance-policy.ts": {
       "sha256": "a32efbe0889a885e63b5dfe6a85858d91ee283b18a2c817ed09fd480d62b4d21",
