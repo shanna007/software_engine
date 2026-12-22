@@ -343,7 +343,7 @@
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/engines/certifier.ts": {
-      "sha256": "ac3f09f8cfdac120d0f3076ac55bb013168c7f7bc8e3bdb7758f958c0f8c9ed8",
+      "sha256": "140325c0ed7f9a49e23ec2568e0130dec29beb53c5972d02045c3c418b60c9a2",
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；P7：TypeScript 缺失类型依赖修复不再被 tsconfig 自动补齐的诊断文本抑制；仍要求依赖恢复成功后重跑真实门禁。；P7.1：未声明 tsconfig 类型依赖时停止无效重装并输出诊断。"
     },
     "workflow-orchestrator/src/engines/dreaming.ts": {
