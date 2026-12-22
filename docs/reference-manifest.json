@@ -511,6 +511,22 @@
     "requirements-engineering/src/convergence.ts": {
       "sha256": "529b82356dee901aec9a86e1d9a09f4547232b93e8c7b0711faef2aedc4fed6c",
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
+    },
+    "software-design/verify/engineering-blueprint.test.ts": {
+      "sha256": "63a26d738406ee829b267fb5b9520d47d0ccde575eb5e1eb8223df3a3eca4397",
+      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
+    },
+    "workflow-orchestrator/verify/pm-blueprint.verify.ts": {
+      "sha256": "63b24ad7e0f47411db342758991d22f368657411f43c121e12ea1b457dc6aa9d",
+      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
+    },
+    "workflow-orchestrator/verify/product-delivery.verify.ts": {
+      "sha256": "7ab3df6e7c2a66747df4c73789aad0660505859343ca6fa71c7e57810e7665a3",
+      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
+    },
+    "workflow-orchestrator/verify/project-integrity.verify.ts": {
+      "sha256": "810e550ece4899b53fa690fd9cc95ec113b0076040bfb3392452e7ce79275f1a",
+      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     }
   }
 }
