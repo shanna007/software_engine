@@ -473,7 +473,7 @@
       "reason": "真实编码执行桥：新增提示词、执行重试、超时并发、HTTP 产物、端到端与编排脚本回归。"
     },
     "workflow-orchestrator/src/engines/project-integrity.ts": {
-      "sha256": "75d62846ab4b33678044449cccf66085a4948156a0283d526ebb02949a8e78bd",
+      "sha256": "b08c4641e400b9ee5883db35d3e52d1c6b41ab0b77bdbd2481ad97e0a2a0ca6f",
       "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。"
     },
     "workflow-orchestrator/src/engines/npm-peer-dependency-repair.ts": {
