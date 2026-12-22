@@ -7,7 +7,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import {extname, isAbsolute, join, relative, resolve, sep, win32} from 'node:path';
+import {dirname, extname, isAbsolute, join, relative, resolve, sep, win32} from 'node:path';
 import {deflateRawSync} from 'node:zlib';
 import {OrchestratorError} from '../shared/errors.ts';
 import type {GoalSpec, GraphNode, NodeAttemptRecord} from '../shared/types.ts';
@@ -595,25 +595,39 @@ export class ProductManager {
   ): {readonly content: Buffer; readonly mime: string} | null {
     const manifest = this.getManifest(runId);
     const root = this.getFilesDir(runId);
-    const cleaned = relPath.replace(/^\/+/, '');
-    const resolved = cleaned === ''
-      ? resolve(root, manifest.previewPath ?? 'index.html')
-      : resolve(root, cleaned);
-    const normalized = relative(root, resolved);
-    if (!normalized || normalized === '..' ||
-      normalized.startsWith(`..${sep}`) || isAbsolute(normalized)) forbiddenPath();
-    let current = root;
-    for (const part of normalized.split(sep)) {
-      current = join(current, part);
-      if (lstatIfPresent(current)?.isSymbolicLink()) forbiddenPath();
-    }
-    const info = lstatIfPresent(resolved);
-    if (!info?.isFile()) {
-      if (cleaned === '' && manifest.previewPath) {
-        return this.readSiteFile(runId, 'index.html');
+    const cleaned = relPath.replace(/^\\/+/, '');
+    const previewDirectory = manifest.previewPath
+      ? dirname(manifest.previewPath)
+      : '';
+    // Vite commonly emits root-absolute URLs such as /assets/app.js even when
+    // the selected entry is dist/index.html. Resolve those URLs relative to the
+    // selected build directory as a fallback, while keeping the requested path
+    // rooted and applying traversal/symlink checks to every candidate.
+    const requestedPaths = cleaned === ''
+      ? [manifest.previewPath ?? 'index.html', 'index.html']
+      : [
+          cleaned,
+          ...(previewDirectory && previewDirectory !== '.'
+            ? [join(previewDirectory, cleaned)]
+            : []),
+        ];
+    let resolved: string | null = null;
+    for (const requestedPath of requestedPaths) {
+      const candidate = resolve(root, requestedPath);
+      const normalized = relative(root, candidate);
+      if (!normalized || normalized === '..' ||
+        normalized.startsWith(`..${sep}`) || isAbsolute(normalized)) forbiddenPath();
+      let current = root;
+      for (const part of normalized.split(sep)) {
+        current = join(current, part);
+        if (lstatIfPresent(current)?.isSymbolicLink()) forbiddenPath();
       }
-      return null;
+      if (lstatIfPresent(candidate)?.isFile()) {
+        resolved = candidate;
+        break;
+      }
     }
+    if (!resolved) return null;
     const mime = SITE_MIME[extname(resolved).toLowerCase()] ??
       'application/octet-stream';
     let content = readFileSync(resolved);
@@ -676,6 +690,17 @@ export class ProductManager {
   }
 
   buildZip(runId: string): {filename: string; buffer: Buffer} {
+    const manifest = this.getManifest(runId);
+    const notPassed = manifest.acResults.filter(item => item.status !== 'passed');
+    if (manifest.acResults.length === 0 || notPassed.length > 0) {
+      throw new OrchestratorError(
+        'ACCEPTANCE_REQUIRED',
+        manifest.acResults.length === 0
+          ? '产品暂不可下载：当前需求没有定义 AC，无法完成逐条验收。'
+          : `产品暂不可下载：${notPassed.length}/${manifest.acResults.length} 条 AC 尚未全部通过，请完成逐条验收后再下载 ZIP。`,
+        409,
+      );
+    }
     const root = this.getFilesDir(runId);
     const files = collectFiles(makeTree(root));
     const localParts: Buffer[] = [];
