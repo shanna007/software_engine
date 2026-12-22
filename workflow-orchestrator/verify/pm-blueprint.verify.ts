@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import {buildStructuralPmSlices, resolveWorkflowCustomization} from '../src/core/pm-planner.ts';
+import {validateStrictPmOutput} from '../src/engines/pm-agent.ts';
+import type {GoalSpec} from '../src/shared/types.ts';
+
+const modules = [
+  {id: 'ui', name: '页面与交互', layer: 'frontend', summary: '实现静态页面和交互',
+    artifacts: ['index.html', 'css/style.css'], relatedFrCodes: ['FR-01']},
+  {id: 'timer', name: '计时器逻辑', layer: 'backend', summary: '实现倒计时状态机',
+    artifacts: ['js/timer.js'], relatedFrCodes: ['FR-02']},
+  {id: 'storage', name: '本地数据', layer: 'data', summary: '实现本地偏好持久化',
+    artifacts: ['js/storage.js'], relatedFrCodes: ['FR-03']},
+] as const;
+
+const goal = {
+  id: 'goal-p7', workflowId: 'wf-p7', title: '番茄钟', goal: '创建可用番茄钟', rawMarkdown: '',
+  inputs: [], outputs: [], constraints: [], domainRules: [], assumptions: [],
+  requirements: [
+    {id: 'FR-01', code: 'FR-01', title: '页面', description: '显示计时器'},
+    {id: 'FR-02', code: 'FR-02', title: '计时', description: '倒计时运行'},
+    {id: 'FR-03', code: 'FR-03', title: '保存', description: '保存偏好'},
+  ],
+  acceptanceCriteria: [], updatedAt: new Date(0).toISOString(),
+  modules,
+  engineeringBlueprint: {
+    productType: 'static_web', complexity: 'simple', rationale: '浏览器本地运行',
+    architecture: {frontendFramework: 'vanilla_html_css_js', backendFramework: 'none', database: 'none',
+      buildTool: 'none', packageManager: 'none', runtime: 'browser', startCommand: '', buildCommand: '', testCommand: ''},
+    files: [
+      {path: 'index.html', purpose: '页面入口', required: true, ownerModuleId: 'ui', action: 'create'},
+      {path: 'css/style.css', purpose: '页面样式', required: true, ownerModuleId: 'ui', action: 'create'},
+      {path: 'js/timer.js', purpose: '计时逻辑', required: true, ownerModuleId: 'timer', action: 'create'},
+      {path: 'js/storage.js', purpose: '本地偏好', required: true, ownerModuleId: 'storage', action: 'create'},
+    ],
+    designSystem: {visualDirection: '简洁温暖', colorTokens: ['--primary'], typography: ['16px body'],
+      spacing: ['8px', '16px'], layout: '单列布局', components: ['Timer', 'Controls'],
+      interactionStates: ['idle', 'running', 'paused'], responsiveRules: ['窄屏单列'], accessibility: ['按钮有名称']},
+    rules: {must: ['所有文件遵循蓝图所有权'], mustNot: ['不得引入构建工具']},
+  },
+} as unknown as GoalSpec;
+
+const customization = resolveWorkflowCustomization({maxParallelWorkers: 2}, 'supervised');
+const slices = buildStructuralPmSlices({goalSpec: goal, customization});
+assert.equal(slices.length, 3, 'worker concurrency cap must not merge confirmed design modules');
+assert.deepEqual(slices.map(s => s.moduleId), ['ui', 'timer', 'storage']);
+assert.deepEqual(slices.map(s => s.fileScope), [
+  ['index.html', 'css/style.css'], ['js/timer.js'], ['js/storage.js'],
+]);
+assert.deepEqual(slices.map(s => s.requirementRefs), [['FR-01'], ['FR-02'], ['FR-03']]);
+
+const modelOutput = {narrative: '每个设计模块独立实现', slices: slices.map(s => ({
+  moduleId: s.moduleId, title: s.title, layer: s.layer, fileScope: [...s.fileScope],
+  requirementRefs: [...s.requirementRefs], rationale: s.rationale,
+}))};
+const parsed = validateStrictPmOutput(modelOutput, goal, 2);
+assert.equal(parsed.length, 3);
+assert.throws(() => validateStrictPmOutput({
+  narrative: '错误跨模块分配',
+  slices: modelOutput.slices.map((s, i) => i === 0 ? {...s, fileScope: [...s.fileScope, 'js/timer.js']} : s),
+}, goal, 2), /fileScope/);
+assert.throws(() => validateStrictPmOutput({
+  narrative: '缺少模块',
+  slices: modelOutput.slices.slice(0, 2),
+}, goal, 2), /模块恰好一个切片/);
+
+console.log('[PASS] P7 blueprint: module IDs preserved, exact file ownership enforced, concurrency cap does not merge design modules.');
