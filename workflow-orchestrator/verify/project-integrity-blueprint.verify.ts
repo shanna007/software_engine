@@ -42,6 +42,23 @@ try {
   writeFileSync(join(root, 'css/style.css'), ':root { --color-primary: #e76f51; } body { margin: 0; }');
   assert.deepEqual(inspectProjectStructure(root, tokenGoal), [],
     'declared design-system tokens must be present in a shared stylesheet');
+  const tsRoot = join(root, 'ts-project'); mkdirSync(tsRoot, {recursive: true});
+  writeFileSync(join(tsRoot, 'index.html'), '<html><body></body></html>');
+  writeFileSync(join(tsRoot, 'package.json'), JSON.stringify({name:'fixture',version:'1.0.0',devDependencies:{vitest:'^2.1.9'}}));
+  writeFileSync(join(tsRoot, 'tsconfig.base.json'), '// JSONC inherited types\n{ "compilerOptions": { "types": ["vitest/globals", "@testing-library/jest-dom"], }, }');
+  writeFileSync(join(tsRoot, 'tsconfig.json'), '{ "extends":"./tsconfig.base.json", "compilerOptions":{"typeRoots":["./missing-types"]} }');
+  const tsDiagnostics = inspectProjectStructure(tsRoot);
+  assert.ok(tsDiagnostics.some(d => d.category === 'dependency_missing' && d.relatedPath === '@testing-library/jest-dom'),
+    'inherited JSONC types must be checked against package declarations');
+  assert.ok(!tsDiagnostics.some(d => d.category === 'dependency_missing' && d.relatedPath === 'vitest'),
+    'vitest/globals maps to the vitest package');
+  assert.ok(tsDiagnostics.some(d => d.category === 'config_invalid' && d.relatedPath === './missing-types'),
+    'missing custom typeRoots must be diagnosed');
+  const fixtureManifest = JSON.parse(readFileSync(join(tsRoot, 'package.json'), 'utf8')) as {devDependencies: Record<string,string>};
+  fixtureManifest.devDependencies['@testing-library/jest-dom'] = '^7.0.1';
+  writeFileSync(join(tsRoot, 'package.json'), JSON.stringify(fixtureManifest));
+  assert.ok(!inspectProjectStructure(tsRoot).some(d => d.category === 'dependency_missing' && d.relatedPath === '@testing-library/jest-dom'));
+
 } finally {
   rmSync(root, {recursive: true, force: true});
 }
