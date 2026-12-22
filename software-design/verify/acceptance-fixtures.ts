@@ -110,5 +110,26 @@ export function designResponse(baseline: ApprovedRequirementsBaseline, workspace
       owner: '接口负责人', requirementIds: primary, blocking: false}] : [],
     designChecks: [{id: 'DC-operation-failure', source: {kind: 'interface', id: 'operation'}, rationale: '核对设计新增的跨模块失败契约',
       requirementIds: primary, moduleIds: owners(primary[0]!), method: `向入口注入失败并核对调用方可见行为：${failure}`, expectedEvidence: failure}],
+    engineeringBlueprint: {
+      productType: campus ? 'static_web' : ledger ? 'automation' : 'cli_tool',
+      complexity: 'simple', rationale: campus ? '移动优先的静态校园活动报名页面。' : ledger ? '无图形界面的 Node 记账服务。' : '本地 Node 命令行文件统计工具。',
+      architecture: campus
+        ? {frontendFramework: 'vanilla_html_css_js', backendFramework: 'none', database: 'none', buildTool: 'none',
+            packageManager: 'none', runtime: 'browser', startCommand: '', buildCommand: '', testCommand: ''}
+        : {frontendFramework: 'none', backendFramework: 'node', database: ledger ? 'sqlite' : 'none', buildTool: 'none',
+            packageManager: 'npm', runtime: 'node', startCommand: ledger ? 'npm start' : 'node src/cli.ts',
+            buildCommand: 'npm run build', testCommand: 'npm test'},
+      files: modules.flatMap(module => module.files.map(file => ({
+        path: file.path, purpose: module.responsibility, required: true, ownerModuleId: module.id, action: file.action,
+      }))),
+      designSystem: {
+        visualDirection: campus ? '移动优先的校园活动报名界面' : ledger ? '服务端记账 API，无图形界面' : '终端命令行工具，无图形界面',
+        colorTokens: [], typography: [], spacing: [],
+        layout: campus ? '360 CSS 像素窄屏优先，宽屏自适应' : '无图形界面，使用明确的输入输出与错误流',
+        components: [], interactionStates: [], responsiveRules: campus ? ['窄屏无横向滚动'] : [],
+        accessibility: campus ? ['表单字段提供可访问名称'] : [],
+      },
+      rules: {must: ['保持需求、模块与文件职责可追踪'], mustNot: ['不得新增未声明的工程文件']},
+    },
   };
 }
