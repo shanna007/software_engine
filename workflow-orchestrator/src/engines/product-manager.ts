@@ -7,7 +7,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import {dirname, extname, isAbsolute, join, relative, resolve, sep, win32} from 'node:path';
+import {dirname, extname, isAbsolute, join, posix as pathPosix, relative, resolve, sep, win32} from 'node:path';
 import {deflateRawSync} from 'node:zlib';
 import {OrchestratorError} from '../shared/errors.ts';
 import type {GoalSpec, GraphNode, NodeAttemptRecord} from '../shared/types.ts';
@@ -249,6 +249,53 @@ const SITE_MIME: Record<string, string> = {
   '.gif': 'image/gif', '.webp': 'image/webp', '.ico': 'image/x-icon',
   '.woff': 'font/woff', '.woff2': 'font/woff2',
 };
+
+function rewritePreviewAssetUrls(
+  source: string,
+  mime: string,
+  requestPath: string,
+  previewPath: string | null,
+): string {
+  const previewDirectory = previewPath ? pathPosix.dirname(previewPath) : '.';
+  const routePrefix = previewDirectory !== '.' &&
+    (requestPath === previewPath || requestPath.startsWith(`${previewDirectory}/`))
+    ? previewDirectory
+    : '';
+  const baseDirectory = pathPosix.dirname(requestPath || 'index.html');
+
+  const rewrite = (url: string): string => {
+    if (!url.startsWith('/') || url.startsWith('//') || /^\\/api(?:\\/|$)/i.test(url)) {
+      return url;
+    }
+    const suffixIndex = url.search(/[?#]/);
+    const pathname = suffixIndex >= 0 ? url.slice(0, suffixIndex) : url;
+    const suffix = suffixIndex >= 0 ? url.slice(suffixIndex) : '';
+    const target = pathPosix.join(routePrefix, pathname.replace(/^\\/+/, ''));
+    const relativeUrl = pathPosix.relative(baseDirectory, target) || '.';
+    return `${relativeUrl.startsWith('.') ? relativeUrl : `./${relativeUrl}`}${suffix}`;
+  };
+
+  if (mime === 'text/html') {
+    return source
+      .replace(/\\b(src|href|poster|action)\\s*=\\s*(["'])(\\/[^"']*)\\2/gi,
+        (_match, attribute: string, quote: string, url: string) =>
+          `${attribute}=${quote}${rewrite(url)}${quote}`)
+      .replace(/url\\(\\s*(["']?)(\\/[^)'"]+)\\1\\s*\\)/gi,
+        (_match, quote: string, url: string) => `url(${quote}${rewrite(url)}${quote})`);
+  }
+  if (mime === 'text/css') {
+    return source
+      .replace(/url\\(\\s*(["']?)(\\/[^)'"]+)\\1\\s*\\)/gi,
+        (_match, quote: string, url: string) => `url(${quote}${rewrite(url)}${quote})`)
+      .replace(/@import\\s+(["'])(\\/[^"']+)\\1/gi,
+        (_match, quote: string, url: string) => `@import ${quote}${rewrite(url)}${quote}`);
+  }
+  if (mime === 'text/javascript') {
+    return source.replace(/(["'])(\\/(?!\\/)[^"']+)\\1/g,
+      (_match, quote: string, url: string) => `${quote}${rewrite(url)}${quote}`);
+  }
+  return source;
+}
 
 function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, character => ({
@@ -634,6 +681,12 @@ export class ProductManager {
     if (mime === 'text/html' && !content.includes('__bpq-preview-banner')) {
       content = Buffer.from(
         injectPreviewBanner(content.toString('utf8'), manifest),
+        'utf8',
+      );
+    }
+    if (mime === 'text/html' || mime === 'text/css' || mime === 'text/javascript') {
+      content = Buffer.from(
+        rewritePreviewAssetUrls(content.toString('utf8'), mime, cleaned, manifest.previewPath),
         'utf8',
       );
     }
