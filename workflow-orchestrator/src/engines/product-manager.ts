@@ -595,7 +595,7 @@ export class ProductManager {
   ): {readonly content: Buffer; readonly mime: string} | null {
     const manifest = this.getManifest(runId);
     const root = this.getFilesDir(runId);
-    const cleaned = relPath.replace(/^\\/+/, '');
+    const cleaned = relPath.replace(/^\/+/, '');
     const previewDirectory = manifest.previewPath
       ? dirname(manifest.previewPath)
       : '';
