@@ -34,9 +34,9 @@ export function validateDesign(body: DesignBody, input: DesignInputDraft): Desig
     }
     if (blueprint.productType === 'static_web') {
       const a = blueprint.architecture;
-      if (a.backendFramework !== 'none' || a.buildTool !== 'none' || a.packageManager !== 'none' ||
+      if (a.backendFramework !== 'none' || a.database !== 'none' || a.buildTool !== 'none' || a.packageManager !== 'none' ||
           !['vanilla_html_css_js', 'none'].includes(a.frontendFramework)) {
-        add('engineeringBlueprint.architecture', 'static_web_overengineered', 'static_web 必须采用无后端、无构建工具、无包管理器的原生前端架构；若确有复杂工程需求，应重新分类为 lightweight_app 或 complex_web');
+        add('engineeringBlueprint.architecture', 'static_web_overengineered', 'static_web 必须采用无后端、无数据库、无构建工具、无包管理器的原生前端架构；若确有复杂工程需求，应重新分类为 lightweight_app 或 complex_web');
       }
       if (!blueprint.files.some(f => f.path === 'index.html')) add('engineeringBlueprint.files', 'static_entry_missing', '静态网页蓝图必须包含 index.html');
     }
