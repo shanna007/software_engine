@@ -188,7 +188,7 @@ test('HTTP revisions: adoption, concurrent stale decisions, blockers, concept co
       files: modelOutput.modules.flatMap(module => module.files.map(file => ({
         path: file.path, purpose: module.responsibility, required: true, ownerModuleId: module.id, action: file.action,
       }))),
-      designSystem: {visualDirection: 'CLI，无图形界面', colorTokens: [], typography: [], spacing: [], layout: '',
+      designSystem: {visualDirection: 'CLI，无图形界面', colorTokens: [], typography: [], spacing: [], layout: '命令行交互，不包含图形界面',
         components: [], interactionStates: [], responsiveRules: [], accessibility: []},
       rules: {must: ['保持命令行输入输出契约'], mustNot: ['不得新增未声明的工程文件']},
     };
