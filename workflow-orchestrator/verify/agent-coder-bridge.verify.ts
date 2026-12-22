@@ -468,7 +468,13 @@ async function verifyExecutors(
     assert.equal(result.ok, false);
     assert.equal(result.timedOut, true);
     assert.match(result.errorMessage ?? '', /超过 180 毫秒，已终止/);
-    assert.ok(result.durationMs < 1800);
+    // Windows taskkill /T /F may need extra process-startup time after the
+    // 1.5s graceful-termination window; keep the bound platform-aware.
+    const terminationBudgetMs = process.platform === 'win32' ? 4_000 : 1_800;
+    assert.ok(
+      result.durationMs < terminationBudgetMs,
+      `超时进程终止耗时 ${result.durationMs}ms，超过 ${terminationBudgetMs}ms 上限`,
+    );
     const directEvents = processEvents(workspace);
     assert.equal(directEvents.filter(e => e.event === 'start').length, 1);
     directEvents.forEach(e => assertExited(e.pid));
