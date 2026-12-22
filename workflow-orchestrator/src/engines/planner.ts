@@ -64,6 +64,9 @@ export function projectVerificationCommand(goalSpec: GoalSpec, fallback: string)
   return fallback;
 }
 export function ensureProjectScaffoldScopes(goalSpec: GoalSpec, report: PmDecompositionReport): PmDecompositionReport {
+  // A confirmed engineering blueprint is the authoritative, closed file-ownership contract.
+  // Do not append heuristic scaffold globs that are absent from that blueprint.
+  if (goalSpec.engineeringBlueprint) return report;
   const required = projectScaffoldFileScopes(goalSpec);
   if (required.length === 0 || report.slices.length === 0) return report;
   const targetIndex = Math.max(0, report.slices.findIndex(slice => slice.executorKind === 'agent' && slice.assignedRole !== 'evaluator'));
