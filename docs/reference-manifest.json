@@ -167,7 +167,7 @@
       "reason": "说明当前 DeepSeek 模型配置、密钥存放和真实运行方式。"
     },
     "requirements-engineering/src/agents.ts": {
-      "sha256": "65247124da4212b05719b3f49ab4a9ef0ca66f80f6c2775d994b0fdaa9a15e4b",
+      "sha256": "867494893e4154dfcaeb805ae1ab7f3f7b13c1f71bad621e4208583dad2fd769",
       "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "requirements-engineering/src/pipeline.ts": {
@@ -191,7 +191,7 @@
       "reason": "Clear active blockers when a human resolves the bound issue; retain prior discussion artifacts.；中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "requirements-engineering/src/contracts.ts": {
-      "sha256": "e6d62baade6d7bd3b1d53baf71497bca5d52b21c23a0314e9a2ca074bea28c81",
+      "sha256": "f1535875839e2f8599c8449a5faa4b5d3c414a171d4904568109d66608dc7477",
       "reason": "Type the existing persisted humanDecision link on an issue; no JSON schema relaxation."
     },
     "workflow-orchestrator/renderer/src/App.tsx": {
@@ -239,8 +239,8 @@
       "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/engines/pm-agent.ts": {
-      "sha256": "209368abf77e47c4fb724b892fba0ec3745aaad310b888ff4f4cd3a744a294fb",
-      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。复用 hybrid PM 增加严格 DeepSeek 分支：固定 deepseek-flash、JSON、60 秒、三次反馈校验，覆盖失败显式拒绝且不回退。；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
+      "sha256": "aa916f6a8e75266aa50d3a96b48d885a75145c76ef5662803e6f10fe623ed6c6",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。复用 hybrid PM 增加严格 DeepSeek 分支：固定 deepseek-flash、JSON、60 秒、三次反馈校验，覆盖失败显式拒绝且不回退。；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。；P7：显式抛出模块不存在错误，使 TypeScript 正确收窄模块类型，不改变严格校验语义。"
     },
     "software-design/src/design-validation.ts": {
       "sha256": "b39311b2fd0b4492630763e543adea0bcc5fd999b7c0ca05ab09bc3cebc92a69",
@@ -343,8 +343,8 @@
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/engines/certifier.ts": {
-      "sha256": "d3ba7fce606e82397f82db9da53e7ff90517c9cacbe86ff90e143c469aa25a69",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+      "sha256": "67a1dab7807945b1d9a91330ca5e756dc57aabf6fe0fc76e142f98f50e6ab59a",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；P7：TypeScript 缺失类型依赖修复不再被 tsconfig 自动补齐的诊断文本抑制；仍要求依赖恢复成功后重跑真实门禁。"
     },
     "workflow-orchestrator/src/engines/dreaming.ts": {
       "sha256": "5acab5b191e7ca36c8f9baee8feec2ca142b3b9f190724474b2db4949d0e74e8",
