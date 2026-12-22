@@ -18,6 +18,12 @@ export function validateDesign(body: DesignBody, input: DesignInputDraft): Desig
   if (body.engineeringBlueprint) {
     const blueprint = body.engineeringBlueprint;
     unique(blueprint.files.map(f => f.path), 'engineeringBlueprint.files.path');
+    blueprint.designSystem.colorTokens.forEach((token, i) => {
+      if (!/^--[a-z][a-z0-9-]*\\s*:\\s*\\S+/i.test(token)) {
+        add(`engineeringBlueprint.designSystem.colorTokens[${i}]`, 'invalid_color_token',
+          '颜色 Token 必须采用 CSS 自定义属性声明格式，例如 --color-primary: #e76f51，便于各 Agent 共享并由工程检查验证');
+      }
+    });
     for (const [i, file] of blueprint.files.entries()) {
       const owner = modules.get(file.ownerModuleId);
       if (!owner) add(`engineeringBlueprint.files[${i}].ownerModuleId`, 'unknown_file_owner', `文件 ${file.path} 指向不存在的模块 ${file.ownerModuleId}`);
