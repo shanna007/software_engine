@@ -49,6 +49,12 @@ async function run(): Promise<void> {
     const readme = readFileSync(join(dataDir, 'products', 'wf-test', 'run-test', 'files', 'README.md'), 'utf8');
     assert.match(readme, /已确认需求/);
     assert.match(readme, /npm install/);
+    const failedAcceptance = await manager.updateAcceptanceResults('run-test', [
+      {id: 'AC-01', criterion: '番茄钟可以启动', status: 'failed', gateCommand: 'npm test -- -t AC-01', evidence: 'test failed'},
+    ]);
+    assert.equal(failedAcceptance.acResults[0]?.status, 'failed');
+    assert.throws(() => manager.buildZip('run-test'), /尚未全部通过/,
+      'ZIP must remain blocked when any AC has failed');
     const updated = await manager.updateAcceptanceResults('run-test', [{id: 'AC-01', criterion: '番茄钟可以启动', status: 'passed', gateCommand: 'npm test -- -t AC-01', evidence: '1 test passed'}]);
     assert.equal(updated.acResults[0]?.status, 'passed');
     assert.equal(manager.getManifest('run-test').acResults[0]?.evidence, '1 test passed', 'verification evidence must persist in the manifest');
