@@ -343,8 +343,8 @@
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/engines/certifier.ts": {
-      "sha256": "67a1dab7807945b1d9a91330ca5e756dc57aabf6fe0fc76e142f98f50e6ab59a",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；P7：TypeScript 缺失类型依赖修复不再被 tsconfig 自动补齐的诊断文本抑制；仍要求依赖恢复成功后重跑真实门禁。"
+      "sha256": "6c2888049a1ac9ece0ff1d89c441995b93ccde40bebdc1239a4f4f71e489712e",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；P7：TypeScript 缺失类型依赖修复不再被 tsconfig 自动补齐的诊断文本抑制；仍要求依赖恢复成功后重跑真实门禁。；P7.1：未声明 tsconfig 类型依赖时停止无效重装并输出诊断。"
     },
     "workflow-orchestrator/src/engines/dreaming.ts": {
       "sha256": "5acab5b191e7ca36c8f9baee8feec2ca142b3b9f190724474b2db4949d0e74e8",
@@ -471,6 +471,22 @@
     "workflow-orchestrator/verify/agent-coder-bridge.verify.ts": {
       "sha256": "cabcaaa09ae177ff2029b8d53b720dcba16172b0e0625ea88e63451d4f7a0811",
       "reason": "真实编码执行桥：新增提示词、执行重试、超时并发、HTTP 产物、端到端与编排脚本回归。"
+    },
+    "workflow-orchestrator/src/engines/project-integrity.ts": {
+      "sha256": "256c36e6236bc96875fb2119a1e02cc1c21e5a82a99766c97692adc3e668e4e3",
+      "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。"
+    },
+    "workflow-orchestrator/src/engines/npm-peer-dependency-repair.ts": {
+      "sha256": "ebc27571abe100e945c9e9d1a0c0b6e1ea18b633ae48d5783125ff8316fec051",
+      "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。"
+    },
+    "workflow-orchestrator/verify/project-integrity-blueprint.verify.ts": {
+      "sha256": "ad6bda224c188770625b93cb216866312d0524b549f046e94b85f0eaf4a6eec3",
+      "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。"
+    },
+    "workflow-orchestrator/verify/npm-peer-dependency-repair.verify.ts": {
+      "sha256": "a9516b0993dc7cc5639a79563d15d67470ddd5af5872694c1a041c29379a2bfd",
+      "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。"
     }
   }
 }
