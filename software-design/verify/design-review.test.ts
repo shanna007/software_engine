@@ -180,7 +180,19 @@ test('HTTP revisions: adoption, concurrent stale decisions, blockers, concept co
     const target = 'interfaces.count-file';
     const returned = await request(`/api/designs/${draft.designId}/revisions/2/review`, {expectedHash: bound.body.contentSha256, actor: 'Reviewer', action: 'request_changes',
       findings: [{target, severity: 'blocking', evidence: '补充失败契约', resolution: ''}]});
-    modelOutput = structuredClone(conceptBody); modelOutput.interfaces[0]!.failure += '；失败不输出部分统计值';
+    modelOutput = structuredClone(conceptBody);
+    modelOutput.engineeringBlueprint = {
+      productType: 'cli_tool', complexity: 'simple', rationale: '本测试覆盖命令行文件计数服务。',
+      architecture: {frontendFramework: 'none', backendFramework: 'node', database: 'none', buildTool: 'none',
+        packageManager: 'npm', runtime: 'node', startCommand: 'npm start', buildCommand: 'npm run build', testCommand: 'npm test'},
+      files: modelOutput.modules.flatMap(module => module.files.map(file => ({
+        path: file.path, purpose: module.responsibility, required: true, ownerModuleId: module.id, action: file.action,
+      }))),
+      designSystem: {visualDirection: 'CLI，无图形界面', colorTokens: [], typography: [], spacing: [], layout: '',
+        components: [], interactionStates: [], responsiveRules: [], accessibility: []},
+      rules: {must: ['保持命令行输入输出契约'], mustNot: ['不得新增未声明的工程文件']},
+    };
+    modelOutput.interfaces[0]!.failure += '；失败不输出部分统计值';
     const regenerated = await request(`/api/designs/${draft.designId}/revisions`, {parentRevision: 2, expectedHash: bound.body.contentSha256,
       actor: 'Designer', reason: '按评审意见重新生成', providerId: 'fixture', model: 'fixture-model', feedback: '补充失败契约',
       resolutions: [{decisionId: returned.body.decisions.at(-1).decisionId, target, resolution: '在新正文中补充失败行为'}]});
