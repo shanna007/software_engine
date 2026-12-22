@@ -3,11 +3,17 @@ import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {ProductManager} from '../src/engines/product-manager.ts';
+import {resolveAcceptanceVerificationCommand} from '../src/engines/acceptance-policy.ts';
 import {buildAgentTaskPrompt} from '../src/engines/agent-prompt.ts';
 import {ensureProjectScaffoldScopes, projectVerificationCommand} from '../src/engines/planner.ts';
 import type {GoalSpec, GraphNode} from '../src/shared/types.ts';
 
 async function run(): Promise<void> {
+  assert.equal(resolveAcceptanceVerificationCommand({verifyCommand: ' npm test -- -t AC-01 '}), 'npm test -- -t AC-01');
+  assert.equal(resolveAcceptanceVerificationCommand({verifyCommand: '   '}), null,
+    'blank AC verification commands must remain unverified');
+  assert.equal(resolveAcceptanceVerificationCommand({}), null,
+    'a linked module gate must never be substituted for a missing AC-owned command');
   const root = mkdtempSync(join(tmpdir(), 'product-delivery-verify-'));
   try {
     const worktree = join(root, 'workspace');
@@ -22,7 +28,8 @@ async function run(): Promise<void> {
     writeFileSync(join(worktree, 'dist', 'assets', 'app.css'), 'body { color: #123456; background-image: url(/assets/font.woff2); }');
     writeFileSync(join(worktree, 'package.json'), JSON.stringify({scripts: {dev: 'vite', build: 'tsc -b && vite build', test: 'vitest run'}}));
     const goalSpec = {title: '网页端番茄钟', goal: '构建一个可运行的浏览器端番茄钟', rawMarkdown: '# 已确认需求\n\n实现基础番茄钟。',
-      constraints: [], acceptanceCriteria: [], requirements: []} as unknown as GoalSpec;
+      constraints: [], acceptanceCriteria: [{id: 'AC-01', code: 'AC-01', label: '番茄钟可以启动',
+        verifyCommand: 'npm test -- -t AC-01', verified: false}], requirements: []} as unknown as GoalSpec;
     assert.equal(projectVerificationCommand(goalSpec, 'echo Verification gate passed'), 'npm run build && npm test',
       'web projects must pass a real build and test gate, not the workspace echo placeholder');
     const scoped = ensureProjectScaffoldScopes(goalSpec, {slices: [{executorKind: 'agent', assignedRole: 'worker',
@@ -37,6 +44,8 @@ async function run(): Promise<void> {
       versionNumber: 1, worktreePath: worktree, nodes: [], attempts: [], goalSpec});
     assert.equal(manifest.readmePath, 'README.md', 'approved PRD should be used when the agent did not write a README');
     assert.equal(manifest.startCommand, 'npm run dev', 'the development script should be offered as the launch command');
+    assert.equal(manifest.acResults[0]?.status, 'unverified',
+      'an AC must not pass before its explicit AC verification has run');
     assert.equal(manifest.previewPath, 'dist/index.html', 'the production build entry should be preferred over the source HTML entry');
     const previewHtml = manager.readSiteFile('run-test', '');
     const previewHtmlText = previewHtml?.content.toString('utf8') ?? '';
@@ -62,6 +71,15 @@ async function run(): Promise<void> {
       {id: 'AC-01', criterion: '番茄钟可以启动', status: 'failed', gateCommand: 'npm test -- -t AC-01', evidence: 'test failed'},
     ]);
     assert.equal(failedAcceptance.acResults[0]?.status, 'failed');
+    await assert.rejects(() => manager.updateAcceptanceResults('run-test', []), /一一对应/,
+      'acceptance updates must not omit a criterion');
+    await assert.rejects(() => manager.updateAcceptanceResults('run-test', [
+      {id: 'AC-01', criterion: '重复项', status: 'failed'},
+      {id: 'AC-01', criterion: '重复项', status: 'failed'},
+    ]), /一一对应/, 'acceptance updates must reject duplicate criterion IDs');
+    await assert.rejects(() => manager.updateAcceptanceResults('run-test', [
+      {id: 'AC-01', criterion: '番茄钟可以启动', status: 'passed'},
+    ]), /独立验收命令和非空执行证据/, 'a pass without command and evidence must be rejected');
     assert.throws(() => manager.buildZip('run-test'), /尚未全部通过/,
       'ZIP must remain blocked when any AC has failed');
     const updated = await manager.updateAcceptanceResults('run-test', [{id: 'AC-01', criterion: '番茄钟可以启动', status: 'passed', gateCommand: 'npm test -- -t AC-01', evidence: '1 test passed'}]);

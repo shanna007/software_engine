@@ -198,8 +198,10 @@ function buildAcResults(input: SnapshotProductInput, nodes: GraphNode[]): Produc
       if (node.status === 'failed' || attempt?.status === 'failed' ||
         attempt?.gatePassed === false) {
         status = 'failed';
-      } else if (node.status === 'succeeded' && attempt?.status === 'succeeded' &&
-        attempt.gatePassed === true) {
+      } else if (ac.verifyCommand?.trim() && node.gateCommand?.trim() === ac.verifyCommand.trim() &&
+        node.status === 'succeeded' && attempt?.status === 'succeeded' && attempt.gatePassed === true) {
+        // A generic module gate is not proof for every linked AC. Only an exact,
+        // AC-owned command can seed a passing result before the explicit verify action.
         status = 'passed';
       }
       return {node, attempt, status};
@@ -551,6 +553,19 @@ export class ProductManager {
     const directory = this.findRunProductDir(runId);
     if (!directory) throw new OrchestratorError('NOT_FOUND', '未找到该运行的产物记录', 404);
     const manifest = this.getManifest(runId);
+    const expectedIds = manifest.acResults.map(item => item.id);
+    const receivedIds = acResults.map(item => item.id);
+    if (new Set(receivedIds).size !== receivedIds.length ||
+        expectedIds.length !== receivedIds.length ||
+        expectedIds.some(id => !receivedIds.includes(id))) {
+      throw new OrchestratorError('VALIDATION_ERROR',
+        '验收结果必须与产品清单中的 AC 一一对应，不能遗漏、重复或新增验收项。', 400);
+    }
+    if (acResults.some(item => item.status === 'passed' &&
+        (!item.gateCommand?.trim() || !item.evidence?.trim()))) {
+      throw new OrchestratorError('VALIDATION_ERROR',
+        'AC 只有在提供独立验收命令和非空执行证据后才能标记为通过。', 400);
+    }
     const filesDir = this.getFilesDir(runId);
     const updated = {...manifest, acResults, generatedAt: new Date().toISOString()};
     const previewPath = await this.buildPreviewPage(filesDir, updated);

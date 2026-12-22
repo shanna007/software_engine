@@ -16,6 +16,7 @@ import {executeAgentCoder, getAgentCoderConfig, RunConcurrencyLimiter} from '../
 import {buildAgentTaskPrompt} from './agent-prompt.ts';
 import {selectProjectRepairNode} from './project-integrity.ts';
 import {ProductManager, type ProductAcResult} from './product-manager.ts';
+import {resolveAcceptanceVerificationCommand} from './acceptance-policy.ts';
 import {buildRehydrationCapsule} from '../core/cognitive.ts';
 import {renderUbiquitousLanguageSection} from '../core/ddd.ts';
 import {
@@ -365,15 +366,16 @@ export class WorkflowOrchestratorEngine {
       const linked = nodes.filter(node => node.id === ac.evidenceNodeId ||
         node.requirementRefs.includes(ac.id) || node.requirementRefs.includes(ac.code) ||
         (!!requirement && (node.requirementRefs.includes(requirement.id) || node.requirementRefs.includes(requirement.code))));
-      const command = ac.verifyCommand?.trim() || linked.find(node => node.gateCommand?.trim())?.gateCommand?.trim();
+      const command = resolveAcceptanceVerificationCommand(ac);
       const base = {id: ac.id, criterion: ac.label, nodeCode: linked.map(node => node.code).join(', ') || undefined, gateCommand: command || undefined};
       if (!command) {
         results.push({...base, status: 'unverified', evidence: '没有为该验收标准配置独立可执行的 verifyCommand，不能将其计为通过。请在需求/测试任务中补充对应 AC 测试命令。'});
         continue;
       }
       const outcome = await this.certifier.runShellGate(run, {gateCommand: command});
-      results.push({...base, status: outcome.passed ? 'passed' : 'failed',
-        evidence: `${outcome.summary}${outcome.output ? `\n${outcome.output.slice(0, 1200)}` : ''}`});
+      results.push({...base, status: outcome.passed && outcome.exitCode === 0 ? 'passed' : 'failed',
+        evidence: [`验收命令：${command}`, `退出码：${outcome.exitCode}`, outcome.summary,
+          outcome.output?.slice(0, 1200)].filter(Boolean).join('\n')});
     }
     return this.productManager.updateAcceptanceResults(runId, results);
   }

@@ -251,8 +251,8 @@
       "reason": "P7 工程蓝图强制要求同步更新设计生成测试夹具，覆盖 CLI 与服务工程的结构化蓝图输出。"
     },
     "workflow-orchestrator/src/engines/orchestrator.ts": {
-      "sha256": "0b5cdf50ed89c24b6590e47206b9eea54a529c14741825570f4a0a68abd9bb6e",
-      "reason": "保留批准需求、验收标准和中文提示；仅对原生执行节点缺少交付文件自动重试一次，记录纠正提示并累计用量，沿用取消信号且不修改人工门禁与暂停恢复语义。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；产物一键打开预览与AC横幅：快照时打包浏览器预览页、新增预览站点路由、产物面板加打开按钮。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
+      "sha256": "4a3113083a76cc19688a10288cefb5d81e60d40b764ef36fd588b8d48a37ff50",
+      "reason": "保留批准需求、验收标准和中文提示；仅对原生执行节点缺少交付文件自动重试一次，记录纠正提示并累计用量，沿用取消信号且不修改人工门禁与暂停恢复语义。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；产物一键打开预览与AC横幅：快照时打包浏览器预览页、新增预览站点路由、产物面板加打开按钮。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7：逐条 AC 验收仅执行 AC 自身 verifyCommand，不再借用模块级通用 gate；记录执行命令与退出码，缺少独立命令保持未验证。"
     },
     "requirements-engineering/src/demo.ts": {
       "sha256": "a898ccffb67d0d1a024631ca4b74d80037e5ddb317da169564c115f434239314",
@@ -493,8 +493,8 @@
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "workflow-orchestrator/src/engines/product-manager.ts": {
-      "sha256": "1d1539009f28e057636a13ed379b663ae360ed2291a46a855793f0f4a21ea831",
-      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
+      "sha256": "79960d7c9d5e9ab9bbc1f30a58adc2dddac0e43d00489838668a915455bce3ca",
+      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7：产物验收结果必须与清单 AC 精确一一对应；拒绝遗漏、重复及无独立命令/证据的通过状态；仅精确匹配 AC 命令的节点门禁可预置通过。"
     },
     "workflow-orchestrator/verify/agent-coder-bridge.verify.ts": {
       "sha256": "8210abe133e314ac034c82db0f726c303bf6dc15a726ec5df1b30338ceaf7377",
@@ -529,12 +529,16 @@
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7 Blueprint：验证蓝图项目在模块并行执行前创建独立 Scaffold 节点、严格文件范围与检查点依赖，并覆盖无蓝图旧流程兼容。"
     },
     "workflow-orchestrator/verify/product-delivery.verify.ts": {
-      "sha256": "7ab3df6e7c2a66747df4c73789aad0660505859343ca6fa71c7e57810e7665a3",
-      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
+      "sha256": "77f7c21769225e3c8ad144a88b1ab16e4c404a7be416845c90feb50a2c69c043",
+      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7：回归验证 AC 独立命令解析、空命令不通过、验收结果完整性和通过证据约束。"
     },
     "workflow-orchestrator/verify/project-integrity.verify.ts": {
       "sha256": "810e550ece4899b53fa690fd9cc95ec113b0076040bfb3392452e7ce79275f1a",
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
+    },
+    "workflow-orchestrator/src/engines/acceptance-policy.ts": {
+      "sha256": "2d128a485a1fb0fd704a55625187f9157258a2f85a0033c6d40eaeb109cce980",
+      "reason": "P7：集中定义 AC 专属验收命令解析策略，禁止复用模块级 gate 作为多条 AC 的通过证据。"
     }
   }
 }
