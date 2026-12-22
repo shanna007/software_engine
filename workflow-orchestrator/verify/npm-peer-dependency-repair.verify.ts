@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {repairNpmPeerDependencyConflict} from '../src/engines/npm-peer-dependency-repair.ts';
@@ -104,7 +104,7 @@ async function run(): Promise<void> {
         return {exitCode: 2, stdout: '', stderr: "error TS2688: Cannot find type definition file for '@testing-library/jest-dom'.", timedOut:false, durationMs:1};
       },
     } as unknown as ISandboxProcessRunner;
-    const missingTypeCertifier = new ExecutionCertifier(fakeStore, missingTypeRunner,
+    const missingTypeCertifier = new ExecutionCertifier({getConstitutionRule: () => ({blockedCommands: []})} as unknown as OrchestratorStore, missingTypeRunner,
       {} as unknown as IGitWorktreeManager, {} as unknown as ICapabilityHub);
     const missingTypeResult = await missingTypeCertifier.runShellGate(
       {worktreePath:root,verifyCommand:'npm run build'} as unknown as WorkflowRunRecord,
