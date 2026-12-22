@@ -351,7 +351,7 @@
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/engines/planner.ts": {
-      "sha256": "fc4323e3fb60b9fd3c92187706a5ea8f989c6d9be83f99d7bf58c913909d4a81",
+      "sha256": "e193bc9cd8ed497b7c12b4895c6f6536bbb63030ab1cb92c46031f7dc08c613b",
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。正式 PM 预规划复用 hybrid 和原工作流持久化，异步网络结束后返回同步提交步骤供交接事务使用。；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "workflow-orchestrator/src/sandbox/git-worktree.ts": {
