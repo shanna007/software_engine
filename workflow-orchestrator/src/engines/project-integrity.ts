@@ -4,7 +4,7 @@ import type {GraphNode, GoalSpec} from '../shared/types.ts';
 
 export interface ProjectIntegrityDiagnostic {
   readonly category: 'manifest_invalid' | 'manifest_missing' | 'entry_missing' | 'entry_undefined' |
-    'import_missing' | 'dependency_missing' | 'style_missing' | 'architecture_conflict';
+    'import_missing' | 'dependency_missing' | 'style_missing' | 'architecture_conflict' | 'design_token_missing';
   readonly path: string;
   readonly relatedPath?: string;
   readonly message: string;
@@ -212,6 +212,20 @@ export function inspectProjectStructure(
   }
 
   const files = listSourceFiles(root);
+  if (blueprint?.designSystem.colorTokens.length) {
+    const styles = files.filter(file => /\\.(?:css|scss|sass)$/i.test(file))
+      .map(file => readFileSync(join(root, file), 'utf8'));
+    for (const token of blueprint.designSystem.colorTokens) {
+      const tokenName = token.split(':', 1)[0]?.trim();
+      if (tokenName && !styles.some(source => source.includes(tokenName))) {
+        addDiagnostic(diagnostics, {
+          category: 'design_token_missing', path: 'engineeringBlueprint.designSystem.colorTokens',
+          relatedPath: tokenName,
+          message: `设计系统要求颜色 Token ${tokenName}，但 CSS/SCSS 样式文件中没有对应自定义属性声明。请在共享样式入口定义并让组件引用该 Token。`,
+        });
+      }
+    }
+  }
   const declared = new Set([
     ...Object.keys(manifest.dependencies ?? {}), ...Object.keys(manifest.devDependencies ?? {}),
     ...Object.keys(manifest.peerDependencies ?? {}), ...Object.keys(manifest.optionalDependencies ?? {}),
