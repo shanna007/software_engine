@@ -344,7 +344,7 @@ export class OrchestratorHttpServer {
     const queryToken = url.searchParams.get('token') ?? '';
     // Preview assets are requested by the browser without the original query
     // string. Accept a short-lived, path-scoped HttpOnly cookie set by /preview.
-    const isProductSite = /^\\/api\\/products\\/[^/]+\\/site(?:\\/|$)/.test(url.pathname);
+    const isProductSite = /^\/api\/products\/[^/]+\/site(?:\/|$)/.test(url.pathname);
     const cookieHeader = req.headers.cookie ?? '';
     const cookiePair = isProductSite
       ? cookieHeader.split(';').map(value => value.trim())
