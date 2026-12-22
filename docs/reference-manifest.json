@@ -251,7 +251,7 @@
       "reason": "P7 工程蓝图强制要求同步更新设计生成测试夹具，覆盖 CLI 与服务工程的结构化蓝图输出。"
     },
     "workflow-orchestrator/src/engines/orchestrator.ts": {
-      "sha256": "4a3113083a76cc19688a10288cefb5d81e60d40b764ef36fd588b8d48a37ff50",
+      "sha256": "9b84b5fe74effd0cb0c479a331396eef380ee62039a007c7a33ab28a84417003",
       "reason": "保留批准需求、验收标准和中文提示；仅对原生执行节点缺少交付文件自动重试一次，记录纠正提示并累计用量，沿用取消信号且不修改人工门禁与暂停恢复语义。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；产物一键打开预览与AC横幅：快照时打包浏览器预览页、新增预览站点路由、产物面板加打开按钮。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7：逐条 AC 验收仅执行 AC 自身 verifyCommand，不再借用模块级通用 gate；记录执行命令与退出码，缺少独立命令保持未验证。"
     },
     "requirements-engineering/src/demo.ts": {
@@ -493,7 +493,7 @@
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "workflow-orchestrator/src/engines/product-manager.ts": {
-      "sha256": "79960d7c9d5e9ab9bbc1f30a58adc2dddac0e43d00489838668a915455bce3ca",
+      "sha256": "70c819560c9db26057b807975d87150ac59aa90b20d86230d77f532d717a4246",
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7：产物验收结果必须与清单 AC 精确一一对应；拒绝遗漏、重复及无独立命令/证据的通过状态；仅精确匹配 AC 命令的节点门禁可预置通过。"
     },
     "workflow-orchestrator/verify/agent-coder-bridge.verify.ts": {
@@ -529,7 +529,7 @@
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7 Blueprint：验证蓝图项目在模块并行执行前创建独立 Scaffold 节点、严格文件范围与检查点依赖，并覆盖无蓝图旧流程兼容。"
     },
     "workflow-orchestrator/verify/product-delivery.verify.ts": {
-      "sha256": "77f7c21769225e3c8ad144a88b1ab16e4c404a7be416845c90feb50a2c69c043",
+      "sha256": "9d3b3911c8459317e57402fc06796fef9c068866fa65f1a6f2b707ad7aaec0aa",
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7：回归验证 AC 独立命令解析、空命令不通过、验收结果完整性和通过证据约束。"
     },
     "workflow-orchestrator/verify/project-integrity.verify.ts": {
@@ -537,7 +537,7 @@
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "workflow-orchestrator/src/engines/acceptance-policy.ts": {
-      "sha256": "2d128a485a1fb0fd704a55625187f9157258a2f85a0033c6d40eaeb109cce980",
+      "sha256": "a32efbe0889a885e63b5dfe6a85858d91ee283b18a2c817ed09fd480d62b4d21",
       "reason": "P7：集中定义 AC 专属验收命令解析策略，禁止复用模块级 gate 作为多条 AC 的通过证据。"
     }
   }
