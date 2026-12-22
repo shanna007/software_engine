@@ -467,6 +467,12 @@ function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFil
               </button>}
             </div>
             {manifest.startCommand ? <pre style={styles.code}>{manifest.startCommand}</pre> : <p style={styles.muted}>未提供启动命令，请参考 README 说明。</p>}
+            {manifest.startCommand?.startsWith('npm run dev') && <p style={{...styles.muted, lineHeight: 1.7}}>
+              <strong>运行提示：</strong>不要在文件管理器中直接双击根目录或 dist 目录下的 index.html。
+              根目录入口需要 Vite 编译 TSX，dist 入口也需要通过 HTTP 服务加载构建资源；直接使用 file:// 打开可能显示空白。
+              首次运行请在项目根目录执行 <code>npm install</code>，再执行 <code>npm run dev</code>，
+              并通过终端输出的本地地址访问。
+            </p>}
             {copyState === 'copied' && <span role="status" style={styles.muted}>命令已复制到剪贴板。</span>}
             {copyState === 'failed' && <span role="alert" style={styles.muted}>无法访问剪贴板，请手动选择并复制上方命令。</span>}
           </div>
