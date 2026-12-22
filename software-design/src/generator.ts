@@ -85,7 +85,7 @@ export class DesignGenerator {
               '对已有工程指出复用或修改的入口，仅以提供的源码清单和构建清单为证据；未知实现细节列待确认项。模块名称使用单行普通文本，不包含冒号或 Markdown 标记。',
               '必须生成 engineeringBlueprint：先判断产品类型与复杂度，再决定最小必要技术栈；简单静态网页允许 vanilla HTML/CSS/JS、无 package.json、无构建工具，禁止为了“工程完整”强加 React/Vite/TypeScript。只有需求明确需要组件化、复杂状态、路由、远程 API、持久化或多服务时才升级工程复杂度。',
               'engineeringBlueprint.files 是唯一目标文件清单，逐项列出路径、用途、是否必需、唯一 ownerModuleId 和 create/modify/reuse；必须与 modules[].files 完全一致，不允许同一文件多 Agent 写入。命令应与实际技术栈一致，不需要的命令填空字符串。',
-              'designSystem 必须具体可执行：给出视觉方向、颜色 token、字体层级、间距尺度、页面布局、核心组件、交互状态、响应式规则和可访问性要求。CLI/库等非视觉产品可说明不适用原因，相关列表留空。',
+              'designSystem 必须具体可执行：给出视觉方向、颜色 token、字体层级、间距尺度、页面布局、核心组件、交互状态、响应式规则和可访问性要求。颜色 Token 必须使用 CSS 自定义属性声明格式（如 --color-primary: #e76f51），所有界面模块引用同一组 Token。CLI/库等非视觉产品可说明不适用原因，相关列表留空。',
               'rules.must 与 rules.mustNot 写明所有 Agent 必须遵守和禁止擅自变更的工程约束。workflow template preset 是编排策略，不是 productType，不得混为一谈。',
               JSON.stringify(designBodySchema.json),
             ].join('\n'),
