@@ -20,7 +20,7 @@ import type {OrchestratorStore} from '../store/database.ts';
 
 function buildTypeScriptDiagnostics(output: string): string[] {
   const diagnostics: string[] = [];
-  const exportError = output.match(/Module ['"]([^'"]+)['"] declares ['"]([^'"]+)['"] locally, but it is not exported/i);
+  const exportError = output.match(/Module\\s+['\"]+([^'\"]+)['\"]+ declares\\s+['\"]+([^'\"]+)['\"]+ locally, but it is not exported/i);
   if (exportError) {
     diagnostics.push(
       `TypeScript 导出错误诊断：模块 ${exportError[1]} 内部声明或导入了 ${exportError[2]}，但没有从该模块导出。请检查报错文件的 import 语句与目标模块的 export 声明；若类型实际定义在其他模块，优先从真实定义模块导入，或在中间模块显式 re-export。不要重复定义同名类型。`,
