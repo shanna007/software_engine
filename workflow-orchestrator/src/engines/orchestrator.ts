@@ -14,6 +14,7 @@ import {existsSync, mkdirSync, readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {executeAgentCoder, getAgentCoderConfig, RunConcurrencyLimiter} from '../adapters/agent-coder.ts';
 import {buildAgentTaskPrompt} from './agent-prompt.ts';
+import {selectProjectRepairNode} from './project-integrity.ts';
 import {ProductManager, type ProductAcResult} from './product-manager.ts';
 import {buildRehydrationCapsule} from '../core/cognitive.ts';
 import {renderUbiquitousLanguageSection} from '../core/ddd.ts';
@@ -74,6 +75,7 @@ export class WorkflowOrchestratorEngine {
 
   private readonly activeAbortByRun = new Map<string, AbortController>();
   private readonly activeTaskCountByRun = new Map<string, number>();
+  private readonly finalizingProductRuns = new Set<string>();
   private readonly handlers: WorkflowHandler[] = [];
   private stopping = false;
   private readonly tasks = new Set<Promise<void>>();
@@ -476,18 +478,34 @@ export class WorkflowOrchestratorEngine {
       item.question.startsWith('已达到返工上限');
     if (item.nodeId && reworkLimitGateRetry &&
         (action === 'approve' || action === 'override')) {
-      // The intervention belongs to P3.RST, but the actual failure is the
-      // upstream P3.GATE. Grant exactly one additional recovery iteration.
-      const failedGates = this.store.listGraphNodes(run.id).filter(
-        node => node.kind === 'gate_shell' && node.status === 'failed',
+      // Grant exactly one additional recovery iteration. If the failure has
+      // source-level diagnostics, requeue its owning Phase 2 coder and only its
+      // downstream dependants; otherwise retain the existing shell-gate retry.
+      const nodes = this.store.listGraphNodes(run.id);
+      const integrityFailure = nodes.find(node => node.code === 'P2.INT' && node.status === 'failed');
+      const gateFailure = nodes.find(node => node.code === 'P3.GATE' && node.status === 'failed');
+      const gateOutput = gateFailure?.outputSummary ?? '';
+      const environmentFailure = /前置依赖安装失败|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|network timeout|registry.*unavailable/i.test(gateOutput);
+      const diagnosticOutput = integrityFailure?.outputSummary ??
+        (!environmentFailure ? gateOutput : '');
+      const repairTarget = diagnosticOutput
+        ? selectProjectRepairNode(nodes, diagnosticOutput)
+        : undefined;
+      const failedGates = nodes.filter(node =>
+        node.kind === 'gate_shell' && node.status === 'failed',
       );
       this.store.updateRun(run.id, {
         maxReworkIterations: run.maxReworkIterations + 1,
       });
-      for (const gate of failedGates) {
-        this.store.updateNodeState(gate.id, {
+      const retryNodeIds = repairTarget
+        ? computeRewindSet(nodes, this.store.listGraphEdges(run.id), repairTarget.id)
+        : new Set(failedGates.map(node => node.id));
+      for (const retryNodeId of retryNodeIds) {
+        this.store.updateNodeState(retryNodeId, {
           status: 'pending',
-          outputSummary: '人工授权一次额外门禁重试。',
+          outputSummary: repairTarget
+            ? `人工授权定向返工：${repairTarget.code}`
+            : '人工授权一次额外门禁重试。',
         });
       }
       this.store.updateNodeState(item.nodeId, {
@@ -500,8 +518,10 @@ export class WorkflowOrchestratorEngine {
         runId: run.id,
         category: 'checkpoint',
         author: 'Operator',
-        title: '人工授权一次额外门禁重试',
-        detail: `返工上限由 ${run.maxReworkIterations} 增至 ${run.maxReworkIterations + 1}；已重新排队 ${failedGates.map(node => node.code).join(', ') || '失败门禁'}。`,
+        title: repairTarget ? '人工授权一次额外定向代码返工' : '人工授权一次额外门禁重试',
+        detail: repairTarget
+          ? `返工上限由 ${run.maxReworkIterations} 增至 ${run.maxReworkIterations + 1}；责任任务 ${repairTarget.code} 已重新排队，并保留无关阶段交付物。`
+          : `返工上限由 ${run.maxReworkIterations} 增至 ${run.maxReworkIterations + 1}；已重新排队 ${failedGates.map(node => node.code).join(', ') || '失败门禁'}。`,
       });
     } else if (item.nodeId) {
       if (action === 'approve' || action === 'override') {
@@ -822,16 +842,12 @@ export class WorkflowOrchestratorEngine {
       if (runningCount === 0 && inFlight === 0) {
         const updatedRun = this.store.recountRunProgress(runId);
         if (doneNode?.status === 'succeeded') {
-          this.store.updateRun(runId, {
-            status: 'succeeded',
-            finishedAt: new Date().toISOString(),
-          });
-          void this.snapshotProduct(runId);
-          this.broadcast(
-            'run.status',
-            {workflowId: run.workflowId, runId},
-            {status: 'succeeded'},
-          );
+          // Product APIs must not observe a succeeded run before its immutable
+          // product snapshot exists. Keep the run in "running" while snapshotting.
+          if (!this.finalizingProductRuns.has(runId)) {
+            this.finalizingProductRuns.add(runId);
+            void this.finalizeSuccessfulRun(runId, run.workflowId);
+          }
         } else if (updatedRun.failedNodes > 0) {
           this.store.updateRun(runId, {
             status: 'failed',
@@ -1072,10 +1088,27 @@ export class WorkflowOrchestratorEngine {
         });
 
         const edges = this.store.listGraphEdges(runId);
+        const currentNodes = this.store.listGraphNodes(runId);
+        const integrityFailure = currentNodes.find(
+          item => item.code === 'P2.INT' && item.status === 'failed',
+        );
+        const buildFailure = currentNodes.find(
+          item => item.code === 'P3.GATE' && item.status === 'failed',
+        );
+        const buildOutput = buildFailure?.outputSummary ?? '';
+        const environmentFailure = /前置依赖安装失败|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|network timeout|registry.*unavailable/i.test(buildOutput);
+        const diagnosticOutput = integrityFailure?.outputSummary ??
+          (!environmentFailure ? buildOutput : '');
+        const repairTarget = diagnosticOutput
+          ? selectProjectRepairNode(currentNodes, diagnosticOutput)
+          : undefined;
         const loopEdge = edges.find(
           e => e.sourceNodeId === node.id && e.kind === 'loop',
         );
-        const targetNodeId =
+        // For structural integration failures, rewind only the responsible
+        // Phase 2 slice and its dependants. The latest P2 checkpoint preserves
+        // unrelated parallel deliverables and prevents loss of accepted work.
+        const targetNodeId = repairTarget?.id ??
           node.restoreTargetCheckpointId ?? loopEdge?.targetNodeId ?? node.id;
         const resetSet = computeRewindSet(
           this.store.listGraphNodes(runId),
@@ -1094,11 +1127,15 @@ export class WorkflowOrchestratorEngine {
             category: 'checkpoint',
             author: 'RecoveryController',
             title: `有界返工 #${run.reworkCount + 1} 已通过以下引用回退：${rewound.rescueRef}`,
-            detail: `已重置 ${resetSet.size} 个节点，起点为 ${node.code}`,
+            detail: (integrityFailure || buildFailure) && repairTarget
+              ? `项目诊断已定向路由至 ${repairTarget.code}（${repairTarget.title}）；保留其他并行切片，仅重置 ${resetSet.size} 个相关节点。`
+              : `已重置 ${resetSet.size} 个节点，起点为 ${node.code}`,
           });
         });
 
-        const summary = `已回退 ${resetSet.size} 个节点，使用恢复引用 ${rewound.rescueRef}`;
+        const summary = (integrityFailure || buildFailure) && repairTarget
+          ? `项目诊断定向返工：${repairTarget.code}；已保留无关阶段交付物，恢复引用 ${rewound.rescueRef}`
+          : `已回退 ${resetSet.size} 个节点，使用恢复引用 ${rewound.rescueRef}`;
         this.finishNodeSuccess(
           runId,
           run.workflowId,
@@ -1148,16 +1185,31 @@ export class WorkflowOrchestratorEngine {
       }
 
       if (node.kind === 'selfcheck') {
-        const res = await this.certifier.runSelfCheck(run, goalSpec);
-        this.finishNodeSuccess(
-          runId,
-          run.workflowId,
-          node,
-          attemptId,
-          startedAt,
-          res.summary,
-          res.sessionId,
-        );
+        const res = node.code === 'P2.INT'
+          ? this.certifier.runProjectIntegrityGate(run, goalSpec)
+          : await this.certifier.runSelfCheck(run, goalSpec);
+        if (res.passed) {
+          this.finishNodeSuccess(
+            runId,
+            run.workflowId,
+            node,
+            attemptId,
+            startedAt,
+            res.summary,
+            res.sessionId,
+          );
+        } else {
+          this.finishNodeFailure(
+            runId,
+            run.workflowId,
+            node,
+            attemptId,
+            startedAt,
+            res.exitCode,
+            res.errorMessage,
+            res.sessionId,
+          );
+        }
         return;
       }
 
@@ -1535,6 +1587,29 @@ export class WorkflowOrchestratorEngine {
     }
   }
 
+  private async finalizeSuccessfulRun(runId: string, workflowId: string): Promise<void> {
+    try {
+      await this.snapshotProduct(runId);
+      this.store.updateRun(runId, {
+        status: 'succeeded',
+        finishedAt: new Date().toISOString(),
+      });
+      this.broadcast('run.status', {workflowId, runId}, {status: 'succeeded'});
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.store.updateRun(runId, {
+        status: 'failed',
+        finishedAt: new Date().toISOString(),
+      });
+      this.appendProductAudit(workflowId, runId, '产物快照失败，运行未标记成功', message);
+      this.broadcast('run.status', {workflowId, runId}, {
+        status: 'failed', reason: 'product_snapshot_failed', errorMessage: message,
+      });
+    } finally {
+      this.finalizingProductRuns.delete(runId);
+    }
+  }
+
   private async snapshotProduct(runId: string): Promise<void> {
     const run = this.store.getRun(runId);
     if (!run.worktreePath || !existsSync(run.worktreePath)) return;
@@ -1556,6 +1631,7 @@ export class WorkflowOrchestratorEngine {
         workflow.id, runId, '产物快照失败',
         error instanceof Error ? error.message : String(error),
       );
+      throw error;
     }
   }
 
@@ -1886,6 +1962,10 @@ export class WorkflowOrchestratorEngine {
       readonly cachedTokens?: number;
       readonly outputTokens?: number;
     },
+    gateResult?: {
+      readonly gatePassed?: boolean | null;
+      readonly gateOutput?: string | null;
+    },
   ): void {
     const finishedAt = new Date().toISOString();
     const durationSec = Math.max(
@@ -1919,6 +1999,8 @@ export class WorkflowOrchestratorEngine {
       cachedTokens: metrics.cachedTokens,
       outputTokens: metrics.outputTokens,
       costUsd: metrics.costUsd,
+      gatePassed: gateResult?.gatePassed,
+      gateOutput: gateResult?.gateOutput,
       startedAt,
       finishedAt,
     });

@@ -94,6 +94,17 @@ function run(): void {
       'Every non-container node must carry a Planning Rationale',
     );
     assert.equal(imported.validation.valid, true);
+    const integrityNode = imported.nodes.find(n => n.code === 'P2.INT');
+    assert.equal(integrityNode?.kind, 'selfcheck');
+    assert.equal(integrityNode?.executorKind, 'control');
+    assert.ok(imported.edges.some(edge => edge.targetNodeId === integrityNode?.id &&
+      edge.kind === 'dep'), 'P2.INT must run after the Phase 2 integration checkpoint');
+    assert.ok(imported.edges.some(edge => edge.sourceNodeId === integrityNode?.id &&
+      edge.kind === 'pass' && imported.nodes.find(n => n.id === edge.targetNodeId)?.code === 'P3.GATE'),
+    'P3.GATE must be blocked until project structure preflight passes');
+    assert.ok(imported.edges.some(edge => edge.sourceNodeId === integrityNode?.id &&
+      edge.kind === 'fail' && imported.nodes.find(n => n.id === edge.targetNodeId)?.code === 'P3.RST'),
+    'project structure failures must enter bounded targeted recovery');
     const gateNode = imported.nodes.find(n => n.code === 'P3.GATE');
     const selfCheckNode = imported.nodes.find(n => n.code === 'P3.SC');
     assert.equal(gateNode?.capabilityId, 'tool:shell');

@@ -13,6 +13,8 @@ import type {
   ISandboxProcessRunner,
 } from '../sandbox/contracts.ts';
 import {parseFailClosedAuditJson} from '../shared/validation.ts';
+import {formatProjectIntegrityDiagnostics, inspectProjectStructure} from './project-integrity.ts';
+import {repairNpmPeerDependencyConflict} from './npm-peer-dependency-repair.ts';
 import type {GoalSpec, GraphNode, WorkflowRunRecord} from '../shared/types.ts';
 import type {OrchestratorStore} from '../store/database.ts';
 
@@ -30,6 +32,56 @@ function buildTypeScriptDiagnostics(output: string): string[] {
     );
   }
   return diagnostics;
+}
+
+
+const NPM_INSTALL_COMMAND = 'npm install --include=dev --no-audit --no-fund';
+
+async function recoverNpmPeerConflicts(
+  runner: ISandboxProcessRunner,
+  worktreePath: string,
+  initial: Awaited<ReturnType<ISandboxProcessRunner['runCommandString']>>,
+  blocked: readonly string[],
+  signal?: AbortSignal,
+): Promise<{
+  install: Awaited<ReturnType<ISandboxProcessRunner['runCommandString']>>;
+  output: string;
+}> {
+  let install = initial;
+  const output: string[] = [];
+  let repairs = 0;
+  const maxRepairs = 3;
+
+  while (install.exitCode !== 0 && !install.timedOut && repairs < maxRepairs) {
+    const repair = repairNpmPeerDependencyConflict(
+      worktreePath,
+      `${install.stdout}\n${install.stderr}`,
+    );
+    if (!repair.detected) break;
+    output.push(`[npm-peer-repair] ${repair.reason}`);
+    if (!repair.repaired) break;
+
+    repairs += 1;
+    output.push(`依赖冲突自动修复（${repairs}/${maxRepairs}）：重新执行 ${NPM_INSTALL_COMMAND}`);
+    install = await runner.runCommandString(
+      NPM_INSTALL_COMMAND,
+      worktreePath,
+      300_000,
+      blocked,
+      signal,
+    );
+    output.push([
+      `依赖重试退出码：${install.exitCode}`,
+      install.stdout,
+      install.stderr,
+    ].filter(Boolean).join('\n'));
+  }
+
+  if (repairs === maxRepairs && install.exitCode !== 0 && !install.timedOut &&
+      /ERESOLVE/i.test(`${install.stdout}\n${install.stderr}`)) {
+    output.push('已达到单次门禁最多 3 次 peer dependency 自动修复上限；保留失败状态，不绕过 npm 依赖解析。');
+  }
+  return {install, output: output.join('\n\n')};
 }
 
 export interface NodeCertifyOutcome {
@@ -197,6 +249,11 @@ export class ExecutionCertifier {
         ].filter(Boolean).join('\n');
         install = fallback;
       }
+      const peerRecovery = await recoverNpmPeerConflicts(
+        this.runner, run.worktreePath, install, blocked, signal,
+      );
+      install = peerRecovery.install;
+      dependencyOutput = [dependencyOutput, peerRecovery.output].filter(Boolean).join('\n\n');
       setupOutput = [setupOutput, dependencyOutput].filter(Boolean).join('\n\n');
       if (install.exitCode !== 0 || install.timedOut) {
         const output = setupOutput;
@@ -299,6 +356,11 @@ export class ExecutionCertifier {
         ].filter(Boolean).join('\n');
         install = fallback;
       }
+      const peerRecovery = await recoverNpmPeerConflicts(
+        this.runner, run.worktreePath, install, blocked, signal,
+      );
+      install = peerRecovery.install;
+      repairOutput = [repairOutput, peerRecovery.output].filter(Boolean).join('\n\n');
       setupOutput = repairOutput;
       if (install.exitCode === 0 && !install.timedOut) {
         res = await this.runner.runCommandString(
@@ -337,6 +399,26 @@ export class ExecutionCertifier {
       errorMessage: passed
         ? ''
         : `门禁命令：${cmd}\n工作目录：${run.worktreePath}\n退出码：${res.exitCode}${res.timedOut ? '\n原因：命令执行超时或被取消' : ''}\n${output.slice(-12000) || '进程未返回 stdout/stderr；请检查命令是否存在、执行权限和工作目录。'}`,
+      sessionId: null,
+    };
+  }
+
+  runProjectIntegrityGate(
+    run: WorkflowRunRecord,
+    goalSpec: GoalSpec,
+  ): NodeCertifyOutcome {
+    const diagnostics = inspectProjectStructure(run.worktreePath, goalSpec);
+    const output = diagnostics.length > 0
+      ? formatProjectIntegrityDiagnostics(diagnostics)
+      : '项目结构预检通过：未发现 HTML 入口缺失、本地模块导入断裂、样式文件缺失或 package.json 直接依赖声明缺失。';
+    return {
+      passed: diagnostics.length === 0,
+      exitCode: diagnostics.length === 0 ? 0 : 1,
+      summary: diagnostics.length === 0
+        ? output
+        : `项目整合预检发现 ${diagnostics.length} 个问题，已生成可路由诊断。`,
+      errorMessage: diagnostics.length === 0 ? '' : output,
+      output,
       sessionId: null,
     };
   }

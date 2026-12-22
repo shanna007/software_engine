@@ -30,9 +30,16 @@ async function waitForRunCondition(
     await new Promise(resolve => setTimeout(resolve, 60));
   }
   const last = getDetail();
-  throw new Error(
+  const unfinished = last.nodes
+    .filter(node => ['pending', 'running', 'waiting_human', 'failed'].includes(node.status))
+    .map(node => `${node.code}[${node.status}; attempt=${node.attemptCount}]${node.outputSummary ? `: ${node.outputSummary.slice(0, 180)}` : ''}`);
+  const recentAudit = last.recentAudit.slice(0, 8)
+    .map(item => `${item.title}: ${item.detail.slice(0, 160)}`);
+  throw new Error([
     `Timed out waiting for run state (status=${last.run.status}, completed=${last.run.completedNodes}/${last.run.totalNodes}, failed=${last.run.failedNodes})`,
-  );
+    `Unfinished nodes: ${unfinished.join(' | ') || '(none)'}`,
+    `Recent audit: ${recentAudit.join(' | ') || '(none)'}`,
+  ].join('\\n'));
 }
 
 async function run(): Promise<void> {
