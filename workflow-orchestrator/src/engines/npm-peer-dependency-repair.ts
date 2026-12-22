@@ -18,7 +18,7 @@ interface PeerConflict {
 }
 
 const PEER_CONFLICT_PATTERN =
-  /(?:^|\\s)peer\\s+(@[^/\\s]+\\/[^@\\s]+|[^@\\s]+)@(?:"([^"]+)"|'([^']+)'|([^\\s]+))\\s+from\\s+(@[^/\\s]+\\/[^@\\s]+|[^@\\s]+)@([^\\s]+)/i;
+  /(?:^|\s)peer\s+(@[^/\s]+\/[^@\s]+|[^@\s]+)@(?:"([^"]+)"|'([^']+)'|([^\s]+))\s+from\s+(@[^/\s]+\/[^@\s]+|[^@\s]+)@([^\s]+)/i;
 
 function parsePeerConflict(output: string): PeerConflict | null {
   const matches = [...output.matchAll(new RegExp(PEER_CONFLICT_PATTERN.source, 'gim'))];
@@ -29,7 +29,7 @@ function parsePeerConflict(output: string): PeerConflict | null {
     const peerOwner = match[5];
     if (!packageName || !requiredRange || !peerOwner) continue;
     const conflict = {packageName, requiredRange: requiredRange.trim(), peerOwner};
-    conflicts.set(packageName + '\\u0000' + conflict.requiredRange, conflict);
+    conflicts.set(packageName + '\u0000' + conflict.requiredRange, conflict);
   }
   return conflicts.size === 1 ? [...conflicts.values()][0]! : null;
 }
@@ -38,9 +38,9 @@ function parsePeerConflict(output: string): PeerConflict | null {
 // URLs, git/workspace protocols, unions and wildcard ranges need human/agent
 // judgment and must never be copied from untrusted npm output into a manifest.
 function isSafePeerRange(range: string): boolean {
-  const tokens = range.trim().split(/\\s+/);
+  const tokens = range.trim().split(/\s+/);
   return tokens.length > 0 && tokens.every(token =>
-    /^(?:\\^|~|>=|>|<=|<|=)?v?\\d+(?:\\.\\d+|\\.x|\\.X|\\.\\*){0,2}$/.test(token),
+    /^(?:\^|~|>=|>|<=|<|=)?v?\d+(?:\.\d+|\.x|\.X|\.\*){0,2}$/.test(token),
   );
 }
 
@@ -54,7 +54,7 @@ export function repairNpmPeerDependencyConflict(
   worktreePath: string,
   output: string,
 ): NpmPeerRepairResult {
-  if (!/npm\\s+error\\s+code\\s+ERESOLVE|ERESOLVE\\s+unable\\s+to\\s+resolve/i.test(output)) {
+  if (!/npm\s+error\s+code\s+ERESOLVE|ERESOLVE\s+unable\s+to\s+resolve/i.test(output)) {
     return {detected: false, repaired: false, reason: '未检测到 npm ERESOLVE。'};
   }
 
@@ -116,7 +116,7 @@ export function repairNpmPeerDependencyConflict(
   const declaration = declarations[0]!;
   const previousRange = declaration.values[conflict.packageName];
   if (typeof previousRange !== 'string' ||
-      !/^(?:\\^|~|>=|>|<=|<|=)?v?\\d+(?:\\.\\d+|\\.x|\\.X|\\.\\*){0,2}(?:\\s+(?:\\^|~|>=|>|<=|<|=)?v?\\d+(?:\\.\\d+|\\.x|\\.X|\\.\\*){0,2})*$/.test(previousRange.trim())) {
+      !/^(?:\^|~|>=|>|<=|<|=)?v?\d+(?:\.\d+|\.x|\.X|\.\*){0,2}(?:\s+(?:\^|~|>=|>|<=|<|=)?v?\d+(?:\.\d+|\.x|\.X|\.\*){0,2})*$/.test(previousRange.trim())) {
     return {
       detected: true,
       repaired: false,
@@ -139,7 +139,7 @@ export function repairNpmPeerDependencyConflict(
   }
 
   declaration.values[conflict.packageName] = conflict.requiredRange;
-  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\\n', 'utf8');
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
   return {
     detected: true,
     repaired: true,
