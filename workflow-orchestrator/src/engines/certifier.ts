@@ -277,7 +277,9 @@ export class ExecutionCertifier {
     );
     // A partially populated node_modules can still miss type packages. If
     // TypeScript reports missing type definitions, repair once from the lockfile.
-    if (isNpmProject && !setupOutput && res.exitCode !== 0 &&
+    // Do not gate this on setupOutput: tsconfig bootstrap diagnostics are unrelated
+    // and must not suppress the dependency-repair path.
+    if (isNpmProject && res.exitCode !== 0 &&
         /TS2688|Cannot find module/.test(`${res.stdout}\n${res.stderr}`)) {
       const installCommand = existsSync(join(run.worktreePath, 'package-lock.json'))
         ? 'npm ci --include=dev --no-audit --no-fund'
