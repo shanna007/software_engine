@@ -219,8 +219,8 @@
       "reason": "按实际角色与能力给任务着色，联动图例、分配矩阵和节点定位；独立页面布局适配。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/core/pm-planner.ts": {
-      "sha256": "dd6324d41ec353d51042c0ab287f704005c0dd266b651512f1dc698ddfb8ea83",
-      "reason": "D 导出任务输入输出、依赖、验证、人工门禁和分批执行顺序；Mermaid 使用无冲突 ID 与转义标签。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
+      "sha256": "18a05aeb3a9dc2f342b215bc1defb17210c1350c515eb4500ae07e77d5f525bb",
+      "reason": "D 导出任务输入输出、依赖、验证、人工门禁和分批执行顺序；Mermaid 使用无冲突 ID 与转义标签。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7 Blueprint：增加显式 P1.SCAFFOLD 节点，按蓝图 required/create 文件范围执行，并在 P1.CKPT 前完成。"
     },
     "workflow-orchestrator/verify/planner-and-validator.verify.ts": {
       "sha256": "baca5ab0740dfc0f529f5fad14cd75524f6d482e3e8d96ecc1a56773715584e6",
@@ -525,8 +525,8 @@
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "workflow-orchestrator/verify/pm-blueprint.verify.ts": {
-      "sha256": "63b24ad7e0f47411db342758991d22f368657411f43c121e12ea1b457dc6aa9d",
-      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
+      "sha256": "5c3b8b5c1bda0e4314a4c375a306b70a79de3d18809af97c4a71372c6d524ca4",
+      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7 Blueprint：验证蓝图项目在模块并行执行前创建独立 Scaffold 节点、严格文件范围与检查点依赖，并覆盖无蓝图旧流程兼容。"
     },
     "workflow-orchestrator/verify/product-delivery.verify.ts": {
       "sha256": "7ab3df6e7c2a66747df4c73789aad0660505859343ca6fa71c7e57810e7665a3",
