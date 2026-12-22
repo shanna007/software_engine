@@ -24,6 +24,25 @@ export const designCheckSchema = object({
 });
 export type DesignCheck = Validated<typeof designCheckSchema>;
 const designChecksSchema = array(designCheckSchema, 0, 100);
+export const engineeringBlueprintSchema = object({
+  productType: choice('static_web', 'lightweight_app', 'complex_web', 'fullstack_app', 'cli_tool', 'library', 'automation', 'desktop_app', 'mobile_app', 'unknown'),
+  complexity: choice('simple', 'moderate', 'complex'), rationale: text,
+  architecture: object({
+    frontendFramework: choice('none', 'vanilla_html_css_js', 'react', 'vue', 'svelte'),
+    backendFramework: choice('none', 'node', 'python', 'java', 'go', 'dotnet', 'rust', 'other'),
+    database: choice('none', 'sqlite', 'postgresql', 'mysql', 'mongodb', 'other'),
+    buildTool: choice('none', 'vite', 'webpack', 'other'),
+    packageManager: choice('none', 'npm', 'pnpm', 'yarn', 'other'),
+    runtime: choice('browser', 'node', 'python', 'desktop', 'mobile', 'mixed'),
+    startCommand: string(500, 0), buildCommand: string(500, 0), testCommand: string(500, 0),
+  }),
+  files: array(object({path: string(512), purpose: text, required: boolean, ownerModuleId: identifier,
+    action: choice('create', 'modify', 'reuse')}), 1, 200),
+  designSystem: object({visualDirection: text, colorTokens: texts, typography: texts, spacing: texts, layout: text,
+    components: texts, interactionStates: texts, responsiveRules: texts, accessibility: texts}),
+  rules: object({must: texts, mustNot: texts}),
+});
+export type EngineeringBlueprint = Validated<typeof engineeringBlueprintSchema>;
 const baseDesignBodySchema = object({
   schemaVersion: integer(1, 1), title: string(160), goal: text,
   inputs: array(text, 1, 100), outputs: array(text, 1, 100),
@@ -46,17 +65,23 @@ const baseDesignBodySchema = object({
   }), 1, 100),
   unresolved: array(object({id: identifier, question: text, owner: string(160), requirementIds: refs, blocking: boolean}), 0, 100),
 });
-export type DesignBody = Validated<typeof baseDesignBodySchema> & {designChecks?: DesignCheck[]};
+export type DesignBody = Validated<typeof baseDesignBodySchema> & {designChecks?: DesignCheck[]; engineeringBlueprint?: EngineeringBlueprint};
 /** Optional extension: old frozen bodies keep their exact representation and digest. */
 export const designBodySchema = {
   json: {...baseDesignBodySchema.json, properties: {
     ...(baseDesignBodySchema.json as {properties: Record<string, unknown>}).properties,
     designChecks: designChecksSchema.json,
+    engineeringBlueprint: engineeringBlueprintSchema.json,
   }},
   parse(value: unknown, path = '$'): DesignBody {
-    if (value && typeof value === 'object' && !Array.isArray(value) && Object.hasOwn(value, 'designChecks')) {
-      const {designChecks, ...base} = value as Record<string, unknown>;
-      return {...baseDesignBodySchema.parse(base, path), designChecks: designChecksSchema.parse(designChecks, `${path}.designChecks`)};
+    if (value && typeof value === 'object' && !Array.isArray(value) &&
+        (Object.hasOwn(value, 'designChecks') || Object.hasOwn(value, 'engineeringBlueprint'))) {
+      const {designChecks, engineeringBlueprint, ...base} = value as Record<string, unknown>;
+      return {
+        ...baseDesignBodySchema.parse(base, path),
+        ...(designChecks !== undefined ? {designChecks: designChecksSchema.parse(designChecks, `${path}.designChecks`)} : {}),
+        ...(engineeringBlueprint !== undefined ? {engineeringBlueprint: engineeringBlueprintSchema.parse(engineeringBlueprint, `${path}.engineeringBlueprint`)} : {}),
+      };
     }
     return baseDesignBodySchema.parse(value, path);
   },
