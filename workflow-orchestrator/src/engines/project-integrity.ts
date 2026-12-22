@@ -367,10 +367,10 @@ function scopeMatches(scope: string, path: string): boolean {
   return false;
 }
 
-export function selectProjectRepairNode(
+export function selectProjectRepairNodes(
   nodes: readonly GraphNode[],
   diagnosticOutput: string,
-): GraphNode | undefined {
+): GraphNode[] {
   const paths = new Set<string>();
   for (const line of diagnosticOutput.split('\n')) {
     const marker = line.match(/\[PROJECT_INTEGRITY\]\s+(\{.*\})/);
@@ -400,10 +400,18 @@ export function selectProjectRepairNode(
     const matching = node.fileScope.filter(scope => [...paths].some(path => scopeMatches(scope, path)));
     return {node, score: matching.reduce((best, scope) => Math.max(best, scope.length), 0)};
   }).filter(item => item.score > 0).sort((a, b) => b.score - a.score);
-  if (scored.length > 0) return scored[0]!.node;
-  return candidates.find(node => node.fileScope.some(scope =>
-    ['package.json', 'index.html', 'src/main.ts', 'src/main.tsx'].includes(scope))) ??
-    candidates.find(node => /integrat|scaffold|frontend|前端|脚手架|集成/i.test(
-      [node.title, node.assignedRole, node.planningRationale].join(' '))) ??
-    candidates[0];
+  if (scored.length > 0) return scored.map(item => item.node);
+  const fallback = candidates.filter(node => node.fileScope.some(scope =>
+    ['package.json', 'index.html', 'src/main.ts', 'src/main.tsx'].includes(scope)));
+  if (fallback.length > 0) return fallback;
+  const integration = candidates.filter(node => /integrat|scaffold|frontend|前端|脚手架|集成/i.test(
+    [node.title, node.assignedRole, node.planningRationale].join(' ')));
+  return integration.length > 0 ? integration : candidates;
+}
+
+/** Backward-compatible single-owner selector for callers that need one node. */
+export function selectProjectRepairNode(
+  nodes: readonly GraphNode[], diagnosticOutput: string,
+): GraphNode | undefined {
+  return selectProjectRepairNodes(nodes, diagnosticOutput)[0];
 }

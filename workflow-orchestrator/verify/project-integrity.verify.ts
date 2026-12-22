@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync, mkdirSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {formatProjectIntegrityDiagnostics, inspectProjectStructure, selectProjectRepairNode} from '../src/engines/project-integrity.ts';
+import {formatProjectIntegrityDiagnostics, inspectProjectStructure, selectProjectRepairNode, selectProjectRepairNodes} from '../src/engines/project-integrity.ts';
 import type {GoalSpec, GraphNode} from '../src/shared/types.ts';
 
 function makeNode(code: string, fileScope: string[]): GraphNode {
@@ -56,6 +56,14 @@ async function run(): Promise<void> {
     assert.equal(selectProjectRepairNode(nodes,
       "src/core/timer.ts(12,3): error TS2339: Property 'start' does not exist.")?.code,
     'P2.LOGIC', 'core logic compiler failures must route to the core module owner');
+    const multiOwnerNodes = [...nodes, makeNode('P2.TEST', ['tests/**'])];
+    const multiOwnerOutput = [
+      '[PROJECT_INTEGRITY] {"category":"style_missing","path":"src/main.tsx","relatedPath":"./index.css","message":"missing css"}',
+      '[PROJECT_INTEGRITY] {"category":"dependency_missing","path":"tests/setup.ts","relatedPath":"@testing-library/jest-dom","message":"missing test dependency"}',
+    ].join('\\n');
+    assert.deepEqual(selectProjectRepairNodes(multiOwnerNodes, multiOwnerOutput).map(node => node.code).sort(),
+      ['P2.TEST', 'P2.UI'],
+      'one integrity report must route every independent diagnostic to its file owner in a single repair iteration');
 
     writeFileSync(join(root, 'index.html'),
       '<!doctype html><html><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>');

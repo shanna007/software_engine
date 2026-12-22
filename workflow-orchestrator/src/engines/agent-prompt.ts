@@ -203,6 +203,9 @@ function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): st
     '项目级交付约束（优先级高于一般编码便利性）：',
     '最终交付必须是可安装、可启动、可测试的完整工程，而不是孤立源码片段。先检查工作区现状；缺失的工程配置和入口文件必须创建，不能假设用户会自行补齐。',
     '必须提供 README.md，说明技术栈、目录结构、环境要求、安装、启动、构建、测试和常见问题；必须提供 .gitignore；不得提交真实密钥，使用 .env.example 展示配置项。',
+    '提交前必须核对所有源码 import、CSS import、tsconfig compilerOptions.types、测试 setupFiles/setupFilesAfterEnv 与 package.json：每个外部包都必须声明在正确的 dependencies/devDependencies/peerDependencies 中；测试专用包（例如 @testing-library/jest-dom）应声明为 devDependency。package.json、现有锁文件（package-lock.json / pnpm-lock.yaml / yarn.lock）必须使用同一包管理器并保持一致；不得只补 import 或 tsconfig types 而遗漏依赖清单，也不得直接安装 latest。',
+    '每个本地 CSS/SCSS/Sass 导入都必须对应真实存在的文件（例如 src/main.tsx 中的 import \'./index.css\' 必须有 src/index.css）；缺失时创建有实际基础样式和设计 Token 的文件，若确实不需要该样式则删除对应 import。禁止留下悬空样式引用。',
+    '修复 PROJECT_INTEGRITY 时必须逐条处理报告中的所有诊断，不得只修复第一条；跨文件问题要同时更新每个责任文件、依赖清单和锁文件，随后重新执行完整性检查、build 与 test。'
   ];
   if (isWeb) lines.push(
     '网页前端必须包含 package.json（声明真实依赖及 dev/build/test/start 脚本）、index.html、TypeScript 配置、vite.config.ts（选择 Vite 时必须提供）或对应构建工具配置、src/main.ts 或 src/main.tsx、应用入口组件、样式文件，以及可运行的测试。',

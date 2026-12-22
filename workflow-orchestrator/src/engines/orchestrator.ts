@@ -14,7 +14,7 @@ import {existsSync, mkdirSync, readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {executeAgentCoder, getAgentCoderConfig, RunConcurrencyLimiter} from '../adapters/agent-coder.ts';
 import {buildAgentTaskPrompt} from './agent-prompt.ts';
-import {selectProjectRepairNode} from './project-integrity.ts';
+import {selectProjectRepairNodes} from './project-integrity.ts';
 import {ProductManager, type ProductAcResult} from './product-manager.ts';
 import {resolveAcceptanceVerificationCommand} from './acceptance-policy.ts';
 import {buildRehydrationCapsule} from '../core/cognitive.ts';
@@ -490,23 +490,25 @@ export class WorkflowOrchestratorEngine {
       const environmentFailure = /前置依赖安装失败|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|network timeout|registry.*unavailable/i.test(gateOutput);
       const diagnosticOutput = integrityFailure?.outputSummary ??
         (!environmentFailure ? gateOutput : '');
-      const repairTarget = diagnosticOutput
-        ? selectProjectRepairNode(nodes, diagnosticOutput)
-        : undefined;
+      const repairTargets = diagnosticOutput
+        ? selectProjectRepairNodes(nodes, diagnosticOutput)
+        : [];
       const failedGates = nodes.filter(node =>
         node.kind === 'gate_shell' && node.status === 'failed',
       );
       this.store.updateRun(run.id, {
         maxReworkIterations: run.maxReworkIterations + 1,
       });
-      const retryNodeIds = repairTarget
-        ? computeRewindSet(nodes, this.store.listGraphEdges(run.id), repairTarget.id)
+      const edges = this.store.listGraphEdges(run.id);
+      const retryNodeIds = repairTargets.length > 0
+        ? new Set(repairTargets.flatMap(target =>
+          [...computeRewindSet(nodes, edges, target.id)]))
         : new Set(failedGates.map(node => node.id));
       for (const retryNodeId of retryNodeIds) {
         this.store.updateNodeState(retryNodeId, {
           status: 'pending',
-          outputSummary: repairTarget
-            ? `人工授权定向返工：${repairTarget.code}`
+          outputSummary: repairTargets.length > 0
+            ? `人工授权多文件定向返工：${repairTargets.map(target => target.code).join(', ')}`
             : '人工授权一次额外门禁重试。',
         });
       }
@@ -520,9 +522,9 @@ export class WorkflowOrchestratorEngine {
         runId: run.id,
         category: 'checkpoint',
         author: 'Operator',
-        title: repairTarget ? '人工授权一次额外定向代码返工' : '人工授权一次额外门禁重试',
-        detail: repairTarget
-          ? `返工上限由 ${run.maxReworkIterations} 增至 ${run.maxReworkIterations + 1}；责任任务 ${repairTarget.code} 已重新排队，并保留无关阶段交付物。`
+        title: repairTargets.length > 0 ? '人工授权一次多文件定向代码返工' : '人工授权一次额外门禁重试',
+        detail: repairTargets.length > 0
+          ? `返工上限由 ${run.maxReworkIterations} 增至 ${run.maxReworkIterations + 1}；责任任务 ${repairTargets.map(target => target.code).join(', ')} 已重新排队，并保留无关阶段交付物。`
           : `返工上限由 ${run.maxReworkIterations} 增至 ${run.maxReworkIterations + 1}；已重新排队 ${failedGates.map(node => node.code).join(', ') || '失败门禁'}。`,
       });
     } else if (item.nodeId) {
@@ -1101,22 +1103,19 @@ export class WorkflowOrchestratorEngine {
         const environmentFailure = /前置依赖安装失败|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|network timeout|registry.*unavailable/i.test(buildOutput);
         const diagnosticOutput = integrityFailure?.outputSummary ??
           (!environmentFailure ? buildOutput : '');
-        const repairTarget = diagnosticOutput
-          ? selectProjectRepairNode(currentNodes, diagnosticOutput)
-          : undefined;
+        const repairTargets = diagnosticOutput
+          ? selectProjectRepairNodes(currentNodes, diagnosticOutput)
+          : [];
         const loopEdge = edges.find(
           e => e.sourceNodeId === node.id && e.kind === 'loop',
         );
-        // For structural integration failures, rewind only the responsible
-        // Phase 2 slice and its dependants. The latest P2 checkpoint preserves
-        // unrelated parallel deliverables and prevents loss of accepted work.
-        const targetNodeId = repairTarget?.id ??
-          node.restoreTargetCheckpointId ?? loopEdge?.targetNodeId ?? node.id;
-        const resetSet = computeRewindSet(
-          this.store.listGraphNodes(runId),
-          edges,
-          targetNodeId,
-        );
+        // A single integrity report can span several independently-owned files.
+        // Rewind every matching owner slice in one bounded iteration.
+        const targetNodeIds = repairTargets.length > 0
+          ? repairTargets.map(target => target.id)
+          : [node.restoreTargetCheckpointId ?? loopEdge?.targetNodeId ?? node.id];
+        const resetSet = new Set(targetNodeIds.flatMap(targetNodeId =>
+          [...computeRewindSet(this.store.listGraphNodes(runId), edges, targetNodeId)]));
 
         this.store.savepoint(() => {
           for (const id of resetSet) {
@@ -1129,14 +1128,14 @@ export class WorkflowOrchestratorEngine {
             category: 'checkpoint',
             author: 'RecoveryController',
             title: `有界返工 #${run.reworkCount + 1} 已通过以下引用回退：${rewound.rescueRef}`,
-            detail: (integrityFailure || buildFailure) && repairTarget
-              ? `项目诊断已定向路由至 ${repairTarget.code}（${repairTarget.title}）；保留其他并行切片，仅重置 ${resetSet.size} 个相关节点。`
+            detail: (integrityFailure || buildFailure) && repairTargets.length > 0
+              ? `项目诊断已定向路由至 ${repairTargets.map(target => target.code).join(', ')}；保留其他并行切片，仅重置 ${resetSet.size} 个相关节点。`
               : `已重置 ${resetSet.size} 个节点，起点为 ${node.code}`,
           });
         });
 
-        const summary = (integrityFailure || buildFailure) && repairTarget
-          ? `项目诊断定向返工：${repairTarget.code}；已保留无关阶段交付物，恢复引用 ${rewound.rescueRef}`
+        const summary = (integrityFailure || buildFailure) && repairTargets.length > 0
+          ? `项目诊断多文件定向返工：${repairTargets.map(target => target.code).join(', ')}；已保留无关阶段交付物，恢复引用 ${rewound.rescueRef}`
           : `已回退 ${resetSet.size} 个节点，使用恢复引用 ${rewound.rescueRef}`;
         this.finishNodeSuccess(
           runId,
