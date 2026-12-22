@@ -30,6 +30,18 @@ try {
   } as unknown as GoalSpec;
   const diagnostics = inspectProjectStructure(root, goal);
   assert.deepEqual(diagnostics, [], 'static HTML/CSS/JS must not require package.json, Vite or module scripts');
+  const tokenGoal = {
+    ...goal,
+    engineeringBlueprint: {
+      ...goal.engineeringBlueprint,
+      designSystem: {...goal.engineeringBlueprint!.designSystem, colorTokens: ['--color-primary: #e76f51']},
+    },
+  } as GoalSpec;
+  assert.ok(inspectProjectStructure(root, tokenGoal).some(d => d.category === 'design_token_missing'),
+    'missing CSS custom properties must fail the design-system integrity check');
+  writeFileSync(join(root, 'css/style.css'), ':root { --color-primary: #e76f51; } body { margin: 0; }');
+  assert.deepEqual(inspectProjectStructure(root, tokenGoal), [],
+    'declared design-system tokens must be present in a shared stylesheet');
 } finally {
   rmSync(root, {recursive: true, force: true});
 }
