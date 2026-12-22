@@ -424,6 +424,41 @@ function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFil
             <span>{manifest.fileCount} 个文件 · {formatBytes(manifest.totalBytes)}</span>
             {manifest.workflowCode && <span>工作流：{manifest.workflowCode}</span>}
           </div>
+          {!acceptancePassed && <section
+            role="status"
+            aria-live="polite"
+            style={{...styles.box, display: 'grid', gap: 10, borderColor: 'var(--border-strong)', background: 'var(--bg-muted)'}}
+          >
+            <div style={{...styles.row, justifyContent: 'space-between'}}>
+              <strong>产品暂不可下载：需要先完成逐条 AC 验收</strong>
+              <span style={{fontWeight: 700, color: 'var(--text-primary)'}}>
+                {manifest.acResults.length > 0
+                  ? `已通过 ${manifest.acResults.filter(item => item.status === 'passed').length}/${manifest.acResults.length}`
+                  : '尚无 AC'}
+              </span>
+            </div>
+            {manifest.acResults.length > 0
+              ? <p style={styles.muted}>
+                  下载 ZIP 前，必须让全部 {manifest.acResults.length} 条验收标准逐条通过。
+                  当前失败 {manifest.acResults.filter(item => item.status === 'failed').length} 条，
+                  未核验 {manifest.acResults.filter(item => item.status === 'unverified').length} 条。
+                  请进入「逐条 AC 验收结果」执行验收；未通过项可安排返工，修复后重新验收。
+                </p>
+              : <p style={styles.muted}>
+                  当前需求没有定义验收标准（AC），无法确认产品达到交付条件。
+                  请返回需求基线补充可观察、可执行的 AC，再重新生成产品。
+                </p>}
+            {manifest.acResults.length > 0 && <button
+              type="button"
+              className="btn btn-primary"
+              style={{...styles.button, justifySelf: 'start'}}
+              onClick={() => setTab('acceptance')}
+            >前往逐条 AC 验收</button>}
+          </section>}
+          {acceptancePassed && <p role="status" style={{...styles.box, margin: 0, color: 'var(--green)'}}>
+            全部 {manifest.acResults.length} 条 AC 已逐条通过，可以下载 ZIP 并交付产品。
+          </p>}
+
           <div style={{...styles.box, display: 'grid', gap: 10, background: 'var(--bg-muted)'}}>
             <div style={{...styles.row, justifyContent: 'space-between'}}>
               <strong>启动命令</strong>
