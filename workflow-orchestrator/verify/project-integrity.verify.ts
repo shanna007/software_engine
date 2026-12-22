@@ -60,7 +60,7 @@ async function run(): Promise<void> {
     const multiOwnerOutput = [
       '[PROJECT_INTEGRITY] {"category":"style_missing","path":"src/main.tsx","relatedPath":"./index.css","message":"missing css"}',
       '[PROJECT_INTEGRITY] {"category":"dependency_missing","path":"tests/setup.ts","relatedPath":"@testing-library/jest-dom","message":"missing test dependency"}',
-    ].join('\\n');
+    ].join(String.fromCharCode(10));
     assert.deepEqual(selectProjectRepairNodes(multiOwnerNodes, multiOwnerOutput).map(node => node.code).sort(),
       ['P2.TEST', 'P2.UI'],
       'one integrity report must route every independent diagnostic to its file owner in a single repair iteration');

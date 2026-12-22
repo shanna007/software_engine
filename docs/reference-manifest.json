@@ -533,7 +533,7 @@
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7：回归验证 AC 独立命令解析、空命令不通过、验收结果完整性和通过证据约束。"
     },
     "workflow-orchestrator/verify/project-integrity.verify.ts": {
-      "sha256": "0e0fa31b6ec083a4bdf79382693193e5bef04fbd465fa8b76e9208ad6312922b",
+      "sha256": "8108b27dcbf17e6d6d596d367c630a44348a1fcdeb7fd86727a15d65558d26d2",
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7.1：完整性报告按文件范围同时路由所有责任模块；多诊断问题在一次返工中合并修复，避免反复只处理首个文件。"
     },
     "workflow-orchestrator/src/engines/acceptance-policy.ts": {
