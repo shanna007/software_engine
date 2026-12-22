@@ -481,11 +481,11 @@
       "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。"
     },
     "workflow-orchestrator/verify/project-integrity-blueprint.verify.ts": {
-      "sha256": "ad6bda224c188770625b93cb216866312d0524b549f046e94b85f0eaf4a6eec3",
+      "sha256": "c41e514562cd5abf241385da41fe9a8f7cf667dc3f81e64fd3986cd1732b7a02",
       "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。"
     },
     "workflow-orchestrator/verify/npm-peer-dependency-repair.verify.ts": {
-      "sha256": "13bbd53916cc7d43e14746a19e1da7e3889b23c5cab23ac7c7215decfdcc8a9d",
+      "sha256": "501a6ea5201eae203919e337b165b675d7e652df90723d68b59705a44157062c",
       "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。"
     }
   }
