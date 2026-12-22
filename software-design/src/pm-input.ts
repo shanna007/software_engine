@@ -44,6 +44,7 @@ export function projectConfirmedDesign(snapshot: DesignRevision, expectedHash: s
   const modules = new Map(body.modules.map(m => [m.id, m.name]));
   const goalSpec: PmGoalInput = {
     rawMarkdown: snapshot.reviewMarkdown, title: body.title, goal: body.goal,
+    ...(body.engineeringBlueprint ? {engineeringBlueprint: structuredClone(body.engineeringBlueprint)} : {}),
     requirementsBaseline: {id, projectId, revision, sha256},
     inputs: [...body.inputs], outputs: [...body.outputs], constraints: [...body.constraints], domainRules: [...body.dataRules],
     assumptions: [
