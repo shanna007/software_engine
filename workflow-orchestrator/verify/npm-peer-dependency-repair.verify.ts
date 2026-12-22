@@ -3,6 +3,11 @@ import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {repairNpmPeerDependencyConflict} from '../src/engines/npm-peer-dependency-repair.ts';
+import {ExecutionCertifier} from '../src/engines/certifier.ts';
+import type {ICapabilityHub} from '../src/adapters/contracts.ts';
+import type {IGitWorktreeManager, ISandboxProcessRunner} from '../src/sandbox/contracts.ts';
+import type {WorkflowRunRecord} from '../src/shared/types.ts';
+import type {OrchestratorStore} from '../src/store/database.ts';
 
 const conflictOutput = [
   'npm error code ERESOLVE',
@@ -21,7 +26,7 @@ function readManifest(root: string): Record<string, any> {
   return JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as Record<string, any>;
 }
 
-function run(): void {
+async function run(): Promise<void> {
   const root = mkdtempSync(join(tmpdir(), 'npm-peer-repair-'));
   try {
     writeManifest(root, {
@@ -83,6 +88,53 @@ function run(): void {
     const nonEresolve = repairNpmPeerDependencyConflict(root, 'npm error code ECONNRESET');
     assert.equal(nonEresolve.detected, false);
     assert.equal(nonEresolve.repaired, false);
+
+    // Exercise the actual deterministic gate recovery path without network access.
+    writeManifest(root, {
+      name: 'pomodoro-single-page',
+      devDependencies: {
+        '@testing-library/dom': '^9.3.4',
+        '@testing-library/jest-dom': '^6.4.8',
+      },
+    });
+    const commands: string[] = [];
+    const fakeRunner = {
+      runCommandString: async (commandLine: string) => {
+        commands.push(commandLine);
+        const failedInstall = commands.length === 1;
+        return {
+          exitCode: failedInstall ? 1 : 0,
+          stdout: failedInstall ? '' : 'deterministic command passed',
+          stderr: failedInstall ? conflictOutput : '',
+          timedOut: false,
+          durationMs: 10,
+        };
+      },
+    } as unknown as ISandboxProcessRunner;
+    const fakeStore = {
+      getConstitutionRule: () => ({blockedCommands: []}),
+    } as unknown as OrchestratorStore;
+    const certifier = new ExecutionCertifier(
+      fakeStore,
+      fakeRunner,
+      {} as IGitWorktreeManager,
+      {} as ICapabilityHub,
+    );
+    const gateResult = await certifier.runShellGate(
+      {
+        worktreePath: root,
+        verifyCommand: 'npm run build && npm test',
+      } as WorkflowRunRecord,
+      {gateCommand: 'npm run build && npm test'},
+    );
+    assert.equal(gateResult.passed, true);
+    assert.deepEqual(commands, [
+      'npm install --include=dev --no-audit --no-fund',
+      'npm install --include=dev --no-audit --no-fund',
+      'npm run build && npm test',
+    ]);
+    assert.match(gateResult.output ?? '', /npm-peer-repair/);
+    assert.equal(readManifest(root).devDependencies['@testing-library/dom'], '>=10 <11');
 
     console.log('Bounded npm peer dependency repair checks passed.');
   } finally {
