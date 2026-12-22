@@ -286,7 +286,7 @@ export class ExecutionCertifier {
       if (undeclaredTypes.length > 0) {
         setupOutput = ['发现 tsconfig 类型引用未在 package.json 声明；停止无效重装，避免安装不兼容的 latest 版本。',
           formatProjectIntegrityDiagnostics(undeclaredTypes),
-          '请由编码 Agent 修正 package.json/锁文件或 tsconfig.json 后重试。'].join('\\n');
+          '请由编码 Agent 修正 package.json/锁文件或 tsconfig.json 后重试。'].join('\n');
       } else {
       const installCommand = existsSync(join(run.worktreePath, 'package-lock.json'))
         ? 'npm ci --include=dev --no-audit --no-fund'
