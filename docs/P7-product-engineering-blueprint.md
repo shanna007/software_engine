@@ -38,7 +38,7 @@ For non-visual products, design-system fields can be empty with an explicit not-
 3. The confirmed-design projection preserves module IDs. The blueprint is passed into GoalSpec without regenerating or guessing IDs.
 4. PM emits one task slice per confirmed module when a blueprint exists. Each slice carries its module ID, exact owned file paths and all associated requirement references. The worker concurrency limit controls simultaneous execution, not the number of design modules.
 5. Every task prompt receives the same authoritative blueprint. Agents may not change framework, file ownership, public contracts or design tokens independently.
-6. Scaffold creates only the minimum structure required by the blueprint. Frontend, backend, persistence, tester and integrator roles follow the same file and interface contracts.
+6. A dedicated `P1.SCAFFOLD` task runs after shared-contract planning (and any configured human approval) but before `P1.CKPT`. It creates only required blueprint files marked `action=create`; the checkpoint commits that skeleton before any `P2` module worker is forked. Existing files marked `modify` or `reuse` are not recreated. Frontend, backend, persistence, tester and integrator roles follow the same file and interface contracts.
 7. Project-integrity checks verify required files, entry points, imports, dependencies and declared CSS color tokens.
 8. Acceptance remains fail-closed: every AC needs a passing result and evidence before the product can be downloaded. UI acceptance should use a real browser when available; if it cannot be run, the relevant AC remains unverified and must not be reported as passed.
 

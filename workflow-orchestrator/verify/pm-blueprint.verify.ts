@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {buildStructuralPmSlices, resolveWorkflowCustomization} from '../src/core/pm-planner.ts';
+import {buildStructuralPmSlices, planCustomizableTwinGraph, resolveWorkflowCustomization} from '../src/core/pm-planner.ts';
 import {validateStrictPmOutput} from '../src/engines/pm-agent.ts';
 import type {GoalSpec} from '../src/shared/types.ts';
 
@@ -47,6 +47,37 @@ assert.deepEqual(slices.map(s => s.fileScope), [
   ['index.html', 'css/style.css'], ['js/timer.js'], ['js/storage.js'],
 ]);
 assert.deepEqual(slices.map(s => s.requirementRefs), [['FR-01'], ['FR-02'], ['FR-03']]);
+const graph = planCustomizableTwinGraph({
+  scopeId: 'wf-p7',
+  goalSpec: goal,
+  capabilities: [],
+  healthProfiles: [],
+  permissionTier: 'supervised',
+  verifyCommand: 'echo ok',
+});
+const scaffold = graph.nodes.find(node => node.code === 'P1.SCAFFOLD');
+const scaffoldCheckpoint = graph.nodes.find(node => node.code === 'P1.CKPT');
+assert.ok(scaffold, 'a blueprint with required create files must receive an explicit scaffold node');
+assert.ok(scaffoldCheckpoint, 'the scaffold must be committed at the P1 checkpoint');
+assert.deepEqual(scaffold.fileScope, ['index.html', 'css/style.css', 'js/timer.js', 'js/storage.js'],
+  'scaffold scope must contain only required files marked create in the blueprint');
+assert.ok(graph.edges.some(edge => edge.sourceNodeId === scaffold.id && edge.targetNodeId === scaffoldCheckpoint.id),
+  'P1.CKPT must wait for scaffold completion before module workers fork');
+assert.equal(scaffold.executorKind, 'agent');
+assert.equal(scaffold.kind, 'task');
+
+const legacyGoal = {...goal, engineeringBlueprint: undefined} as unknown as GoalSpec;
+const legacyGraph = planCustomizableTwinGraph({
+  scopeId: 'wf-legacy',
+  goalSpec: legacyGoal,
+  capabilities: [],
+  healthProfiles: [],
+  permissionTier: 'supervised',
+  verifyCommand: 'echo ok',
+});
+assert.ok(!legacyGraph.nodes.some(node => node.code === 'P1.SCAFFOLD'),
+  'legacy workflows without a blueprint must retain their previous graph shape');
+
 
 const modelOutput = {narrative: '每个设计模块独立实现', slices: slices.map(s => ({
   moduleId: s.moduleId, title: s.title, layer: s.layer, fileScope: [...s.fileScope],

@@ -315,9 +315,12 @@ export function planCustomizableTwinGraph(input: {
 
   const p1Top = 20;
   const p1Width = 840;
-  const p1Height = 174;
-  const p1CkptY = p1Top + p1Height + 54; // 248
-  const p2Top = p1CkptY + 68 + 72; // 388
+  const scaffoldFiles = goalSpec.engineeringBlueprint?.files
+    .filter(file => file.required && file.action === 'create')
+    .map(file => file.path) ?? [];
+  const p1Height = scaffoldFiles.length > 0 ? 264 : 174;
+  const p1CkptY = p1Top + p1Height + 54;
+  const p2Top = p1CkptY + 68 + 72;
   const p2Width = Math.max(840, 24 + slices.length * 272);
   const p2Height = 424;
   const p2CkptY = p2Top + p2Height + 50; // 862
@@ -582,6 +585,58 @@ export function planCustomizableTwinGraph(input: {
       conditionExpr: null,
     });
     phase1ExitId = p1GateId;
+  }
+
+  // A confirmed blueprint gets a deterministic scaffold task before the first
+  // module worker is forked. It runs after contract approval and is committed by
+  // P1.CKPT, so every parallel module starts from the same runnable skeleton.
+  if (scaffoldFiles.length > 0) {
+    const scaffoldId = makeNodeId('p1scaffold');
+    nodes.push({
+      id: scaffoldId,
+      scopeId,
+      code: 'P1.SCAFFOLD',
+      parentWbsId: p1ContainerId,
+      containerNodeId: p1ContainerId,
+      phaseId: p1ContainerId,
+      phaseTitle: '阶段 1 · 设计规格与契约计划',
+      depth: 1,
+      kind: 'task',
+      executorKind: 'agent',
+      capabilityId: workerCap,
+      assignedRole: 'worker',
+      assignedModel: null,
+      title: '按工程蓝图初始化最小骨架',
+      description: '严格按已确认 Product Engineering Blueprint 创建 required=true 且 action=create 的文件及必要目录；只建立最小可运行骨架，不实现业务功能、不增加蓝图外文件或依赖。',
+      planningRationale: '先确定入口、配置和目录结构，再创建 P1.CKPT；所有并行模块从同一脚手架基线分叉，避免各 Agent 重复生成或采用不同工程模板。',
+      requirementRefs: allReqCodes,
+      inputContract: '已验证的共享契约与 Product Engineering Blueprint',
+      outputContract: '与蓝图一致的最小工程骨架、文件清单及初始化结果',
+      fileScope: scaffoldFiles,
+      gateCommand: null,
+      branchCondition: null,
+      status: 'pending',
+      attemptCount: 0,
+      maxAttempts: 2,
+      collapsed: false,
+      positionX: 336,
+      positionY: p1Top + 154,
+      width: 212,
+      height: 72,
+      outputSummary: '',
+      restoreTargetCheckpointId: null,
+      updatedAt: now,
+    });
+    edges.push({
+      id: makeNodeId('edge'),
+      scopeId,
+      sourceNodeId: phase1ExitId,
+      targetNodeId: scaffoldId,
+      kind: 'dep',
+      label: 'scaffold',
+      conditionExpr: null,
+    });
+    phase1ExitId = scaffoldId;
   }
 
   // Explicit Inter-Phase Checkpoint 1 (between Phase 1 & Phase 2)
