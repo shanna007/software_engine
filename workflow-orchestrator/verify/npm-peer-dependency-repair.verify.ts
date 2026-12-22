@@ -93,6 +93,26 @@ async function run(): Promise<void> {
     assert.equal(majorConflict.repaired, false, 'must not auto-upgrade Vitest 2 to 5');
     assert.match(majorConflict.reason, /禁止跨主版本升级/);
     assert.equal((readManifest(root).devDependencies as Record<string, unknown>).vitest, '^2.1.9');
+    writeManifest(root, {name:'missing-types',devDependencies:{vitest:'^2.1.9'}});
+    writeFileSync(join(root, 'tsconfig.json'), JSON.stringify({compilerOptions:{types:['vitest/globals','@testing-library/jest-dom']}}));
+    writeFileSync(join(root, 'index.html'), '<html><body></body></html>');
+    const repairCommands: string[] = [];
+    const missingTypeRunner = {
+      runCommandString: async (commandLine: string) => {
+        repairCommands.push(commandLine);
+        return {exitCode: 2, stdout: '', stderr: "error TS2688: Cannot find type definition file for '@testing-library/jest-dom'.", timedOut:false, durationMs:1};
+      },
+    } as unknown as ISandboxProcessRunner;
+    const missingTypeCertifier = new ExecutionCertifier(fakeStore, missingTypeRunner,
+      {} as unknown as IGitWorktreeManager, {} as unknown as ICapabilityHub);
+    const missingTypeResult = await missingTypeCertifier.runShellGate(
+      {worktreePath:root,verifyCommand:'npm run build'} as unknown as WorkflowRunRecord,
+      {gateCommand:'npm run build'});
+    assert.equal(missingTypeResult.passed, false);
+    assert.deepEqual(repairCommands, ['npm run build'],
+      'an undeclared tsconfig type must be reported, not retried with npm ci/install');
+    assert.match(missingTypeResult.output ?? '', /未在 package.json 声明/);
+
     const nonEresolve = repairNpmPeerDependencyConflict(root, 'npm error code ECONNRESET');
     assert.equal(nonEresolve.detected, false);
     assert.equal(nonEresolve.repaired, false);
