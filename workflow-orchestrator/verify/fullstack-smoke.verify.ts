@@ -127,9 +127,9 @@ async function run(): Promise<void> {
       {redirect: 'manual'},
     );
     assert.equal(previewRedirect.status, 302);
-    assert.match(previewRedirect.headers.get('location') ?? '', /\\/site\\/$/);
+    assert.ok((previewRedirect.headers.get('location') ?? '').endsWith('/site/'));
     const previewCookie = previewRedirect.headers.get('set-cookie')?.split(';', 1)[0] ?? '';
-    assert.match(previewCookie, /^orch_preview_token=/);
+    assert.ok(previewCookie.startsWith('orch_preview_token='));
     const unauthenticatedSite = await fetch(
       `${runtime.baseUrl}/api/products/${encodeURIComponent(startedRun.run.id)}/site/missing.js`,
     );
