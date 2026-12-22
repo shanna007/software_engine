@@ -120,6 +120,27 @@ async function run(): Promise<void> {
     }
     assert.equal(finalRun.run.status, 'succeeded');
 
+    // Preview assets do not carry the original query token. The preview redirect
+    // must establish a path-scoped cookie that authorizes subsequent site requests.
+    const previewRedirect = await fetch(
+      `${runtime.baseUrl}/api/products/${encodeURIComponent(startedRun.run.id)}/preview?token=${encodeURIComponent(runtime.sessionToken)}`,
+      {redirect: 'manual'},
+    );
+    assert.equal(previewRedirect.status, 302);
+    assert.match(previewRedirect.headers.get('location') ?? '', /\\/site\\/$/);
+    const previewCookie = previewRedirect.headers.get('set-cookie')?.split(';', 1)[0] ?? '';
+    assert.match(previewCookie, /^orch_preview_token=/);
+    const unauthenticatedSite = await fetch(
+      `${runtime.baseUrl}/api/products/${encodeURIComponent(startedRun.run.id)}/site/missing.js`,
+    );
+    assert.equal(unauthenticatedSite.status, 401);
+    const cookieSite = await fetch(
+      `${runtime.baseUrl}/api/products/${encodeURIComponent(startedRun.run.id)}/site/missing.js`,
+      {headers: {Cookie: previewCookie}},
+    );
+    assert.equal(cookieSite.status, 404,
+      'a valid preview cookie should pass auth and reach product-site lookup');
+
     const searchResp = await fetch(
       `${runtime.baseUrl}/api/evidence/search?q=${encodeURIComponent('已合成交付工件')}`,
       {headers},
