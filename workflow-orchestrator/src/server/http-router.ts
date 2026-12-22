@@ -342,7 +342,20 @@ export class OrchestratorHttpServer {
       ? authHeader.slice(7).trim()
       : '';
     const queryToken = url.searchParams.get('token') ?? '';
-    const presented = bearer || queryToken;
+    // Preview assets are requested by the browser without the original query
+    // string. Accept a short-lived, path-scoped HttpOnly cookie set by /preview.
+    const isProductSite = /^\\/api\\/products\\/[^/]+\\/site(?:\\/|$)/.test(url.pathname);
+    const cookieHeader = req.headers.cookie ?? '';
+    const cookiePair = isProductSite
+      ? cookieHeader.split(';').map(value => value.trim())
+        .find(value => value.startsWith('orch_preview_token='))
+      : undefined;
+    let previewCookie = '';
+    if (cookiePair) {
+      try {previewCookie = decodeURIComponent(cookiePair.slice('orch_preview_token='.length));}
+      catch {previewCookie = '';}
+    }
+    const presented = bearer || queryToken || previewCookie;
     return presented.length > 0 && constantTimeMatch(presented, this.token);
   }
 
@@ -502,7 +515,8 @@ export class OrchestratorHttpServer {
         const runId = decodeURIComponent(previewMatch[1]!);
         const token = url.searchParams.get('token') ?? '';
         res.writeHead(302, {
-          Location: `/api/products/${encodeURIComponent(runId)}/site/?token=${encodeURIComponent(token)}`,
+          Location: `/api/products/${encodeURIComponent(runId)}/site/`,
+          'Set-Cookie': `orch_preview_token=${encodeURIComponent(token)}; Path=/api/products/${encodeURIComponent(runId)}/site/; HttpOnly; SameSite=Strict; Max-Age=3600`,
         });
         res.end();
         return;
