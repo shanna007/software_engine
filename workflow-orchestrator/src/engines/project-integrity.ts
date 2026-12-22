@@ -147,6 +147,8 @@ function inspectTypeScriptConfig(root: string, declared: ReadonlySet<string>, di
     if (typeof value !== 'string') { addDiagnostic(diagnostics, {category: 'config_invalid',
       path: relative(root, item.path).replace(/\\/g, '/'), relatedPath: 'compilerOptions.typeRoots',
       message: 'compilerOptions.typeRoots 必须是字符串数组。'}); continue; }
+    // node_modules type roots are populated by the later locked install; do not flag them before bootstrap.
+    if (value.split(/[\\/]/).includes('node_modules')) continue;
     const absolute = resolve(item.path, '..', value), rel = relative(resolve(root), absolute);
     if (rel === '..' || rel.startsWith('..' + sep) || !existsSync(absolute) || !lstatSync(absolute).isDirectory()) {
       addDiagnostic(diagnostics, {category: 'config_invalid', path: relative(root, item.path).replace(/\\/g, '/'),
