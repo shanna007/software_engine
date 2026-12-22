@@ -461,7 +461,7 @@
       "reason": "真实编码执行桥：新增 headless 编码执行器、并发限制、超时取消和健康探测。"
     },
     "workflow-orchestrator/src/engines/agent-prompt.ts": {
-      "sha256": "f484b490059f4a58fb8b4b94859f735996a7f925555df46a8cfd5b2a19006fa5",
+      "sha256": "2ac08057acc31a0d1f1280e2fe1bce3edc462bbe1ba8973e191249010f265c94",
       "reason": "真实编码执行桥：新增内嵌完整角色定义、任务契约、需求与失败反馈的自包含提示词。"
     },
     "workflow-orchestrator/src/engines/product-manager.ts": {
