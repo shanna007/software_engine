@@ -31,7 +31,22 @@ function bodyFor(input: DesignInputDraft): DesignBody {
     dataRules: ['按换行拆分，trim 后长度为零的行不计入'], constraints: [...r.constraints], quality: [],
     decisions: [{id: 'separate-count', decision: '分离入口与纯计数逻辑', rationale: '便于命令和服务复用及自动化验证', alternatives: ['全部写在入口中'], requirementIds: [r.id], evidence: [r.id]}],
     assumptions: [], trace: [{requirementId: r.id, moduleIds: ['entry', 'counter'], acceptance: r.acceptance.map(a => ({acceptanceId: a.id,
-      method: `准备夹具：${a.given}；${a.when}，对输出及退出码断言`, expectedEvidence: a.then}))}], unresolved: []};
+      method: `准备夹具：${a.given}；${a.when}，对输出及退出码断言`, expectedEvidence: a.then}))}], unresolved: [],
+    engineeringBlueprint: {
+      productType: 'cli_tool', complexity: 'simple', rationale: '覆盖 CLI 与现有 Node 服务两种设计生成场景。',
+      architecture: {frontendFramework: 'none', backendFramework: 'node', database: 'none', buildTool: 'none',
+        packageManager: 'npm', runtime: 'node', startCommand: existing ? 'npm start' : 'node src/cli.ts',
+        buildCommand: 'npm run build', testCommand: 'npm test'},
+      files: [
+        {path: existing ? 'src/service.ts' : 'src/cli.ts', purpose: '命令或服务入口', required: true,
+          ownerModuleId: 'entry', action: existing ? 'modify' : 'create'},
+        {path: 'src/count.ts', purpose: '非空行计数逻辑', required: true, ownerModuleId: 'counter', action: 'create'},
+      ],
+      designSystem: {visualDirection: '终端命令行工具', colorTokens: [], typography: [], spacing: [],
+        layout: '命令行标准输入输出，无图形界面', components: [], interactionStates: [],
+        responsiveRules: [], accessibility: []},
+      rules: {must: ['保持输入输出契约'], mustNot: ['不得新增未声明的工程文件']},
+    }};
 }
 
 test('reference validation locates AC gaps, NFR coverage, unsafe paths, overlapping writes, assumptions and dependency failures', () => {
