@@ -343,8 +343,8 @@
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/engines/certifier.ts": {
-      "sha256": "6c2888049a1ac9ece0ff1d89c441995b93ccde40bebdc1239a4f4f71e489712e",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；P7：TypeScript 缺失类型依赖修复不再被 tsconfig 自动补齐的诊断文本抑制；仍要求依赖恢复成功后重跑真实门禁。；P7.1：未声明 tsconfig 类型依赖时停止无效重装并输出诊断。；P7.1：未声明 tsconfig 类型依赖时停止无效重装并输出诊断。"
+      "sha256": "cdd1dc5f7148676b82bb6e3c13678a76ab7a1bbe65c8522a2f865423e04ca18b",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；P7：TypeScript 缺失类型依赖修复不再被 tsconfig 自动补齐的诊断文本抑制；仍要求依赖恢复成功后重跑真实门禁。；P7.1：未声明 tsconfig 类型依赖时停止无效重装并输出诊断。"
     },
     "workflow-orchestrator/src/engines/dreaming.ts": {
       "sha256": "5acab5b191e7ca36c8f9baee8feec2ca142b3b9f190724474b2db4949d0e74e8",
@@ -477,7 +477,7 @@
       "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。"
     },
     "workflow-orchestrator/src/engines/npm-peer-dependency-repair.ts": {
-      "sha256": "ebc27571abe100e945c9e9d1a0c0b6e1ea18b633ae48d5783125ff8316fec051",
+      "sha256": "f50dbc861a2baa583484b23b0f0918ac42920ffbf906cd3ee88a9d5618bf8007",
       "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。"
     },
     "workflow-orchestrator/verify/project-integrity-blueprint.verify.ts": {
@@ -485,7 +485,7 @@
       "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。"
     },
     "workflow-orchestrator/verify/npm-peer-dependency-repair.verify.ts": {
-      "sha256": "ab72b7a33a7d219bd5a31a8d0fc9ab9b224bdaa79e07f26237a44d7a802a234b",
+      "sha256": "13bbd53916cc7d43e14746a19e1da7e3889b23c5cab23ac7c7215decfdcc8a9d",
       "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。"
     }
   }
