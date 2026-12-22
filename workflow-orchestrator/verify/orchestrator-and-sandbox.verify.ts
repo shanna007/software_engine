@@ -19,7 +19,9 @@ import {OrchestratorStore} from '../src/store/database.ts';
 async function waitForRunCondition(
   getDetail: () => RunDetailSnapshot,
   predicate: (d: RunDetailSnapshot) => boolean,
-  timeoutMs = 15_000,
+  // This integration gate creates and rewinds real Git worktrees; Windows Defender,
+  // filesystem indexing and slower CI runners can make checkpoint commits exceed 15s.
+  timeoutMs = 60_000,
 ): Promise<RunDetailSnapshot> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
