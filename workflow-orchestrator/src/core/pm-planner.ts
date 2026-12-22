@@ -105,7 +105,11 @@ export function buildStructuralPmSlices(input: {
       ? goalSpec.modules
       : synthesizeFallbackModules(goalSpec);
 
-  const mergedModules = compactModulesToCap(modules, capLimit);
+  // A blueprint assigns every file to one stable module owner. Never merge these
+  // modules to satisfy the parallel-worker limit: concurrency is a scheduler
+  // concern, while task count and file ownership are part of the design contract.
+  const blueprint = goalSpec.engineeringBlueprint;
+  const plannedModules = blueprint ? [...modules] : compactModulesToCap(modules, capLimit);
   const termsHint =
     domainTerms && domainTerms.length > 0
       ? `遵循领域驱动设计规范术语（${domainTerms
@@ -115,17 +119,22 @@ export function buildStructuralPmSlices(input: {
       : '保持模块接口强类型约束，并隔离模块边界。';
 
   const usedScopes = new Set<string>();
-  return mergedModules.map((mod, idx) => {
-    const scope = deduplicateScope(
-      mod.artifacts,
-      `src/${slugifyModule(mod.name, idx + 1)}/**`,
-      usedScopes,
-    );
+  return plannedModules.map((mod, idx) => {
+    const ownedBlueprintFiles = blueprint && mod.id
+      ? blueprint.files.filter(file => file.ownerModuleId === mod.id).map(file => file.path)
+      : [];
+    const scope = blueprint
+      ? ownedBlueprintFiles
+      : deduplicateScope(
+          mod.artifacts,
+          `src/${slugifyModule(mod.name, idx + 1)}/**`,
+          usedScopes,
+        );
     const reqRefs =
       mod.relatedFrCodes.length > 0
         ? mod.relatedFrCodes
         : goalSpec.requirements
-            .filter((_, rIdx) => rIdx % mergedModules.length === idx)
+            .filter((_, rIdx) => rIdx % plannedModules.length === idx)
             .map(r => r.code);
     const finalRefs =
       reqRefs.length > 0
@@ -134,6 +143,7 @@ export function buildStructuralPmSlices(input: {
 
     const isSecurity = mod.layer === 'security';
     return {
+      ...(mod.id ? {moduleId: mod.id} : {}),
       code: `P2.T${idx + 1}`,
       title: mod.name.slice(0, 46),
       phase: 'P2',
@@ -143,7 +153,14 @@ export function buildStructuralPmSlices(input: {
       assignedRole: isSecurity ? 'evaluator' : 'worker',
       executorKind: 'agent',
       fileScope: scope,
-      rationale: `${mod.summary} [分层=${mod.layer}，范围=${scope.join(', ')}]. ${termsHint}`,
+      rationale: [
+        mod.summary,
+        `设计模块：${mod.id ?? mod.name}；分层=${mod.layer}；文件所有权=${scope.join(', ') || '无文件'}。`,
+        blueprint ? `产品架构：${blueprint.productType}/${blueprint.complexity}；技术栈：${JSON.stringify(blueprint.architecture)}。` : '',
+        blueprint ? `设计系统：${blueprint.designSystem.visualDirection}；布局：${blueprint.designSystem.layout}；组件：${blueprint.designSystem.components.join('、')}；交互状态：${blueprint.designSystem.interactionStates.join('、')}。` : '',
+        blueprint ? `全局规则：必须 ${blueprint.rules.must.join('；')}；禁止 ${blueprint.rules.mustNot.join('；')}。` : '',
+        `[分层=${mod.layer}，范围=${scope.join(', ')}]. ${termsHint}`,
+      ].filter(Boolean).join(' '),
     };
   });
 }
