@@ -12,6 +12,9 @@ export function validateDesign(body: DesignBody, input: DesignInputDraft): Desig
   const add = (path: string, code: string, message: string, severity: 'error' | 'warning' = 'error') => issues.push({path, code, message, severity});
   const requirements = new Map(input.baseline.prd.requirements.map(r => [r.id, r]));
   const modules = new Map(body.modules.map(m => [m.id, m]));
+  const existing = new Set(input.workspace.existingPaths);
+  const evidence = new Set(designEvidenceIds(input));
+  const unique = (ids: string[], path: string) => {if (new Set(ids).size !== ids.length) add(path, 'duplicate', '编号或引用重复');};
   if (body.engineeringBlueprint) {
     const blueprint = body.engineeringBlueprint;
     unique(blueprint.files.map(f => f.path), 'engineeringBlueprint.files.path');
@@ -34,9 +37,6 @@ export function validateDesign(body: DesignBody, input: DesignInputDraft): Desig
     if (blueprint.productType === 'fullstack_app' && blueprint.architecture.backendFramework === 'none') add('engineeringBlueprint.architecture.backendFramework', 'fullstack_backend_missing', '全栈产品必须明确后端技术栈');
     if (blueprint.productType === 'cli_tool' && blueprint.architecture.frontendFramework !== 'none') add('engineeringBlueprint.architecture.frontendFramework', 'cli_frontend_unexpected', 'CLI 工具不应无需求地引入前端框架');
   }
-  const existing = new Set(input.workspace.existingPaths);
-  const evidence = new Set(designEvidenceIds(input));
-  const unique = (ids: string[], path: string) => {if (new Set(ids).size !== ids.length) add(path, 'duplicate', '编号或引用重复');};
   const reqRefs = (ids: string[], path: string) => ids.forEach(id => {if (!requirements.has(id)) add(path, 'unknown_requirement', `未知原始需求 ${id}`);});
   const modRefs = (ids: string[], path: string) => ids.forEach(id => {if (!modules.has(id)) add(path, 'unknown_module', `未知模块 ${id}`);});
   unique(body.modules.map(m => m.id), 'modules.id');
