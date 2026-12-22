@@ -281,6 +281,13 @@ export class ExecutionCertifier {
     // and must not suppress the dependency-repair path.
     if (isNpmProject && res.exitCode !== 0 &&
         /TS2688|Cannot find module/.test(`${res.stdout}\n${res.stderr}`)) {
+      const undeclaredTypes = inspectProjectStructure(run.worktreePath).filter(item =>
+        item.category === 'dependency_missing' && item.path.toLowerCase().endsWith('tsconfig.json'));
+      if (undeclaredTypes.length > 0) {
+        setupOutput = ['发现 tsconfig 类型引用未在 package.json 声明；停止无效重装，避免安装不兼容的 latest 版本。',
+          formatProjectIntegrityDiagnostics(undeclaredTypes),
+          '请由编码 Agent 修正 package.json/锁文件或 tsconfig.json 后重试。'].join('\\n');
+      } else {
       const installCommand = existsSync(join(run.worktreePath, 'package-lock.json'))
         ? 'npm ci --include=dev --no-audit --no-fund'
         : 'npm install --include=dev --no-audit --no-fund';
@@ -372,6 +379,7 @@ export class ExecutionCertifier {
           blocked,
           signal,
         );
+      }
       }
     }
     const rawOutput = [
