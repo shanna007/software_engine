@@ -283,7 +283,7 @@ export function validateStrictPmOutput(value: unknown, goal: GoalSpec, max: numb
       if (typeof s['moduleId'] !== 'string') fail(`slices[${index}].moduleId 必须引用唯一设计模块`);
       moduleId = s['moduleId'] as string;
       const module = modules.find(m => m.id === moduleId);
-      if (!module) fail(`slices[${index}].moduleId 不存在`);
+      if (!module) throw new PmOutputError(`slices[${index}].moduleId 不存在`);
       if (seenModules.has(moduleId)) fail(`slices[${index}].moduleId 重复`);
       seenModules.add(moduleId);
       if (s['layer'] !== module.layer) fail(`模块 ${moduleId} 的任务层级必须与设计一致`);
