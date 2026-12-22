@@ -171,12 +171,12 @@
       "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "requirements-engineering/src/pipeline.ts": {
-      "sha256": "2176fb492f99b1fa75b1966a188fdcdfb7329bf5338a493c7454f8c4b47a4132",
-      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
+      "sha256": "d3fc2a78f5f70d2927d22221191017bae099bd04c42626757f4fbcf41b2df3f8",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "requirements-engineering/verify/hama.test.ts": {
-      "sha256": "3526c77c6fde514ab2a69633648203cce7e03d7838170fe7f84e350d2c47e922",
-      "reason": "保留既有需求工程、门禁及工具预算测试；将纯文本必须失败的旧断言替换为当前要求的有界纠正后保底落盘，检查精确文件内容、modifiedFiles 与透明记录。"
+      "sha256": "0dd371f79a53d4218d2f3d1d63036c4e265c45c44392e8f7cd9129a995d42bf3",
+      "reason": "保留既有需求工程、门禁及工具预算测试；将纯文本必须失败的旧断言替换为当前要求的有界纠正后保底落盘，检查精确文件内容、modifiedFiles 与透明记录。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "workflow-orchestrator/src/adapters/contracts.ts": {
       "sha256": "267eeea93db9d9d02a8a9e57b77d88a5c3dd333dce1b2dc22044fa4001684a9d",
@@ -187,8 +187,8 @@
       "reason": "保留既有工具预算、中文文案及离线行为；首轮强制写入、无工具回合有界纠正、参数与路径纠错；模型有文本但未写文件时在 fileScope 内确定性落盘并明确记录适配器行为，仍须通过后续门禁。正式 PM 可指定单次传输；Hub 对已识别 HAMA/设计外层重试传入单次传输，OpenAI/Anthropic 均遵循上限，其他调用保持原重试默认值。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
     },
     "requirements-engineering/src/service.ts": {
-      "sha256": "8bf7d1ed07b84556e55559c038bbf62573138e7410f186ed5f81d31a327746f6",
-      "reason": "Clear active blockers when a human resolves the bound issue; retain prior discussion artifacts.；中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "c2bbe370ed09b746434520e4ee4e3031d1d95827ad5601c0dfb4fc8e91047616",
+      "reason": "Clear active blockers when a human resolves the bound issue; retain prior discussion artifacts.；中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "requirements-engineering/src/contracts.ts": {
       "sha256": "f1535875839e2f8599c8449a5faa4b5d3c414a171d4904568109d66608dc7477",
@@ -227,8 +227,8 @@
       "reason": "A/D 新增真实 PRD/PM JSON 导入保真、非法输入、纯文本与可落地方案导出回归；保留全部旧断言。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。校验中文内置示例与原版的模块分层、需求优先级及验收命令语义一致。"
     },
     "software-design/src/generator.ts": {
-      "sha256": "436f87292c77e57de4e4d3b28df5c996709b0f9878e9894eb744439726cc5a93",
-      "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。设计正文单次调用超时统一为用户要求的 60000ms。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
+      "sha256": "b46e81034fa8166b06ed30c3b1a08a4dac5b91b9cba32ef645e2a14cb39c0222",
+      "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。设计正文单次调用超时统一为用户要求的 60000ms。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "workflow-orchestrator/src/adapters/index.ts": {
       "sha256": "dbf69ba8019d4ac5200dec4a51a3852d3dce5e07893a61ff6989f09830125004",
@@ -243,8 +243,8 @@
       "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。复用 hybrid PM 增加严格 DeepSeek 分支：固定 deepseek-flash、JSON、60 秒、三次反馈校验，覆盖失败显式拒绝且不回退。；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。；P7：显式抛出模块不存在错误，使 TypeScript 正确收窄模块类型，不改变严格校验语义。"
     },
     "software-design/src/design-validation.ts": {
-      "sha256": "b39311b2fd0b4492630763e543adea0bcc5fd999b7c0ca05ab09bc3cebc92a69",
-      "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。"
+      "sha256": "2cbc99261bc32c6b821b3c84681a117b9052b3aa434d580b426981a8ce1eaea6",
+      "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "software-design/verify/design-generation.test.ts": {
       "sha256": "885c41e7905a9cb725219b36eb6546589b35e0e698bf54c1b758411fc4c8c5e2",
@@ -395,8 +395,8 @@
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "software-design/src/design-schema.ts": {
-      "sha256": "505e72b58c46b128cfd56711e99d190d98ce574a40116c4e071763a0ccdef67a",
-      "reason": "；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
+      "sha256": "6782e5fdd1e28698c75de50047571f3f7eceed9ee8359dc04ead2c109b8e70a4",
+      "reason": "；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "workflow-orchestrator/src/shared/types.ts": {
       "sha256": "31dd0e0b616af05d75d45750ad036d4c9e6d3ba610cbd2dd5983ac5cfdd63e45",
@@ -429,6 +429,14 @@
     "workflow-orchestrator/package-lock.json": {
       "sha256": "a7ae2c04a553bae84e7d1f070b4c0a90478ef6ee47a808db0ca0788a3080b839",
       "reason": "随 electron 升级 ^44.5.1→^44.12.2 重写的锁文件（2026-12-10 19:23 本机 npm 安装时修改，先于本次会话）。"
+    },
+    "software-design/src/design-render.ts": {
+      "sha256": "47c6ef567829c33d7c6262c1a661a364de4188a623c25a526c4eb9c7925ed9a5",
+      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
+    },
+    "software-design/src/pm-input.ts": {
+      "sha256": "f53ce63e08af05ab117bd6deb64a5a0a3ce6454f6d16735e5f8a0d16f0f96ec0",
+      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     }
   },
   "localAdditions": {
