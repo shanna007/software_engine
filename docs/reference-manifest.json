@@ -223,8 +223,8 @@
       "reason": "D 导出任务输入输出、依赖、验证、人工门禁和分批执行顺序；Mermaid 使用无冲突 ID 与转义标签。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "workflow-orchestrator/verify/planner-and-validator.verify.ts": {
-      "sha256": "a20b6fdc25a13edf9cf23d16fe88fbed2f2b80f089c9d6fd470e9dfbb1e07c7a",
-      "reason": "A/D 新增真实 PRD/PM JSON 导入保真、非法输入、纯文本与可落地方案导出回归；保留全部旧断言。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。校验中文内置示例与原版的模块分层、需求优先级及验收命令语义一致。"
+      "sha256": "baca5ab0740dfc0f529f5fad14cd75524f6d482e3e8d96ecc1a56773715584e6",
+      "reason": "A/D 新增真实 PRD/PM JSON 导入保真、非法输入、纯文本与可落地方案导出回归；保留全部旧断言。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。校验中文内置示例与原版的模块分层、需求优先级及验收命令语义一致。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "software-design/src/generator.ts": {
       "sha256": "b46e81034fa8166b06ed30c3b1a08a4dac5b91b9cba32ef645e2a14cb39c0222",
@@ -391,8 +391,8 @@
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "workflow-orchestrator/verify/orchestrator-and-sandbox.verify.ts": {
-      "sha256": "0518bc6e8ddf010f35c776c1feb083d43e92e8b28bbad735d39b44b56ae685dc",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "e4d7d5d79f9e0d3e715b059619f15e09d42eb9e34421c2dd8d207c15edec7adb",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "software-design/src/design-schema.ts": {
       "sha256": "6782e5fdd1e28698c75de50047571f3f7eceed9ee8359dc04ead2c109b8e70a4",
@@ -465,16 +465,16 @@
       "reason": "由现有 verify:gates 自动发现，使用 renderer JSX 配置运行真实页面组件渲染回归。"
     },
     "workflow-orchestrator/verify/native-api-deliverable.verify.ts": {
-      "sha256": "4f61bd367f9a597483b57a317d57c767b107dbe0333fd6d99791180f0676a576",
-      "reason": "通过真实本地 HTTP 工具循环验证纯文本保底、reasoning、JSON/路径纠错、取消与范围约束、离线和只读行为，以及独立第二部分整图完成和有界自动重试；由现有 verify:gates 自动发现并纳入 check。"
+      "sha256": "dbe6c111e3336f1f631d6fbbb3b24cd178f4e9e979a51dd47993467ecbaa1920",
+      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "workflow-orchestrator/renderer/src/views/IndependentDebugView.tsx": {
       "sha256": "2e7d57c09927a95750d10d2e98273c84454ef25104ab09a5664b140d2fbd5b65",
       "reason": "用户明确要求独立第二部分视图；复用现有 API、TwinGraphCanvas 与工作流持久化。；补齐中文本地化展示。"
     },
     "workflow-orchestrator/renderer/src/components/ProductPanel.tsx": {
-      "sha256": "d34bd473665295262a9c1c65b8b8168c21bd593221ef069965bd700063ed5c13",
-      "reason": "产物一键打开预览与AC横幅：产物面板新增打开预览按钮，manifest 增加 previewPath。"
+      "sha256": "e3e346fb5a200abccea58b2ed21738bb25c99d3a065ccb4cd02b7eb7ea65b504",
+      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "workflow-orchestrator/src/adapters/agent-coder.ts": {
       "sha256": "62f6be97d5e40ec8f590fd5d203fe42aa7ba8eda5744bc4fccf87bffa6fcfd78",
@@ -482,15 +482,15 @@
     },
     "workflow-orchestrator/src/engines/agent-prompt.ts": {
       "sha256": "5cf90f32a2373e222e6e3831128857e7fdc95ac9676e4975ec7530d0c9a9f0f3",
-      "reason": "真实编码执行桥：新增内嵌完整角色定义、任务契约、需求与失败反馈的自包含提示词。"
+      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "workflow-orchestrator/src/engines/product-manager.ts": {
-      "sha256": "4a0b77631feb9ca49003deddd20cb21be40f945d7c0656a8bff0e6322cb4be82",
-      "reason": "产物一键打开预览与AC横幅：快照生成浏览器预览入口（esbuild打包或HTML直用）、预览站点读取与横幅注入。"
+      "sha256": "1d1539009f28e057636a13ed379b663ae360ed2291a46a855793f0f4a21ea831",
+      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "workflow-orchestrator/verify/agent-coder-bridge.verify.ts": {
-      "sha256": "cabcaaa09ae177ff2029b8d53b720dcba16172b0e0625ea88e63451d4f7a0811",
-      "reason": "真实编码执行桥：新增提示词、执行重试、超时并发、HTTP 产物、端到端与编排脚本回归。"
+      "sha256": "8210abe133e314ac034c82db0f726c303bf6dc15a726ec5df1b30338ceaf7377",
+      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "workflow-orchestrator/src/engines/project-integrity.ts": {
       "sha256": "b08c4641e400b9ee5883db35d3e52d1c6b41ab0b77bdbd2481ad97e0a2a0ca6f",
@@ -507,6 +507,10 @@
     "workflow-orchestrator/verify/npm-peer-dependency-repair.verify.ts": {
       "sha256": "719e6fdd91e6fdce66814d9aa210ebb5d53155e5ea9eb9458022da3e8f364795",
       "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。"
+    },
+    "requirements-engineering/src/convergence.ts": {
+      "sha256": "529b82356dee901aec9a86e1d9a09f4547232b93e8c7b0711faef2aedc4fed6c",
+      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     }
   }
 }
