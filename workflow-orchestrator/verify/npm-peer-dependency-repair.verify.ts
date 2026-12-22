@@ -16,14 +16,14 @@ const conflictOutput = [
   'npm error Found: @testing-library/dom@9.3.4',
   'npm error Could not resolve dependency:',
   'npm error peer @testing-library/dom@">=10 <11" from @testing-library/jest-dom@6.10.0',
-].join('\\n');
+].join('\n');
 
 function writeManifest(root: string, value: unknown): void {
-  writeFileSync(join(root, 'package.json'), JSON.stringify(value, null, 2) + '\\n', 'utf8');
+  writeFileSync(join(root, 'package.json'), JSON.stringify(value, null, 2) + '\n', 'utf8');
 }
 
-function readManifest(root: string): Record<string, any> {
-  return JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as Record<string, any>;
+function readManifest(root: string): Record<string, unknown> {
+  return JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as Record<string, unknown>;
 }
 
 async function run(): Promise<void> {
@@ -46,9 +46,10 @@ async function run(): Promise<void> {
     assert.equal(repaired.previousRange, '^9.3.4');
     assert.equal(repaired.requiredRange, '>=10 <11');
     const manifest = readManifest(root);
-    assert.equal(manifest.devDependencies['@testing-library/dom'], '>=10 <11');
-    assert.equal(manifest.devDependencies['@testing-library/jest-dom'], '^6.4.8');
-    assert.equal(manifest.devDependencies.vitest, '^1.6.1');
+    const manifestDependencies = manifest.devDependencies as Record<string, unknown>;
+    assert.equal(manifestDependencies['@testing-library/dom'], '>=10 <11');
+    assert.equal(manifestDependencies['@testing-library/jest-dom'], '^6.4.8');
+    assert.equal(manifestDependencies.vitest, '^1.6.1');
 
     const repeated = repairNpmPeerDependencyConflict(root, conflictOutput);
     assert.equal(repeated.repaired, false, 'the same conflict must not be rewritten repeatedly');
@@ -70,7 +71,7 @@ async function run(): Promise<void> {
     const ambiguous = repairNpmPeerDependencyConflict(root, [
       conflictOutput,
       'npm error peer @testing-library/dom@"^8" from another-plugin@1.0.0',
-    ].join('\\n'));
+    ].join('\n'));
     assert.equal(ambiguous.detected, true);
     assert.equal(ambiguous.repaired, false);
     assert.match(ambiguous.reason, /无法唯一识别/);
@@ -134,7 +135,7 @@ async function run(): Promise<void> {
       'npm run build && npm test',
     ]);
     assert.match(gateResult.output ?? '', /npm-peer-repair/);
-    assert.equal(readManifest(root).devDependencies['@testing-library/dom'], '>=10 <11');
+    assert.equal((readManifest(root).devDependencies as Record<string, unknown>)['@testing-library/dom'], '>=10 <11');
 
     console.log('Bounded npm peer dependency repair checks passed.');
   } finally {
@@ -142,4 +143,4 @@ async function run(): Promise<void> {
   }
 }
 
-run();
+void run();
