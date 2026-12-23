@@ -320,9 +320,18 @@ export function buildAgentTaskPrompt(
   input: AgentPromptBuildInput,
 ): BuiltAgentPrompt {
   const {node} = input;
-  const roleName = input.roleName
-    ? input.roleName
-    : resolveOrchestrationRole(node);
+  const inferredRole = resolveOrchestrationRole(node);
+  const blueprint = input.goalSpec?.engineeringBlueprint;
+  const browserOnlyProduct = Boolean(blueprint &&
+    ['static_web', 'lightweight_app', 'complex_web'].includes(blueprint.productType) &&
+    blueprint.architecture.backendFramework === 'none');
+  // A browser-only product may contain domain/state/storage modules, but those
+  // are still client-side code, not server or persistence-agent work.
+  const roleName = input.roleName ?? (
+    browserOnlyProduct && ['backend', 'persistence'].includes(inferredRole)
+      ? 'frontend'
+      : inferredRole
+  );
   const role = loadRoleDefinition(roleName, input.rolesDir);
   const absoluteWorktreePath = resolve(input.worktreePath);
   const fileScope = node.fileScope.length > 0 ? node.fileScope.join('、') : '未指定';
