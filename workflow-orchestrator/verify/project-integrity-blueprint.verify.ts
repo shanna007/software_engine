@@ -64,11 +64,24 @@ try {
   writeFileSync(join(root, 'css/style.css'), ':root { --color-primary: #e76f51; } body { margin: 0; }');
   assert.deepEqual(inspectProjectStructure(root, tokenGoal), [],
     'declared design-system tokens must be present in a shared stylesheet');
+  const lightweightGoal = {
+    ...goal,
+    engineeringBlueprint: {...goal.engineeringBlueprint, productType:'lightweight_app'},
+  } as unknown as GoalSpec;
+  assert.deepEqual(inspectProjectStructure(root, lightweightGoal), [],
+    'browser-native lightweight apps must not be forced to add package.json or a bundler');
+
   const tsRoot = join(root, 'ts-project'); mkdirSync(tsRoot, {recursive: true});
   writeFileSync(join(tsRoot, 'index.html'), '<html><body></body></html>');
   writeFileSync(join(tsRoot, 'package.json'), JSON.stringify({name:'fixture',version:'1.0.0',devDependencies:{vitest:'^2.1.9'}}));
   writeFileSync(join(tsRoot, 'tsconfig.base.json'), '// JSONC inherited types\n{ "compilerOptions": { "types": ["vitest/globals", "@testing-library/jest-dom"], }, }');
   writeFileSync(join(tsRoot, 'tsconfig.json'), '{ "extends":"./tsconfig.base.json", "compilerOptions":{"typeRoots":["./missing-types"]} }');
+  mkdirSync(join(tsRoot, 'src/shared'), {recursive: true});
+  writeFileSync(join(tsRoot, 'src/index.ts'), "import type {Task} from './shared/types'; export type {Task};");
+  writeFileSync(join(tsRoot, 'src/shared/types.d.ts'), 'export interface Task { id: string; }');
+  const declarationDiagnostics = inspectProjectStructure(tsRoot);
+  assert.ok(!declarationDiagnostics.some(d => d.category === 'import_missing' && d.path === 'src/index.ts'),
+    'extensionless local type imports must resolve matching .d.ts declaration files');
   const tsDiagnostics = inspectProjectStructure(tsRoot);
   assert.ok(tsDiagnostics.some(d => d.category === 'dependency_missing' && d.relatedPath === '@testing-library/jest-dom'),
     'inherited JSONC types must be checked against package declarations');
