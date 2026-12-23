@@ -251,8 +251,8 @@
       "reason": "P7 工程蓝图强制要求同步更新设计生成测试夹具，覆盖 CLI 与服务工程的结构化蓝图输出。"
     },
     "workflow-orchestrator/src/engines/orchestrator.ts": {
-      "sha256": "d45139f0035be354c1c2eee17a0011893ce286455e34b1f4a0cd7f4124498a0b",
-      "reason": "保留批准需求、验收标准和中文提示；仅对原生执行节点缺少交付文件自动重试一次，记录纠正提示并累计用量，沿用取消信号且不修改人工门禁与暂停恢复语义。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；产物一键打开预览与AC横幅：快照时打包浏览器预览页、新增预览站点路由、产物面板加打开按钮。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7：逐条 AC 验收仅执行 AC 自身 verifyCommand，不再借用模块级通用 gate；记录执行命令与退出码，缺少独立命令保持未验证。；P7.1：自动恢复和人工增加一次返工额度时，合并所有诊断责任模块的回退集合，保证跨模块完整性缺陷在同一轮得到修复。"
+      "sha256": "941a10e4f2cac031e9c8fdc2236c90f3cd222bfcf98cb1fb02f3df0fb8e90dd0",
+      "reason": "保留批准需求、验收标准和中文提示；仅对原生执行节点缺少交付文件自动重试一次，记录纠正提示并累计用量，沿用取消信号且不修改人工门禁与暂停恢复语义。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；产物一键打开预览与AC横幅：快照时打包浏览器预览页、新增预览站点路由、产物面板加打开按钮。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7：逐条 AC 验收仅执行 AC 自身 verifyCommand，不再借用模块级通用 gate；记录执行命令与退出码，缺少独立命令保持未验证。；P7.1：自动恢复和人工增加一次返工额度时，合并所有诊断责任模块的回退集合，保证跨模块完整性缺陷在同一轮得到修复。；P7.2：返工额度耗尽时仍先创建非破坏性 Git 恢复引用与检查点，再进入人工授权门禁；并将完整诊断传递给所有责任 Agent，额度不自动增加。"
     },
     "requirements-engineering/src/demo.ts": {
       "sha256": "a898ccffb67d0d1a024631ca4b74d80037e5ddb317da169564c115f434239314",
@@ -391,8 +391,8 @@
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "workflow-orchestrator/verify/orchestrator-and-sandbox.verify.ts": {
-      "sha256": "e4d7d5d79f9e0d3e715b059619f15e09d42eb9e34421c2dd8d207c15edec7adb",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
+      "sha256": "71982f810b56ab646394cddf238f11c6a76b65ec46d35837e36cf9c0113e7f82",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7.2：验证达到返工上限仍保留 rescue ref、恢复检查点和人工继续执行上下文。"
     },
     "software-design/src/design-schema.ts": {
       "sha256": "6782e5fdd1e28698c75de50047571f3f7eceed9ee8359dc04ead2c109b8e70a4",
@@ -489,8 +489,8 @@
       "reason": "真实编码执行桥：新增 headless 编码执行器、并发限制、超时取消和健康探测。"
     },
     "workflow-orchestrator/src/engines/agent-prompt.ts": {
-      "sha256": "13ac50466cae11422cca9c39a5e99f6a495dd4e06e53264fcc1f7748ef6fd6ef",
-      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7.1：强化生成前依赖清单/锁文件核对、测试依赖声明、本地样式文件存在性和多诊断逐条修复约束。"
+      "sha256": "f123972220a6d9d2ff2bc498df7902168fa869cc180482c7e87c85064f2b4a38",
+      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7.1：强化生成前依赖清单/锁文件核对、测试依赖声明、本地样式文件存在性和多诊断逐条修复约束。；P7.2：为工程蓝图分支补充 PROJECT_INTEGRITY 定向返工提示，明确测试依赖版本固定、锁文件同步及真实入口核对。"
     },
     "workflow-orchestrator/src/engines/product-manager.ts": {
       "sha256": "70c819560c9db26057b807975d87150ac59aa90b20d86230d77f532d717a4246",
@@ -501,8 +501,8 @@
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "workflow-orchestrator/src/engines/project-integrity.ts": {
-      "sha256": "289f1f86cfb1ad347ceb5beba2f21533e2309c6a06ad341c4ba71fee3780307b",
-      "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。；P7.1：依赖诊断同时路由 package.json 所有者；相对 CSS/模块导入同时路由缺失目标文件所有者。"
+      "sha256": "da3f397c3351825a19865ec1002a2de56f06fba303f421c731a06d7587eb8456",
+      "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。；P7.1：依赖诊断同时路由 package.json 所有者；相对 CSS/模块导入同时路由缺失目标文件所有者。；P7.2：缺失 HTML 入口时枚举现有常规入口候选并参与责任模块路由，避免重复创建入口。"
     },
     "workflow-orchestrator/src/engines/npm-peer-dependency-repair.ts": {
       "sha256": "f50dbc861a2baa583484b23b0f0918ac42920ffbf906cd3ee88a9d5618bf8007",
@@ -533,8 +533,8 @@
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7：回归验证 AC 独立命令解析、空命令不通过、验收结果完整性和通过证据约束。"
     },
     "workflow-orchestrator/verify/project-integrity.verify.ts": {
-      "sha256": "9e87235f4b5ff8400dd5aaa386a1b889b69eb47d19e2242cd1be87edddd64fab",
-      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7.1：回归覆盖多个责任模块，包括源文件、缺失 CSS 文件、测试 setup 和 package.json 的联合路由。"
+      "sha256": "8bb8d289a5339757bf29cfee20aeec5ad732f40f7e682169fac320c3f021e563",
+      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7.1：回归覆盖多个责任模块，包括源文件、缺失 CSS 文件、测试 setup 和 package.json 的联合路由。；P7.2：验证缺失 HTML 入口时可发现并路由到已存在的 src/index.ts 候选。"
     },
     "workflow-orchestrator/src/engines/acceptance-policy.ts": {
       "sha256": "a32efbe0889a885e63b5dfe6a85858d91ee283b18a2c817ed09fd480d62b4d21",
