@@ -230,10 +230,15 @@ function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): st
     '每个本地 CSS/SCSS/Sass 导入都必须对应真实存在的文件（例如 src/main.tsx 中的 import \'./index.css\' 必须有 src/index.css）；缺失时创建有实际基础样式和设计 Token 的文件，若确实不需要该样式则删除对应 import。禁止留下悬空样式引用。',
     '修复 PROJECT_INTEGRITY 时必须逐条处理报告中的所有诊断，不得只修复第一条；跨文件问题要同时更新每个责任文件、依赖清单和锁文件，随后重新执行完整性检查、build 与 test。'
   ];
-  if (isWeb) lines.push(
-    '网页工程必须先服从蓝图中的产品类型与架构：static_web 使用 index.html + CSS + 原生 JS，默认无 package.json、无构建工具、无 React/Vue/TypeScript、无后端 API；lightweight_app 仅在依赖/组件复杂度确有需要时采用前端工程，默认优先浏览器本地存储；complex_web 使用 React/Vue 等完整前端工程，但后端仍默认为 none，除非需求明确需要远程服务；fullstack_app 才按需求采用前后端与数据库。不得仅因产品是网页就推导出 HTTP API。',
+  if (isWeb && goalSpec.engineeringBlueprint) lines.push(
+    '网页工程必须服从已确认蓝图中的产品类型与架构：static_web 使用 index.html + CSS + 原生 JS，默认无 package.json、无构建工具、无 React/Vue/TypeScript、无后端 API；lightweight_app 仅在依赖/组件复杂度确有需要时采用前端工程，默认优先浏览器本地存储；complex_web 使用 React/Vue 等完整前端工程，但后端仍默认为 none，除非需求明确需要远程服务；fullstack_app 才按需求采用前后端与数据库。不得仅因产品是网页就推导出 HTTP API。',
     '验证命令必须与架构一致：无构建工具的静态网页使用浏览器打开/静态服务器预览及真实浏览器或脚本验收，不得强制 npm run dev/build/test；有 package.json 的工程才按其实际 scripts 执行启动、构建和测试。不得用 echo、空测试或永远通过的占位命令伪造验收。',
     '采用 TypeScript/Vite 时，必须把 HTML 入口、唯一真实挂载入口、依赖、模块解析、构建配置和启动命令一并交付；Vite 项目的 base 应按部署目标配置，只有需要子路径/静态预览兼容时才使用相对路径（./）。',
+  );
+  if (isWeb && !goalSpec.engineeringBlueprint) lines.push(
+    '当前没有结构化工程蓝图：先检查已有文件、入口和依赖，再选择满足需求的最小架构；在实现前明确记录产品类型、框架、构建工具、是否需要后端/API、目标文件入口和验证命令，不得按通用模板批量创建 main.tsx、App.tsx、App.css、index.css 或 shared/types。',
+    '简单静态网页优先 HTML/CSS/原生 JS；轻量交互应用优先浏览器原生技术与 LocalStorage/IndexedDB；复杂前端才引入 React/Vue 和构建工具；只有明确需要服务端能力时才采用全栈架构并定义 HTTP API。',
+    '只有项目实际使用 package.json 时才要求包管理器、锁文件和依赖清单；只有采用 TypeScript/React/Vue 时才要求对应配置与真实入口挂载。纯 HTML/CSS/JS 应验证 HTML 引用的脚本/样式路径和浏览器交互，不得强制 npm run dev/build/test。',
   );
   if (isBackend) lines.push(
     '后端必须包含明确的应用入口、依赖清单、配置样例、健康检查或可验证 API、测试和启动命令；涉及数据库时提供 schema/migration 与初始化说明。',
@@ -255,7 +260,7 @@ function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): st
     '.NET 项目必须提供 .sln / .csproj、Program.cs、配置样例和 dotnet test 测试工程，并在 README 中说明 dotnet run。',
   );
   lines.push(
-    '每一条验收标准都必须对应可执行的测试或验证命令；测试名称或报告必须包含对应 AC 编号，便于逐条追踪。生成代码后必须实际执行 build 和 test，修复失败后再结束任务。',
+    '每一条验收标准都必须对应可执行的测试或验证方法；测试名称或报告必须包含对应 AC 编号，便于逐条追踪。只有架构定义了 build/test 命令时才执行这些命令；未执行的验证必须标记为未验证，不得声称通过。',
     '仅允许引入当前蓝图明确需要的依赖。纯静态网页不得为了统一模板而创建 package.json 或安装框架；选择依赖前检查现有 manifest、锁文件和版本兼容性。',
   );
   return lines.join('\n');
