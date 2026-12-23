@@ -35,6 +35,12 @@ const goal = {
     designSystem: {visualDirection: '简洁温暖', colorTokens: ['--primary'], typography: ['16px body'],
       spacing: ['8px', '16px'], layout: '单列布局', components: ['Timer', 'Controls'],
       interactionStates: ['idle', 'running', 'paused'], responsiveRules: ['窄屏单列'], accessibility: ['按钮有名称']},
+    interfaces: [{id:'timer-start', name:'startTimer', providerModuleId:'timer', consumerModuleIds:['ui'],
+      kind:'function', sourceFile:'js/timer.js', input:'durationSeconds: number', result:'TimerHandle',
+      failure:'throws RangeError for invalid duration', sideEffects:'starts one interval'}],
+    namingConventions: {fileNaming:'kebab-case', functionNaming:'camelCase', typeNaming:'PascalCase',
+      componentNaming:'PascalCase', cssClassNaming:'kebab-case', cssTokenNaming:'--kebab-case',
+      apiPathNaming:'/api + kebab-case', jsonFieldNaming:'camelCase'},
     rules: {must: ['所有文件遵循蓝图所有权'], mustNot: ['不得引入构建工具']},
   },
 } as unknown as GoalSpec;
@@ -47,6 +53,8 @@ assert.deepEqual(slices.map(s => s.fileScope), [
   ['index.html', 'css/style.css'], ['js/timer.js'], ['js/storage.js'],
 ]);
 assert.deepEqual(slices.map(s => s.requirementRefs), [['FR-01'], ['FR-02'], ['FR-03']]);
+assert.ok(slices.find(s => s.moduleId === 'timer')?.rationale.includes('timer-start'), 'provider task receives its explicit interface contract');
+assert.ok(slices.find(s => s.moduleId === 'ui')?.rationale.includes('timer-start'), 'consumer task receives the same explicit interface contract');
 const graph = planCustomizableTwinGraph({
   scopeId: 'wf-p7',
   goalSpec: goal,
