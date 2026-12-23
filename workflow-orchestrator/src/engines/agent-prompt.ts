@@ -241,8 +241,8 @@ function buildIntegrityReworkContract(previousFailureReason?: string): string {
   const raw = previousFailureReason ?? '';
   if (!raw.includes('[PROJECT_INTEGRITY]')) return '';
   const diagnostics: Array<{category?: string; path?: string; relatedPath?: string; candidatePaths?: string[]; message?: string}> = [];
-  for (const line of raw.split(/\\r?\\n/)) {
-    const marker = line.match(/\\[PROJECT_INTEGRITY\\]\\s+(\\{.*\\})/);
+  for (const line of raw.split(/\r?\n/)) {
+    const marker = line.match(/\[PROJECT_INTEGRITY\]\s+(\{.*\})/);
     if (!marker) continue;
     try { diagnostics.push(JSON.parse(marker[1]!) as typeof diagnostics[number]); } catch { /* keep other diagnostics */ }
   }
@@ -261,7 +261,7 @@ function buildIntegrityReworkContract(previousFailureReason?: string): string {
   lines.push(
     '所有跨文件修复必须同时更新对应源码、HTML/TS 配置、package.json 和锁文件；检查每个相对导入的目标文件确实存在，最后执行实际 build/test 命令并报告命令与结果。',
   );
-  return lines.join('\\n');
+  return lines.join('\n');
 }
 
 export function buildAgentTaskPrompt(
