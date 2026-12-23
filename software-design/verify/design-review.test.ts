@@ -190,6 +190,12 @@ test('HTTP revisions: adoption, concurrent stale decisions, blockers, concept co
       }))),
       designSystem: {visualDirection: 'CLI，无图形界面', colorTokens: [], typography: [], spacing: [], layout: '命令行交互，不包含图形界面',
         components: [], interactionStates: [], responsiveRules: [], accessibility: []},
+      interfaces: [{id:'count-file', name:'countFile', providerModuleId:'counter', consumerModuleIds:['entry'],
+        kind:'function', sourceFile:'src/count.ts', input:'path: string', result:'Promise<number>',
+        failure:'throws an error containing the path when read fails', sideEffects:'reads the specified file only'}],
+      namingConventions: {fileNaming:'kebab-case', functionNaming:'camelCase', typeNaming:'PascalCase',
+        componentNaming:'PascalCase', cssClassNaming:'kebab-case', cssTokenNaming:'--kebab-case',
+        apiPathNaming:'/api + kebab-case', jsonFieldNaming:'camelCase'},
       rules: {must: ['保持命令行输入输出契约'], mustNot: ['不得新增未声明的工程文件']},
     };
     modelOutput.interfaces[0]!.failure += '；失败不输出部分统计值';
