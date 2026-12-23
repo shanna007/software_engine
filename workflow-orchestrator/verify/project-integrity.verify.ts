@@ -70,6 +70,20 @@ async function run(): Promise<void> {
       ['P2.CSS', 'P2.PKG', 'P2.TEST', 'P2.UI'],
       'one integrity report must route importers, missing local files, and the package manifest to all responsible owners in one repair iteration');
 
+    const apiOwnerNodes = [
+      makeNode('P2.VIEW', ['src/viewModel.ts']),
+      makeNode('P2.CORE', ['src/core/**']),
+      makeNode('P2.TEST', ['tests/**']),
+    ];
+    const apiMismatchOutput = [
+      \`src/viewModel.ts(2,10): error TS2305: Module '"./core/timerCore"' has no exported member 'TimerState'.\`,
+      \`tests/viewModel.test.ts(3,10): error TS2305: Module '"../src/core/timerCore"' has no exported member 'getAppliedDurationMs'.\`,
+      \`src/viewModel.ts(4,24): error TS2307: Cannot find module './core/timer-types' or its corresponding type declarations.\`,
+    ].join(String.fromCharCode(10));
+    assert.deepEqual(selectProjectRepairNodes(apiOwnerNodes, apiMismatchOutput).map(node => node.code).sort(),
+      ['P2.CORE', 'P2.TEST', 'P2.VIEW'],
+      'cross-module TypeScript export and missing-module diagnostics must route both importer and provider owners');
+
     writeFileSync(join(root, 'index.html'),
       '<!doctype html><html><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>');
     rmSync(join(root, 'src/main.tsx'));
