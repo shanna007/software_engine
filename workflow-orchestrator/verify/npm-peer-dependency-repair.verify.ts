@@ -114,6 +114,28 @@ async function run(): Promise<void> {
       'an undeclared tsconfig type must be reported, not retried with npm ci/install');
     assert.match(missingTypeResult.output ?? '', /未在 package.json 声明/);
 
+    writeManifest(root, {
+      name: 'vitest-two-optional-peer',
+      devDependencies: {
+        vitest: '^2.1.9',
+        '@testing-library/jest-dom': '^6.4.8',
+      },
+    });
+    const optionalPeer = repairNpmPeerDependencyConflict(root, [
+      'npm error code ERESOLVE',
+      'npm error peerOptional vitest@">=0.32.0 <2" from @testing-library/jest-dom@6.4.8',
+    ].join('\\n'));
+    assert.equal(optionalPeer.detected, true);
+    assert.equal(optionalPeer.repaired, false);
+    assert.equal(optionalPeer.packageName, 'vitest');
+    assert.equal(optionalPeer.peerOwner, '@testing-library/jest-dom');
+    assert.equal(optionalPeer.requiredRange, '>=0.32.0 <2');
+    assert.match(optionalPeer.reason, /不能反向降级项目的 vitest/);
+    assert.ok(optionalPeer.reason.includes('应升级 @testing-library/jest-dom'));
+    const optionalManifest = readManifest(root).devDependencies as Record<string, unknown>;
+    assert.equal(optionalManifest.vitest, '^2.1.9');
+    assert.equal(optionalManifest['@testing-library/jest-dom'], '^6.4.8');
+
     const nonEresolve = repairNpmPeerDependencyConflict(root, 'npm error code ECONNRESET');
     assert.equal(nonEresolve.detected, false);
     assert.equal(nonEresolve.repaired, false);
