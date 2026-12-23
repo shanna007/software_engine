@@ -19,6 +19,44 @@ Product archetype describes what is being built. Workflow preset describes how t
 
 Classify complexity separately as simple, moderate or complex. Authentication, remote APIs, persistence, multi-user collaboration, real-time updates, deployment topology and complex client state are evidence for increasing complexity; product keywords alone are not.
 
+## Four web product strategies
+
+The four browser-product types are deliberately distinct and must be selected from requirements, not keywords:
+
+| Product type | Default engineering strategy | Backend/API |
+| --- | --- | --- |
+| `static_web` | HTML + CSS + browser-native JavaScript; no package manager or bundler | None |
+| `lightweight_app` | Prefer browser-native code; introduce the smallest frontend toolchain only when component/state needs justify it | None by default; LocalStorage/IndexedDB are client storage, not a backend |
+| `complex_web` | React/Vue/Svelte with explicit routing/state, build and test strategy | Optional; complex frontend does not imply a server |
+| `fullstack_app` | Frontend + backend + database, with an executable local integration path | Required; define HTTP API contracts |
+
+A product must not become full-stack merely because it is a website or displays data. User identity, server-side business rules, shared remote persistence, multi-user collaboration or other explicit server requirements are the evidence for full-stack classification.
+
+## Module interface and naming contract
+
+A blueprint now carries a structured `interfaces` list in addition to the design body's interface rationale. Each entry specifies:
+
+- `id`: stable interface ID, matching the design body's top-level interface ID.
+- `name`: exact exported function/type or HTTP path; never a free-form alias.
+- `providerModuleId` and `consumerModuleIds`: provider and every consumer.
+- `kind`: function, CLI, HTTP, file or event; frontend module calls are not automatically HTTP APIs.
+- `sourceFile`: exact provider-owned implementation file, also present in the blueprint file list.
+- `input`, `result`, `failure`, `sideEffects`: concrete input shape, result shape, failure semantics and side effects.
+
+New blueprints must also include the canonical `namingConventions` object:
+
+| Element | Required convention |
+| --- | --- |
+| Files and directories | kebab-case |
+| Functions | camelCase |
+| Types and React/Vue components | PascalCase |
+| CSS classes | kebab-case |
+| CSS custom properties | --kebab-case |
+| HTTP API paths | /api + kebab-case |
+| JSON fields | camelCase |
+
+The design validator rejects missing interface mirrors, provider/consumer mismatches, source files not owned by the provider, missing implementation files and non-canonical naming. Project preflight additionally checks that a declared function is actually exported from its declared source file. Legacy frozen blueprints remain readable; newly generated designs must satisfy the expanded contract.
+
 ## Blueprint contract
 
 A confirmed blueprint contains:
@@ -26,6 +64,8 @@ A confirmed blueprint contains:
 - `productType`, `complexity` and a concise evidence-based rationale.
 - `architecture`: frontend/backend framework, database, build tool, package manager, runtime and truthful start/build/test commands.
 - `files`: complete target file list, purpose, required/optional status, action and one `ownerModuleId` per file.
+- `interfaces`: exact provider/consumer, kind, exported name or API path, implementation source file, input/result/failure/side-effect semantics.
+- `namingConventions`: one project-wide naming policy for files, functions, types, components, CSS and API/JSON fields.
 - `designSystem`: visual direction, CSS custom-property color tokens, typography, spacing, layout, components, interaction states, responsive rules and accessibility.
 - `rules.must` / `rules.mustNot`: constraints all agents must obey.
 
