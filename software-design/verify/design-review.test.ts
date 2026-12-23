@@ -199,7 +199,7 @@ test('HTTP revisions: adoption, concurrent stale decisions, blockers, concept co
       rules: {must: ['保持命令行输入输出契约'], mustNot: ['不得新增未声明的工程文件']},
     };
     modelOutput.interfaces[0]!.failure += '；失败不输出部分统计值';
-    modelOutput.engineeringBlueprint.interfaces[0]!.failure = modelOutput.interfaces[0]!.failure;
+    modelOutput.engineeringBlueprint.interfaces![0]!.failure = modelOutput.interfaces[0]!.failure;
     const regenerated = await request(`/api/designs/${draft.designId}/revisions`, {parentRevision: 2, expectedHash: bound.body.contentSha256,
       actor: 'Designer', reason: '按评审意见重新生成', providerId: 'fixture', model: 'fixture-model', feedback: '补充失败契约',
       resolutions: [{decisionId: returned.body.decisions.at(-1).decisionId, target, resolution: '在新正文中补充失败行为'}]});
