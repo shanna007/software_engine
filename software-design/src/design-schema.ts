@@ -29,7 +29,7 @@ const blueprintInterfaceSchema = object({
   name: string(160),
   providerModuleId: identifier,
   consumerModuleIds: array(identifier, 1, 100),
-  kind: choice('function', 'cli', 'http', 'file', 'event'),
+  kind: choice('function', 'type', 'cli', 'http', 'file', 'event'),
   sourceFile: string(512),
   input: text,
   result: text,
