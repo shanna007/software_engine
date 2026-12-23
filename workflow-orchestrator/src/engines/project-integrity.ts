@@ -493,7 +493,7 @@ export function selectProjectRepairNodes(
   const fallback = candidates.filter(node => node.fileScope.some(scope =>
     ['package.json', 'index.html', 'src/main.ts', 'src/main.tsx'].includes(scope)));
   if (fallback.length > 0) return [fallback[0]!];
-  const integration = candidates.filter(node => /integrat|scaffold|frontend|前端|脚手架|集成/i.test(
+  const integration = candidates.filter(node => /integrat|scaffold|脚手架|集成/i.test(
     [node.title, node.assignedRole, node.planningRationale].join(' ')));
   // Never broadcast an unclassified diagnostic to every Phase 2 worker. A
   // single integration owner is the safe fallback; no match means the caller
