@@ -508,7 +508,7 @@ export class WorkflowOrchestratorEngine {
         this.store.updateNodeState(retryNodeId, {
           status: 'pending',
           outputSummary: repairTargets.length > 0
-            ? `人工授权多文件定向返工：${repairTargets.map(target => target.code).join(', ')}`
+            ? `人工授权多文件定向返工（${repairTargets.map(target => target.code).join(', ')}）：\\n${diagnosticOutput}`
             : '人工授权一次额外门禁重试。',
         });
       }
@@ -1150,8 +1150,14 @@ export class WorkflowOrchestratorEngine {
         }
 
         this.store.savepoint(() => {
+          const repairTargetIds = new Set(repairTargets.map(target => target.id));
           for (const id of resetSet) {
-            this.store.updateNodeState(id, {status: 'pending'});
+            this.store.updateNodeState(id, {
+              status: 'pending',
+              outputSummary: repairTargetIds.has(id) && diagnosticOutput
+                ? `P2.INT 完整性诊断定向返工：\\n${diagnosticOutput}`
+                : repairTargets.length > 0 ? '因 P2.INT 多文件完整性返工而重新启用的下游节点。' : '',
+            });
           }
           this.store.updateRun(runId, {reworkCount: run.reworkCount + 1});
           this.store.appendAudit({
@@ -1338,6 +1344,7 @@ export class WorkflowOrchestratorEngine {
         `验收标准：${JSON.stringify(goalSpec.acceptanceCriteria)}`,
         `约束：${JSON.stringify(goalSpec.constraints)}`,
         `规划理由：${node.planningRationale}`,
+        ...(node.outputSummary.includes('[PROJECT_INTEGRITY]') ? [`P2.INT 完整性诊断定向返工要求：\\n${node.outputSummary}`] : []),
 
         `输入契约：${node.inputContract}`,
         `输出契约：${node.outputContract}`,
@@ -1515,8 +1522,12 @@ export class WorkflowOrchestratorEngine {
     signal: AbortSignal,
   ): Promise<void> {
     let node = initialNode;
-    let previousFailureReason = this.store.listAttempts(run.id)
+    const priorAttemptFailure = this.store.listAttempts(run.id)
       .find(attempt => attempt.nodeId === node.id && attempt.status === 'failed')?.errorMessage;
+    const integrityReworkContext = node.outputSummary.includes('[PROJECT_INTEGRITY]')
+      ? node.outputSummary : '';
+    let previousFailureReason = [priorAttemptFailure, integrityReworkContext]
+      .filter(Boolean).join('\\n');
     for (let round = 1; round <= 3; round += 1) {
       if (signal.aborted) return;
       const attemptId = round === 1 ? initialAttemptId : `att-${randomUUID().slice(0, 8)}`;
