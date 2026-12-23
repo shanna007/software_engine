@@ -219,16 +219,16 @@
       "reason": "按实际角色与能力给任务着色，联动图例、分配矩阵和节点定位；独立页面布局适配。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/core/pm-planner.ts": {
-      "sha256": "18a05aeb3a9dc2f342b215bc1defb17210c1350c515eb4500ae07e77d5f525bb",
-      "reason": "D 导出任务输入输出、依赖、验证、人工门禁和分批执行顺序；Mermaid 使用无冲突 ID 与转义标签。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7 Blueprint：增加显式 P1.SCAFFOLD 节点，按蓝图 required/create 文件范围执行，并在 P1.CKPT 前完成。"
+      "sha256": "3ead4f8c9b4e14b91a7fc95ef3ad2acb15a581f14b5bb895dd6bc25c68562199",
+      "reason": "D 导出任务输入输出、依赖、验证、人工门禁和分批执行顺序；Mermaid 使用无冲突 ID 与转义标签。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7 Blueprint：增加显式 P1.SCAFFOLD 节点，按蓝图 required/create 文件范围执行，并在 P1.CKPT 前完成。；P7 产品工程蓝图增量：增加产品类型分层、显式模块接口/类型导出契约和全局命名规范；同步对应校验与回归测试。"
     },
     "workflow-orchestrator/verify/planner-and-validator.verify.ts": {
       "sha256": "baca5ab0740dfc0f529f5fad14cd75524f6d482e3e8d96ecc1a56773715584e6",
       "reason": "A/D 新增真实 PRD/PM JSON 导入保真、非法输入、纯文本与可落地方案导出回归；保留全部旧断言。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。校验中文内置示例与原版的模块分层、需求优先级及验收命令语义一致。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "software-design/src/generator.ts": {
-      "sha256": "b46e81034fa8166b06ed30c3b1a08a4dac5b91b9cba32ef645e2a14cb39c0222",
-      "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。设计正文单次调用超时统一为用户要求的 60000ms。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
+      "sha256": "7f8cf0ab1a3a3264c34de54272de06c8ee86a75811d5469101735198c2975152",
+      "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。设计正文单次调用超时统一为用户要求的 60000ms。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7 产品工程蓝图增量：增加产品类型分层、显式模块接口/类型导出契约和全局命名规范；同步对应校验与回归测试。"
     },
     "workflow-orchestrator/src/adapters/index.ts": {
       "sha256": "dbf69ba8019d4ac5200dec4a51a3852d3dce5e07893a61ff6989f09830125004",
@@ -243,12 +243,12 @@
       "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。复用 hybrid PM 增加严格 DeepSeek 分支：固定 deepseek-flash、JSON、60 秒、三次反馈校验，覆盖失败显式拒绝且不回退。；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。；P7：显式抛出模块不存在错误，使 TypeScript 正确收窄模块类型，不改变严格校验语义。"
     },
     "software-design/src/design-validation.ts": {
-      "sha256": "2cbc99261bc32c6b821b3c84681a117b9052b3aa434d580b426981a8ce1eaea6",
-      "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
+      "sha256": "0614bb4955a495ae04947793a6ca345b24201b95bb32a157cfba76c7f182da4f",
+      "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7 产品工程蓝图增量：增加产品类型分层、显式模块接口/类型导出契约和全局命名规范；同步对应校验与回归测试。"
     },
     "software-design/verify/design-generation.test.ts": {
-      "sha256": "d9b34a1e9aaffb86a3c2926c92e1f0861531f75ab865b1b3f84a7be6a21f873a",
-      "reason": "P7 工程蓝图强制要求同步更新设计生成测试夹具，覆盖 CLI 与服务工程的结构化蓝图输出。"
+      "sha256": "51994d86bc02f7c89e85f510af7069321f1dea6337eb8d03f3d53369116dfe43",
+      "reason": "P7 工程蓝图强制要求同步更新设计生成测试夹具，覆盖 CLI 与服务工程的结构化蓝图输出。；P7 产品工程蓝图增量：增加产品类型分层、显式模块接口/类型导出契约和全局命名规范；同步对应校验与回归测试。"
     },
     "workflow-orchestrator/src/engines/orchestrator.ts": {
       "sha256": "fcaf9bb835c99652dc3e714d2716d7d103036ad9329180fc98c0661f5bfbd53e",
@@ -395,12 +395,12 @@
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7.2：验证达到返工上限仍保留 rescue ref、恢复检查点和人工继续执行上下文。；P7.2：增加人工返工门禁提示精简回归测试，确保不暴露内部恢复引用和节点 ID。"
     },
     "software-design/src/design-schema.ts": {
-      "sha256": "6782e5fdd1e28698c75de50047571f3f7eceed9ee8359dc04ead2c109b8e70a4",
-      "reason": "；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
+      "sha256": "ec3ad7a6c0e46f2d0ae6980a91d6e76489c5fd6e9a212cecb7b9aaf4d1b6aecd",
+      "reason": "；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7 产品工程蓝图增量：增加产品类型分层、显式模块接口/类型导出契约和全局命名规范；同步对应校验与回归测试。"
     },
     "workflow-orchestrator/src/shared/types.ts": {
-      "sha256": "be9107bbc7579c4e609c2485c29115e31c4b347b78017cb78044aa88bb665e88",
-      "reason": "；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
+      "sha256": "d48bd71ea3c879af842f81800cf9bd31b055acd8b6244012359d8f3520b83ead",
+      "reason": "；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7 产品工程蓝图增量：增加产品类型分层、显式模块接口/类型导出契约和全局命名规范；同步对应校验与回归测试。"
     },
     "workflow-orchestrator/renderer/src/views/RunsAuditView.tsx": {
       "sha256": "2bc2bd22ad07971b4a302867dcaa67b1c5d316fa8c51983a2c1a8590c780057f",
@@ -451,8 +451,8 @@
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "software-design/verify/design-review.test.ts": {
-      "sha256": "927f42d66bbf42d676bc504667920e8733913b8c122d15cfcf7a607e924590a6",
-      "reason": "P7 工程蓝图要求更新后同步设计评审生成夹具，确保重新生成请求包含结构化工程蓝图。"
+      "sha256": "6d6fb29c1b3db82962e25e513dd06fac8738a190a1c5831fce750ea16069ac04",
+      "reason": "P7 工程蓝图要求更新后同步设计评审生成夹具，确保重新生成请求包含结构化工程蓝图。；P7 产品工程蓝图增量：增加产品类型分层、显式模块接口/类型导出契约和全局命名规范；同步对应校验与回归测试。"
     },
     "software-design/verify/acceptance-fixtures.ts": {
       "sha256": "3f2c128c005cfb68fe6c6887632668f0fb5a1f4344e941eaa92be2592a2c87dd",
@@ -489,8 +489,8 @@
       "reason": "真实编码执行桥：新增 headless 编码执行器、并发限制、超时取消和健康探测。"
     },
     "workflow-orchestrator/src/engines/agent-prompt.ts": {
-      "sha256": "2162c594cfcc4adff500c6064b0d98bf21844b7f5d5bd841f5688d7647c557e5",
-      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7.1：强化生成前依赖清单/锁文件核对、测试依赖声明、本地样式文件存在性和多诊断逐条修复约束。；P7.2：为工程蓝图分支补充 PROJECT_INTEGRITY 定向返工提示，明确测试依赖版本固定、锁文件同步及真实入口核对。；P7：修复 P3.GATE 失败上下文在恢复返工时未传入编码 Agent 的问题，并加入 TypeScript 跨模块接口错误专项指引与回归测试。；P7.3：结构预检返工提示输出完整诊断清单，并按 manifest、入口、样式、本地模块、配置和架构冲突逐类批量修复。"
+      "sha256": "44c8e11b4654b9b9620b1474a70d679c9eddb3edc98293002de50f491df5e3a8",
+      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7.1：强化生成前依赖清单/锁文件核对、测试依赖声明、本地样式文件存在性和多诊断逐条修复约束。；P7.2：为工程蓝图分支补充 PROJECT_INTEGRITY 定向返工提示，明确测试依赖版本固定、锁文件同步及真实入口核对。；P7：修复 P3.GATE 失败上下文在恢复返工时未传入编码 Agent 的问题，并加入 TypeScript 跨模块接口错误专项指引与回归测试。；P7.3：结构预检返工提示输出完整诊断清单，并按 manifest、入口、样式、本地模块、配置和架构冲突逐类批量修复。；P7 产品工程蓝图增量：增加产品类型分层、显式模块接口/类型导出契约和全局命名规范；同步对应校验与回归测试。"
     },
     "workflow-orchestrator/src/engines/product-manager.ts": {
       "sha256": "70c819560c9db26057b807975d87150ac59aa90b20d86230d77f532d717a4246",
@@ -501,16 +501,16 @@
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7：修复 P3.GATE 失败上下文在恢复返工时未传入编码 Agent 的问题，并加入 TypeScript 跨模块接口错误专项指引与回归测试。；修正 P3.GATE 返工测试中的模板字符串转义，确保 TypeScript 编译通过。；修复提示测试的错误插值转义。；恢复原有 AC 示例中反引号的转义，避免破坏测试文件语法。"
     },
     "workflow-orchestrator/src/engines/project-integrity.ts": {
-      "sha256": "24b465df76ae9e28624c2bd4d59409ce3d818c2122b7b6daeb0fc76cf3ffec4a",
-      "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。；P7.1：依赖诊断同时路由 package.json 所有者；相对 CSS/模块导入同时路由缺失目标文件所有者。；P7.2：缺失 HTML 入口时枚举现有常规入口候选并参与责任模块路由，避免重复创建入口。；P7：TypeScript 跨模块导出/缺失模块诊断同时路由调用方与接口提供方负责人，避免只修复消费端。；P7.3：支持 **/ glob 匹配根级测试 setup 文件，确保依赖缺失同时返工 setup 与 package.json 责任节点。；P7.3 修正 glob matcher 转义并支持 **/ 匹配根级与嵌套文件。；修复 P7.3 glob matcher 更新时遗留在文件末尾的孤立表达式，恢复 dev 启动时 esbuild 语法解析。；移除 scope matcher 修复时重复粘贴的整段 selectProjectRepairNodes 实现，解决 TypeScript TS2393/TS2323 重复声明。；修正 glob 正则转义中多余的反斜杠，确保 **/*.setup.ts 同时匹配根目录和嵌套 setup 文件。"
+      "sha256": "0b7da879caa40fedb7301a52e03fe1cda2095278b8c5802e6d768b4b5a897125",
+      "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。；P7.1：依赖诊断同时路由 package.json 所有者；相对 CSS/模块导入同时路由缺失目标文件所有者。；P7.2：缺失 HTML 入口时枚举现有常规入口候选并参与责任模块路由，避免重复创建入口。；P7：TypeScript 跨模块导出/缺失模块诊断同时路由调用方与接口提供方负责人，避免只修复消费端。；P7.3：支持 **/ glob 匹配根级测试 setup 文件，确保依赖缺失同时返工 setup 与 package.json 责任节点。；P7.3 修正 glob matcher 转义并支持 **/ 匹配根级与嵌套文件。；修复 P7.3 glob matcher 更新时遗留在文件末尾的孤立表达式，恢复 dev 启动时 esbuild 语法解析。；移除 scope matcher 修复时重复粘贴的整段 selectProjectRepairNodes 实现，解决 TypeScript TS2393/TS2323 重复声明。；修正 glob 正则转义中多余的反斜杠，确保 **/*.setup.ts 同时匹配根目录和嵌套 setup 文件。；P7 产品工程蓝图增量：增加产品类型分层、显式模块接口/类型导出契约和全局命名规范；同步对应校验与回归测试。"
     },
     "workflow-orchestrator/src/engines/npm-peer-dependency-repair.ts": {
       "sha256": "bb97e255be2c975822a1a1567fec396f55ead53aaab038c2eb502c227a7ba617",
       "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。；P7：识别 npm peerOptional 冲突并明确提示升级声明冲突的依赖方，禁止错误降级 Vitest 等项目 peer 主依赖。"
     },
     "workflow-orchestrator/verify/project-integrity-blueprint.verify.ts": {
-      "sha256": "c41e514562cd5abf241385da41fe9a8f7cf667dc3f81e64fd3986cd1732b7a02",
-      "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。"
+      "sha256": "1442da5bf00dfe28adf24e6cb9c09cf4a09be0e6a21b560f7f0ea05e943f5b12",
+      "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。；P7 产品工程蓝图增量：增加产品类型分层、显式模块接口/类型导出契约和全局命名规范；同步对应校验与回归测试。"
     },
     "workflow-orchestrator/verify/npm-peer-dependency-repair.verify.ts": {
       "sha256": "598faff337c32be0e1f08d1a060d954deabb06276ba96d58ec9a8f6ea3c79d0f",
@@ -521,12 +521,12 @@
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "software-design/verify/engineering-blueprint.test.ts": {
-      "sha256": "63a26d738406ee829b267fb5b9520d47d0ccde575eb5e1eb8223df3a3eca4397",
-      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
+      "sha256": "073d998a3384d04f86021a0a690cdde16d1936569bd398fc9724f290f5505d6f",
+      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7 产品工程蓝图增量：增加产品类型分层、显式模块接口/类型导出契约和全局命名规范；同步对应校验与回归测试。"
     },
     "workflow-orchestrator/verify/pm-blueprint.verify.ts": {
-      "sha256": "5c3b8b5c1bda0e4314a4c375a306b70a79de3d18809af97c4a71372c6d524ca4",
-      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7 Blueprint：验证蓝图项目在模块并行执行前创建独立 Scaffold 节点、严格文件范围与检查点依赖，并覆盖无蓝图旧流程兼容。"
+      "sha256": "873b76f7367fca12e522e1ba79fab613d6c22c47e81619309eb6f656b436d6e6",
+      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7 Blueprint：验证蓝图项目在模块并行执行前创建独立 Scaffold 节点、严格文件范围与检查点依赖，并覆盖无蓝图旧流程兼容。；P7 产品工程蓝图增量：增加产品类型分层、显式模块接口/类型导出契约和全局命名规范；同步对应校验与回归测试。"
     },
     "workflow-orchestrator/verify/product-delivery.verify.ts": {
       "sha256": "9d3b3911c8459317e57402fc06796fef9c068866fa65f1a6f2b707ad7aaec0aa",
