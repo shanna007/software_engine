@@ -75,7 +75,19 @@ export const engineeringBlueprintSchema = {
     properties: {...((baseEngineeringBlueprintSchema.json as {properties: Record<string, unknown>}).properties),
       interfaces: array(blueprintInterfaceSchema, 0, 200).json,
       namingConventions: blueprintNamingSchema.json}},
-  parse(value: unknown, path = '
+  parse(value: unknown, path = '$'): EngineeringBlueprint {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      return baseEngineeringBlueprintSchema.parse(value, path) as EngineeringBlueprint;
+    }
+    const record = value as Record<string, unknown>;
+    const {interfaces, namingConventions, ...base} = record;
+    return {
+      ...baseEngineeringBlueprintSchema.parse(base, path),
+      ...(interfaces !== undefined ? {interfaces: array(blueprintInterfaceSchema, 0, 200).parse(interfaces, path + '.interfaces')} : {}),
+      ...(namingConventions !== undefined ? {namingConventions: blueprintNamingSchema.parse(namingConventions, path + '.namingConventions')} : {}),
+    };
+  },
+};
 const baseDesignBodySchema = object({
   schemaVersion: integer(1, 1), title: string(160), goal: text,
   inputs: array(text, 1, 100), outputs: array(text, 1, 100),
