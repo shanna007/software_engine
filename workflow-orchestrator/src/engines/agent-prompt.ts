@@ -213,6 +213,7 @@ function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): st
       `禁止事项：${blueprint.rules.mustNot.join('；')}`,
       '不得擅自更换框架、包管理器、构建工具、数据存储、公共接口、视觉 Token 或文件所有权。简单静态网页不需要 package.json/React/Vite/TypeScript，除非蓝图明确指定。',
       '只有 fullstack_app 且蓝图明确声明 HTTP 接口时才实现本项目后端 API；static_web、lightweight_app、complex_web 可以完全没有后端。前端模块之间的 function/file/event 接口属于模块契约，不等于 HTTP API。',
+      'HTTP API 约束：只有蓝图中 kind=http 的接口才生成服务端路由；每个接口必须明确 method、path、request schema、response schema、错误响应、鉴权要求和副作用。路径统一 /api/<resource>（kebab-case 复数资源名），JSON 字段统一 camelCase，错误统一 {code,message,details?}；不得将前端函数调用、LocalStorage 读写或模块间事件伪装成 HTTP API。非 HTTP 接口必须写明导出符号、源文件、参数/输入、返回/输出、失败语义和副作用。
       '只修改当前任务 fileScope 中由你负责的文件；跨模块调用严格遵循已确认接口。若蓝图与已批准需求冲突，停止并报告，不得自行猜测。',
       `统一命令：start=${blueprint.architecture.startCommand || '不适用'}；build=${blueprint.architecture.buildCommand || '不适用'}；test=${blueprint.architecture.testCommand || '按 AC 指定验证'}`,
     ].join('\n');
@@ -223,16 +224,16 @@ function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): st
   if (!isWeb && !isBackend) return '';
   const lines = [
     '项目级交付约束（优先级高于一般编码便利性）：',
-    '最终交付必须是可安装、可启动、可测试的完整工程，而不是孤立源码片段。先检查工作区现状；缺失的工程配置和入口文件必须创建，不能假设用户会自行补齐。',
-    '必须提供 README.md，说明技术栈、目录结构、环境要求、安装、启动、构建、测试和常见问题；必须提供 .gitignore；不得提交真实密钥，使用 .env.example 展示配置项。',
+    '最终交付必须是可运行、可验证的完整产品，而不是孤立源码片段。先检查工作区现状，再按已确认产品类型选择最小必要工程结构；不得把所有网页默认升级为 Node/React/Vite 工程。',
+    '必须提供 README.md，说明产品类型、实际技术栈、目录结构、运行/预览和验证方法；只有存在依赖管理或环境变量时才要求安装说明、.gitignore 与 .env.example。不得为纯静态网页虚构安装、构建或后端配置。',
     '提交前必须核对所有源码 import、CSS import、tsconfig compilerOptions.types、测试 setupFiles/setupFilesAfterEnv 与 package.json：每个外部包都必须声明在正确的 dependencies/devDependencies/peerDependencies 中；测试专用包（例如 @testing-library/jest-dom）应声明为 devDependency。package.json、现有锁文件（package-lock.json / pnpm-lock.yaml / yarn.lock）必须使用同一包管理器并保持一致；不得只补 import 或 tsconfig types 而遗漏依赖清单，也不得直接安装 latest。',
     '每个本地 CSS/SCSS/Sass 导入都必须对应真实存在的文件（例如 src/main.tsx 中的 import \'./index.css\' 必须有 src/index.css）；缺失时创建有实际基础样式和设计 Token 的文件，若确实不需要该样式则删除对应 import。禁止留下悬空样式引用。',
     '修复 PROJECT_INTEGRITY 时必须逐条处理报告中的所有诊断，不得只修复第一条；跨文件问题要同时更新每个责任文件、依赖清单和锁文件，随后重新执行完整性检查、build 与 test。'
   ];
   if (isWeb) lines.push(
-    '网页前端必须包含 package.json（声明真实依赖及 dev/build/test/start 脚本）、index.html、TypeScript 配置、vite.config.ts（选择 Vite 时必须提供）或对应构建工具配置、src/main.ts 或 src/main.tsx、应用入口组件、样式文件，以及可运行的测试。',
-    '必须提供并实际验证 npm run dev、npm run build 和 npm test：dev 脚本启动本地开发服务器，build 脚本完成生产构建，test 脚本执行真实测试；不得用 echo、空测试或永远通过的占位命令伪造验收。',
-    'TypeScript 浏览器项目不得只交付 .ts/.tsx 文件；必须把 HTML 入口、依赖、模块解析、构建配置和启动命令一并交付。Vite 项目的 base 必须配置为相对路径（./），确保 dist 构建产物可以从子路径预览。',
+    '网页工程必须先服从蓝图中的产品类型与架构：static_web 使用 index.html + CSS + 原生 JS，默认无 package.json、无构建工具、无 React/Vue/TypeScript、无后端 API；lightweight_app 仅在依赖/组件复杂度确有需要时采用前端工程，默认优先浏览器本地存储；complex_web 使用 React/Vue 等完整前端工程，但后端仍默认为 none，除非需求明确需要远程服务；fullstack_app 才按需求采用前后端与数据库。不得仅因产品是网页就推导出 HTTP API。',
+    '验证命令必须与架构一致：无构建工具的静态网页使用浏览器打开/静态服务器预览及真实浏览器或脚本验收，不得强制 npm run dev/build/test；有 package.json 的工程才按其实际 scripts 执行启动、构建和测试。不得用 echo、空测试或永远通过的占位命令伪造验收。',
+    '采用 TypeScript/Vite 时，必须把 HTML 入口、唯一真实挂载入口、依赖、模块解析、构建配置和启动命令一并交付；Vite 项目的 base 应按部署目标配置，只有需要子路径/静态预览兼容时才使用相对路径（./）。',
   );
   if (isBackend) lines.push(
     '后端必须包含明确的应用入口、依赖清单、配置样例、健康检查或可验证 API、测试和启动命令；涉及数据库时提供 schema/migration 与初始化说明。',
@@ -255,7 +256,7 @@ function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): st
   );
   lines.push(
     '每一条验收标准都必须对应可执行的测试或验证命令；测试名称或报告必须包含对应 AC 编号，便于逐条追踪。生成代码后必须实际执行 build 和 test，修复失败后再结束任务。',
-    '允许引入完成工程所必需的常规运行依赖和开发依赖；应选择成熟、兼容的依赖并写入 package.json / 对应依赖清单，不得因避免依赖而省略脚手架。',
+    '仅允许引入当前蓝图明确需要的依赖。纯静态网页不得为了统一模板而创建 package.json 或安装框架；选择依赖前检查现有 manifest、锁文件和版本兼容性。',
   );
   return lines.join('\n');
 }
