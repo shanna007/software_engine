@@ -1058,30 +1058,6 @@ export class WorkflowOrchestratorEngine {
       }
 
       if (node.kind === 'restore') {
-        if (run.reworkCount >= run.maxReworkIterations) {
-          this.finishNodeFailure(
-            runId,
-            run.workflowId,
-            node,
-            attemptId,
-            startedAt,
-            1,
-            `有界返工额度已耗尽（${run.reworkCount}/${run.maxReworkIterations}).`,
-            null,
-          );
-          this.store.createIntervention({
-            runId,
-            nodeId: node.id,
-            kind: 'escalation',
-            question: `已达到返工上限（${run.maxReworkIterations}），位置：${node.code}`,
-            contextSnippet:
-              '请选择手动重试门禁，或终止运行。',
-            options: ['手动重试门禁', '取消运行'],
-          });
-          this.store.updateRun(runId, {status: 'waiting_human'});
-          return;
-        }
-
         const cps = this.store.listCheckpoints(runId);
         const latestCp = cps[0];
         const targetSha = latestCp?.gitCommitSha ?? run.baseCommitSha;
@@ -1116,6 +1092,62 @@ export class WorkflowOrchestratorEngine {
           : [node.restoreTargetCheckpointId ?? loopEdge?.targetNodeId ?? node.id];
         const resetSet = new Set(targetNodeIds.flatMap(targetNodeId =>
           [...computeRewindSet(this.store.listGraphNodes(runId), edges, targetNodeId)]));
+
+        // Recovery preservation is not a rework iteration. Even when the
+        // automatic retry budget is exhausted, first preserve the current HEAD
+        // behind a rescue ref and record the restored execution checkpoint.
+        if (run.reworkCount >= run.maxReworkIterations) {
+          const recoveryCheckpoint: CheckpointRecord = {
+            id: `cp-${randomUUID().slice(0, 8)}`,
+            runId,
+            nodeId: node.id,
+            label: `返工额度耗尽前保全（${node.code}）`,
+            gitCommitSha: rewound.restoredCommitSha,
+            gitTag: `orchestrator/${run.id}/recovery-limit-${Date.now()}`,
+            rescueRef: rewound.rescueRef,
+            completedNodeCount: run.completedNodes,
+            totalNodeCount: run.totalNodes,
+            engineSnapshotJson: JSON.stringify({
+              reason: 'rework_limit_exhausted',
+              reworkCount: run.reworkCount,
+              maxReworkIterations: run.maxReworkIterations,
+              restoredFrom: latestCp?.id ?? null,
+              reenabledNodeIds: [...resetSet],
+            }),
+            createdAt: new Date().toISOString(),
+          };
+          this.store.savepoint(() => {
+            this.store.createCheckpoint(recoveryCheckpoint);
+            this.store.appendAudit({
+              workflowId: run.workflowId,
+              runId,
+              category: 'checkpoint',
+              author: 'RecoveryController',
+              title: `返工额度耗尽，已保全恢复引用：${rewound.rescueRef}`,
+              detail: `已恢复至 ${rewound.restoredCommitSha}；待人工授权后重新排队：${[...resetSet].join(', ') || node.code}。当前自动额度 ${run.reworkCount}/${run.maxReworkIterations} 未增加。`,
+            });
+          });
+          this.finishNodeFailure(
+            runId,
+            run.workflowId,
+            node,
+            attemptId,
+            startedAt,
+            1,
+            `有界返工额度已耗尽（${run.reworkCount}/${run.maxReworkIterations}）；已创建恢复引用 ${rewound.rescueRef} 并保存回退检查点。执行位置待人工授权后重新排队。`,
+            null,
+          );
+          this.store.createIntervention({
+            runId,
+            nodeId: node.id,
+            kind: 'escalation',
+            question: `已达到返工上限（${run.maxReworkIterations}），位置：${node.code}`,
+            contextSnippet: `已创建非破坏性恢复引用：${rewound.rescueRef}。工作目录已回退至 ${rewound.restoredCommitSha}，并保存恢复检查点。待授权后重新启用：${[...resetSet].join(', ') || node.code}。可批准增加一次返工额度，或取消运行。`,
+            options: ['批准增加一次返工额度并继续', '取消运行'],
+          });
+          this.store.updateRun(runId, {status: 'waiting_human'});
+          return;
+        }
 
         this.store.savepoint(() => {
           for (const id of resetSet) {
