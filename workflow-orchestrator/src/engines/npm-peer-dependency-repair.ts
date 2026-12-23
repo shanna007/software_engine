@@ -15,21 +15,25 @@ interface PeerConflict {
   readonly packageName: string;
   readonly requiredRange: string;
   readonly peerOwner: string;
+  readonly peerOwnerVersion: string;
+  readonly optional: boolean;
 }
 
 const PEER_CONFLICT_PATTERN =
-  /(?:^|\s)peer\s+(@[^/\s]+\/[^@\s]+|[^@\s]+)@(?:"([^"]+)"|'([^']+)'|([^\s]+))\s+from\s+(@[^/\s]+\/[^@\s]+|[^@\s]+)@([^\s]+)/i;
+  /(?:^|\s)peer(Optional)?\s+(@[^/\s]+\/[^@\s]+|[^@\s]+)@(?:"([^"]+)"|'([^']+)'|([^\s]+))\s+from\s+(@[^/\s]+\/[^@\s]+|[^@\s]+)@([^\s]+)/i;
 
 function parsePeerConflict(output: string): PeerConflict | null {
   const matches = [...output.matchAll(new RegExp(PEER_CONFLICT_PATTERN.source, 'gim'))];
   const conflicts = new Map<string, PeerConflict>();
   for (const match of matches) {
-    const packageName = match[1];
-    const requiredRange = match[2] ?? match[3] ?? match[4];
-    const peerOwner = match[5];
-    if (!packageName || !requiredRange || !peerOwner) continue;
-    const conflict = {packageName, requiredRange: requiredRange.trim(), peerOwner};
-    conflicts.set(packageName + '\u0000' + conflict.requiredRange, conflict);
+    const optional = Boolean(match[1]);
+    const packageName = match[2];
+    const requiredRange = match[3] ?? match[4] ?? match[5];
+    const peerOwner = match[6];
+    const peerOwnerVersion = match[7];
+    if (!packageName || !requiredRange || !peerOwner || !peerOwnerVersion) continue;
+    const conflict = {packageName, requiredRange: requiredRange.trim(), peerOwner, peerOwnerVersion, optional};
+    conflicts.set(packageName + '\u0000' + conflict.requiredRange + '\u0000' + peerOwner, conflict);
   }
   return conflicts.size === 1 ? [...conflicts.values()][0]! : null;
 }
@@ -74,6 +78,17 @@ export function repairNpmPeerDependencyConflict(
       requiredRange: conflict.requiredRange,
       peerOwner: conflict.peerOwner,
       reason: `peer 版本范围“${conflict.requiredRange}”不是受支持的简单 semver 范围，不能安全自动写入。`,
+    };
+  }
+
+  if (conflict.optional) {
+    return {
+      detected: true,
+      repaired: false,
+      packageName: conflict.packageName,
+      requiredRange: conflict.requiredRange,
+      peerOwner: conflict.peerOwner,
+      reason: `检测到 peerOptional 冲突：${conflict.peerOwner}@${conflict.peerOwnerVersion} 声明可选 peer ${conflict.packageName}@${conflict.requiredRange}，与当前项目安装的 peer 版本不兼容。不能反向降级项目的 ${conflict.packageName}；应升级 ${conflict.peerOwner} 到明确支持当前 peer 主版本的版本，并重新生成 package-lock.json 后重试。`,
     };
   }
 
