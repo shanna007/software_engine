@@ -213,7 +213,7 @@ function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): st
       `禁止事项：${blueprint.rules.mustNot.join('；')}`,
       '不得擅自更换框架、包管理器、构建工具、数据存储、公共接口、视觉 Token 或文件所有权。简单静态网页不需要 package.json/React/Vite/TypeScript，除非蓝图明确指定。',
       '只有 fullstack_app 且蓝图明确声明 HTTP 接口时才实现本项目后端 API；static_web、lightweight_app、complex_web 可以完全没有后端。前端模块之间的 function/file/event 接口属于模块契约，不等于 HTTP API。',
-      'HTTP API 约束：只有蓝图中 kind=http 的接口才生成服务端路由；每个接口必须明确 method、path、request schema、response schema、错误响应、鉴权要求和副作用。路径统一 /api/<resource>（kebab-case 复数资源名），JSON 字段统一 camelCase，错误统一 {code,message,details?}；不得将前端函数调用、LocalStorage 读写或模块间事件伪装成 HTTP API。非 HTTP 接口必须写明导出符号、源文件、参数/输入、返回/输出、失败语义和副作用。
+      'HTTP API 约束：只有蓝图中 kind=http 的接口才生成服务端路由；每个接口必须明确 method、path、request schema、response schema、错误响应、鉴权要求和副作用。路径统一 /api/<resource>（kebab-case 复数资源名），JSON 字段统一 camelCase，错误统一 {code,message,details?}；不得将前端函数调用、LocalStorage 读写或模块间事件伪装成 HTTP API。非 HTTP 接口必须写明导出符号、源文件、参数/输入、返回/输出、失败语义和副作用。',
       '只修改当前任务 fileScope 中由你负责的文件；跨模块调用严格遵循已确认接口。若蓝图与已批准需求冲突，停止并报告，不得自行猜测。',
       `统一命令：start=${blueprint.architecture.startCommand || '不适用'}；build=${blueprint.architecture.buildCommand || '不适用'}；test=${blueprint.architecture.testCommand || '按 AC 指定验证'}`,
     ].join('\n');
