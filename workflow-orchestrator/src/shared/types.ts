@@ -158,7 +158,7 @@ export interface ProductEngineeringBlueprint {
     readonly ownerModuleId: string; readonly action: 'create' | 'modify' | 'reuse'}[];
   /** Explicit module-to-module contracts; absent only on legacy frozen workflows. */
   readonly interfaces?: readonly {readonly id: string; readonly name: string; readonly providerModuleId: string;
-    readonly consumerModuleIds: readonly string[]; readonly kind: 'function' | 'cli' | 'http' | 'file' | 'event';
+    readonly consumerModuleIds: readonly string[]; readonly kind: 'function' | 'type' | 'cli' | 'http' | 'file' | 'event';
     readonly sourceFile: string; readonly input: string; readonly result: string; readonly failure: string;
     readonly sideEffects: string}[];
   readonly namingConventions?: {readonly fileNaming: string; readonly functionNaming: string; readonly typeNaming: string;
