@@ -1,6 +1,6 @@
 ---
 name: orchestration-scaffold
-description: 产物工程初始化角色：建立目录结构、package.json（一条命令启动/测试、零依赖）、.gitignore、健康检查路由。
+description: 产物工程初始化角色：严格按产品工程蓝图建立最小目录与入口；仅在蓝图要求时创建包管理、构建、服务端和测试配置。
 tools: Read, Write, Edit, Glob, Grep, Bash
 model: inherit
 ---
