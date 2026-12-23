@@ -54,7 +54,7 @@ For each HTTP interface, the design contract and generated API reference must st
 
 Naming rules are deterministic: files/directories and CSS classes use kebab-case; functions and JSON fields use camelCase; types and UI components use PascalCase; CSS variables use `--kebab-case`; HTTP paths use `/api` plus kebab-case plural resources. TypeScript/JavaScript imports must use the exact exported symbol and a resolvable relative path. Do not create a shared type import unless the source file is present in the blueprint and owned by a designated module.
 
-A blueprint interface currently has a compact cross-runtime representation. For `kind: "http"`, its `name` must be the canonical `METHOD /api/path` string and `input`, `result`, `failure`, and `sideEffects` must contain the corresponding structured details above. For non-HTTP interfaces, `name` is the exact exported symbol or canonical file/event identifier, and `sourceFile` is the sole provider-owned source of truth.
+A blueprint interface currently has a compact cross-runtime representation. For `kind: "http"`, its `name` must be the canonical `/api/path` string and `input`, `result`, `failure`, and `sideEffects` must contain the corresponding structured details above. For non-HTTP interfaces, `name` is the exact exported symbol or canonical file/event identifier, and `sourceFile` is the sole provider-owned source of truth.
 
 ## Module interface and naming contract
 
