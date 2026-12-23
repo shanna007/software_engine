@@ -76,9 +76,9 @@ async function run(): Promise<void> {
       makeNode('P2.TEST', ['tests/**']),
     ];
     const apiMismatchOutput = [
-      \`src/viewModel.ts(2,10): error TS2305: Module '"./core/timerCore"' has no exported member 'TimerState'.\`,
-      \`tests/viewModel.test.ts(3,10): error TS2305: Module '"../src/core/timerCore"' has no exported member 'getAppliedDurationMs'.\`,
-      \`src/viewModel.ts(4,24): error TS2307: Cannot find module './core/timer-types' or its corresponding type declarations.\`,
+      "src/viewModel.ts(2,10): error TS2305: Module '\"./core/timerCore\"' has no exported member 'TimerState'.",
+      "tests/viewModel.test.ts(3,10): error TS2305: Module '\"../src/core/timerCore\"' has no exported member 'getAppliedDurationMs'.",
+      "src/viewModel.ts(4,24): error TS2307: Cannot find module './core/timer-types' or its corresponding type declarations.",
     ].join(String.fromCharCode(10));
     assert.deepEqual(selectProjectRepairNodes(apiOwnerNodes, apiMismatchOutput).map(node => node.code).sort(),
       ['P2.CORE', 'P2.TEST', 'P2.VIEW'],
