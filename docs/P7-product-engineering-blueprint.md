@@ -139,6 +139,39 @@ npm test
 
 The root package preflight checks the Node version before these commands. The Windows Git worktree integration gate allows a longer timeout for checkpoint commits because filesystem scanning and endpoint protection can slow Git operations.
 
+## Failure classification and deterministic recovery
+
+P7 must keep structural integration, dependency preparation, compilation and acceptance as separate gates. A later gate must not compensate for a failure that belongs to an earlier layer.
+
+| Layer | Examples | Required response |
+| --- | --- | --- |
+| P2 integration preflight | Missing HTML entry, broken local import, missing stylesheet, undeclared direct dependency, missing exported symbol | Parse the diagnostic, resolve provider/consumer ownership and requeue only the responsible module owner(s) |
+| Dependency bootstrap | Missing lockfile, package/lock mismatch, peer conflict, registry/network failure | Classify as manifest/lock, peer compatibility or environment failure; do not treat every npm failure as a source-code defect |
+| P3 deterministic gate | TypeScript diagnostics, bundler errors, test failures | Extract source paths and diagnostic codes; route source defects to the owning module, shared-contract defects to the contract provider and test failures to the test owner |
+| Product acceptance | User journey, browser rendering, responsive/accessibility behavior | Verify each AC independently; never infer browser behavior from a successful TypeScript build |
+
+### Repair routing rules
+
+- A diagnostic containing a source path must first map to the file's unique blueprint owner.
+- For `dependency_missing`, route both the importing source owner and the unique manifest/lockfile owner when both are writable in Phase 2. If the manifest is owned by the scaffold phase, route through the designated integration owner rather than asking a consumer to edit outside its file scope.
+- For missing exports and type mismatches, inspect the declared provider contract and route the provider owner plus only affected consumers. Do not rename imports to an arbitrary symbol merely to silence the compiler.
+- For unmatched diagnostics, use at most one integration owner. Never broadcast the same failure to every worker.
+- Every repair attempt must record changed paths, owner, diagnostic IDs closed, command and exit code. If the same normalized diagnostic recurs without a relevant file change, stop automatic retry and escalate with the repeated-diagnostic evidence.
+
+### npm lockfile policy
+
+- `npm ci` is the clean-install verification command and must fail when `package.json` and `package-lock.json` are out of sync.
+- When a generated manifest and lockfile are intentionally changed, run `npm install --include=dev --no-audit --no-fund` to regenerate the lockfile, then run `npm ci --include=dev --no-audit --no-fund` to prove that the committed pair is reproducible.
+- Do not use `--package-lock=false`, delete the lockfile, clear the npm cache, or switch registries as an automatic response to EUSAGE/EINTEGRITY. Network, registry, authentication and integrity failures must be reported as environment/bootstrap failures with their original output.
+- Only the unique owner of `package.json` and the lockfile may modify them. A source-module worker must not install packages or silently rewrite the manifest.
+
+### Deterministic gate policy
+
+- Use only build/test commands declared by the confirmed blueprint or actual project scripts. A web keyword alone must never select `npm run build` or `npm test`.
+- A static browser product without a build toolchain may use a lightweight repository check such as `git diff --check`; this is not a substitute for browser-based AC verification.
+- Preserve the raw command, working directory, exit code, timeout state and complete output. Do not retry an unchanged failing command as though it were a repair.
+- TypeScript errors should be grouped by diagnostic code and source path: module resolution/export, type mismatch, compiler configuration and unused symbol. Route each group to its actual owner before rerunning the gate.
+
 ## Compatibility and rollout
 
 - P7 is based on `fix/P6-project-integration-preflight`; P0-P6 behavior remains the compatibility baseline.
