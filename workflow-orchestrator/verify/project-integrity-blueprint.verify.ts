@@ -37,6 +37,10 @@ try {
   const interfaceGoal = {
     ...goal,
     engineeringBlueprint: {...goal.engineeringBlueprint,
+      files: [
+        {path:'index.html', purpose:'entry', required:true, ownerModuleId:'ui', action:'create'},
+        {path:'js/timer.js', purpose:'timer module', required:true, ownerModuleId:'timer', action:'create'},
+      ],
       interfaces: [{id:'timer-start', name:'startTimer', providerModuleId:'timer', consumerModuleIds:['ui'],
         kind:'function', sourceFile:'js/timer.js', input:'durationSeconds: number', result:'number',
         failure:'throws RangeError for invalid duration', sideEffects:'starts one interval'}]},
