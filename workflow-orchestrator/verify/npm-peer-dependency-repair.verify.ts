@@ -124,7 +124,7 @@ async function run(): Promise<void> {
     const optionalPeer = repairNpmPeerDependencyConflict(root, [
       'npm error code ERESOLVE',
       'npm error peerOptional vitest@">=0.32.0 <2" from @testing-library/jest-dom@6.4.8',
-    ].join('\\n'));
+    ].join('\n'));
     assert.equal(optionalPeer.detected, true);
     assert.equal(optionalPeer.repaired, false);
     assert.equal(optionalPeer.packageName, 'vitest');
