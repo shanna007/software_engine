@@ -1134,7 +1134,7 @@ export class WorkflowOrchestratorEngine {
             attemptId,
             startedAt,
             1,
-            `返工额度已耗尽（${run.reworkCount}/${run.maxReworkIterations}）。恢复点已保存，等待人工授权。`,
+            `已创建恢复引用 ${rewound.rescueRef}；返工额度已耗尽（${run.reworkCount}/${run.maxReworkIterations}）。恢复点已保存，等待人工授权。`,
             null,
           );
           this.store.createIntervention({
