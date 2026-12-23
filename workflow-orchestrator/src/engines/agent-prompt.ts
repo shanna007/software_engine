@@ -237,6 +237,33 @@ function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): st
   );
   return lines.join('\n');
 }
+function buildIntegrityReworkContract(previousFailureReason?: string): string {
+  const raw = previousFailureReason ?? '';
+  if (!raw.includes('[PROJECT_INTEGRITY]')) return '';
+  const diagnostics: Array<{category?: string; path?: string; relatedPath?: string; candidatePaths?: string[]; message?: string}> = [];
+  for (const line of raw.split(/\\r?\\n/)) {
+    const marker = line.match(/\\[PROJECT_INTEGRITY\\]\\s+(\\{.*\\})/);
+    if (!marker) continue;
+    try { diagnostics.push(JSON.parse(marker[1]!) as typeof diagnostics[number]); } catch { /* keep other diagnostics */ }
+  }
+  const missingDependencies = diagnostics.filter(item => item.category === 'dependency_missing');
+  const missingEntries = diagnostics.filter(item => item.category === 'entry_missing');
+  const lines = [
+    '本轮是 P2.INT 项目整合与结构预检后的定向返工。必须处理上方 PROJECT_INTEGRITY 报告中的每一条诊断，并在结束前重新运行完整性检查、构建和测试；不能只回复分析或只修第一条。',
+    '严格按实际工程架构修复，不得通过新增重复入口、删除必要测试或关闭 TypeScript 检查来消除诊断。',
+  ];
+  if (missingDependencies.length > 0) lines.push(
+    '依赖修复：逐个检查诊断中的导入文件、tsconfig 的 compilerOptions.types/typeRoots、测试配置和 package.json。测试专用包必须放入 devDependencies；源码导入与 tsconfig.types 必须由同一份已声明依赖满足。先检查现有锁文件、包管理器、测试框架及已安装/缓存版本，选择与当前框架兼容的明确版本并固定版本号（不得使用 latest 或无依据升级主版本）；使用项目原有包管理器更新 package.json 和锁文件，禁止手工伪造锁文件。确认 package.json 与锁文件同步后再结束。',
+  );
+  if (missingEntries.length > 0) lines.push(
+    '入口修复：逐条检查 index.html 的 module script、现存候选入口（如诊断给出的 candidatePaths）、src/index.ts/src/main.tsx、应用组件、createRoot/hydrateRoot 挂载代码和 Vite/其他构建配置。若现存文件已是唯一真实挂载入口，只修正 HTML 引用；若现存文件只是 barrel/export、并未挂载应用，则在既定架构和 fileScope 内补齐真正入口并确保只存在一条启动链。不得仅因文件名常见就盲目改引用，也不得创建重复 main/index 入口。',
+  );
+  lines.push(
+    '所有跨文件修复必须同时更新对应源码、HTML/TS 配置、package.json 和锁文件；检查每个相对导入的目标文件确实存在，最后执行实际 build/test 命令并报告命令与结果。',
+  );
+  return lines.join('\\n');
+}
+
 export function buildAgentTaskPrompt(
   input: AgentPromptBuildInput,
 ): BuiltAgentPrompt {
@@ -259,6 +286,7 @@ export function buildAgentTaskPrompt(
     `验收标准：${formatAcceptanceCriteria(input.goalSpec, node.requirementRefs)}`,
     input.goalSpec?.engineeringBlueprint ? `共享工程蓝图 JSON（所有 Agent 必须遵循）：\n${JSON.stringify(input.goalSpec.engineeringBlueprint, null, 2)}` : '',
     buildProjectDeliveryContract(input.goalSpec),
+    buildIntegrityReworkContract(input.previousFailureReason),
     `验收命令：${node.gateCommand ?? '无'} —— 该命令由编排器在你结束后于沙箱运行，你必须保证它全部通过。`,
     `上游已完成输出：${input.upstreamLines.length > 0 ? input.upstreamLines.join('\n') : '无'}`,
   ];
