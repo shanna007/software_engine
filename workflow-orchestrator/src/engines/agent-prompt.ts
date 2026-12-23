@@ -327,7 +327,7 @@ export function buildAgentTaskPrompt(
     blueprint.architecture.backendFramework === 'none');
   // A browser-only product may contain domain/state/storage modules, but those
   // are still client-side code, not server or persistence-agent work.
-  const roleName = input.roleName ?? (
+  const roleName = input.roleName?.trim() ? input.roleName : (
     browserOnlyProduct && ['backend', 'persistence'].includes(inferredRole)
       ? 'frontend'
       : inferredRole
