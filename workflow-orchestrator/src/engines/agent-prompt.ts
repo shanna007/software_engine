@@ -33,6 +33,23 @@ export interface BuiltAgentPrompt {
   prompt: string;
 }
 
+/**
+ * Recover the exact gate failure attached to a repair owner after a restore.
+ * Keep ordinary node summaries out of retry context; only explicit repair
+ * envelopes (and legacy PROJECT_INTEGRITY reports) are treated as diagnostics.
+ */
+export function collectPreviousFailureReason(
+  priorAttemptFailure?: string | null,
+  nodeOutputSummary?: string | null,
+): string {
+  const summary = nodeOutputSummary?.trim() ?? '';
+  const isRepairContext = /^\[REPAIR_CONTEXT source=(?:P2\.INT|P3\.GATE)\]/m.test(summary) ||
+    summary.includes('[PROJECT_INTEGRITY]');
+  return [priorAttemptFailure?.trim(), isRepairContext ? summary : '']
+    .filter(Boolean)
+    .join('\n\n');
+}
+
 export function resolveAgentRolesDir(overrideDir?: string): string {
   if (overrideDir) {
     return resolve(overrideDir);
@@ -239,7 +256,9 @@ function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): st
 }
 function buildIntegrityReworkContract(previousFailureReason?: string): string {
   const raw = previousFailureReason ?? '';
-  if (!raw.includes('[PROJECT_INTEGRITY]')) return '';
+  const hasProjectIntegrity = raw.includes('[PROJECT_INTEGRITY]');
+  const hasTypeScriptErrors = /\berror TS\d{4,5}\s*:/i.test(raw);
+  if (!hasProjectIntegrity && !hasTypeScriptErrors) return '';
   const diagnostics: Array<{category?: string; path?: string; relatedPath?: string; candidatePaths?: string[]; message?: string}> = [];
   for (const line of raw.split(/\r?\n/)) {
     const marker = line.match(/\[PROJECT_INTEGRITY\]\s+(\{.*\})/);
@@ -249,9 +268,12 @@ function buildIntegrityReworkContract(previousFailureReason?: string): string {
   const missingDependencies = diagnostics.filter(item => item.category === 'dependency_missing');
   const missingEntries = diagnostics.filter(item => item.category === 'entry_missing');
   const lines = [
-    '本轮是 P2.INT 项目整合与结构预检后的定向返工。必须处理上方 PROJECT_INTEGRITY 报告中的每一条诊断，并在结束前重新运行完整性检查、构建和测试；不能只回复分析或只修第一条。',
-    '严格按实际工程架构修复，不得通过新增重复入口、删除必要测试或关闭 TypeScript 检查来消除诊断。',
+    '本轮是上一次项目整合/构建门禁失败后的定向返工。必须逐条处理失败报告中的诊断，并在结束前重新运行原失败命令、完整性检查、构建和测试；不能只回复分析或只修第一条。',
+    '严格按实际工程架构修复，不得通过新增重复入口、删除必要测试、使用 @ts-ignore/any 掩盖类型错误或关闭 TypeScript 检查来消除诊断。',
   ];
+  if (hasTypeScriptErrors) lines.push(
+    'TypeScript 编译错误返工：逐条读取 TSxxxx 错误及其文件/行列号；对 TS2305/TS2459 等导出错误，同时检查导入方和导出方的真实源码、公共类型定义与函数签名，统一为一份 API 契约。不得只在调用方改名、伪造空导出、复制第二套类型或用 any 强行通过。对 TS2307，确认模块路径、大小写、扩展名、实际文件和 tsconfig paths；若错误来自测试文件，还必须检查测试与源码使用的是同一公共 API。修复后再次执行原始 build/test 命令，并确认全部相关调用点通过类型检查。',
+  );
   if (missingDependencies.length > 0) lines.push(
     '依赖修复：逐个检查诊断中的导入文件、tsconfig 的 compilerOptions.types/typeRoots、测试配置和 package.json。测试专用包必须放入 devDependencies；源码导入与 tsconfig.types 必须由同一份已声明依赖满足。先检查现有锁文件、包管理器、测试框架及已安装/缓存版本，选择与当前框架兼容的明确版本并固定版本号（不得使用 latest 或无依据升级主版本）；使用项目原有包管理器更新 package.json 和锁文件，禁止手工伪造锁文件。确认 package.json 与锁文件同步后再结束。',
   );
