@@ -60,7 +60,9 @@ export function validateDesign(body: DesignBody, input: DesignInputDraft): Desig
             `接口 ${item.id} 的实现文件必须进入工程蓝图并由提供模块唯一拥有`);
         }
         unique(item.consumerModuleIds, `${path}.consumerModuleIds`);
-        modRefs(item.consumerModuleIds.filter(id => id !== 'external'), `${path}.consumerModuleIds`);
+        for (const consumerId of item.consumerModuleIds) if (consumerId !== 'external' && !modules.has(consumerId)) {
+          add(`${path}.consumerModuleIds`, 'unknown_module', `接口 ${item.id} 的消费模块 ${consumerId} 不存在`);
+        }
         if (item.kind === 'function' && !/^[a-z][A-Za-z0-9]*$/.test(item.name)) {
           add(`${path}.name`, 'invalid_function_name', '函数接口导出名称必须使用 camelCase，例如 loadTaskList');
         }
