@@ -533,7 +533,7 @@
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7：回归验证 AC 独立命令解析、空命令不通过、验收结果完整性和通过证据约束。"
     },
     "workflow-orchestrator/verify/project-integrity.verify.ts": {
-      "sha256": "7bbe58c9b2a5a188e5f8afbd2e60c7cfe6c9a3ac0a73f70ec7098c008f410361",
+      "sha256": "95a248ac9d133e1b2860fa2a5211f08f7884c249d3862226dd790c19158245d1",
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7.1：回归覆盖多个责任模块，包括源文件、缺失 CSS 文件、测试 setup 和 package.json 的联合路由。；P7.2：验证缺失 HTML 入口时可发现并路由到已存在的 src/index.ts 候选。；P7：增加 TS2305/TS2459/TS2307 跨模块接口错误双向责任路由回归测试。；P7.3：回归验证 **/*.setup.ts 匹配根目录 vitest.setup.ts，并将缺失依赖同时路由至测试 setup 与 package.json 所有者。"
     },
     "workflow-orchestrator/src/engines/acceptance-policy.ts": {
