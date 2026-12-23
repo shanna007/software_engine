@@ -24,7 +24,29 @@ export const designCheckSchema = object({
 });
 export type DesignCheck = Validated<typeof designCheckSchema>;
 const designChecksSchema = array(designCheckSchema, 0, 100);
-export const engineeringBlueprintSchema = object({
+const blueprintInterfaceSchema = object({
+  id: identifier,
+  name: string(160),
+  providerModuleId: identifier,
+  consumerModuleIds: array(identifier, 1, 100),
+  kind: choice('function', 'cli', 'http', 'file', 'event'),
+  sourceFile: string(512),
+  input: text,
+  result: text,
+  failure: text,
+  sideEffects: text,
+});
+const blueprintNamingSchema = object({
+  fileNaming: string(120),
+  functionNaming: string(120),
+  typeNaming: string(120),
+  componentNaming: string(120),
+  cssClassNaming: string(120),
+  cssTokenNaming: string(120),
+  apiPathNaming: string(120),
+  jsonFieldNaming: string(120),
+});
+const baseEngineeringBlueprintSchema = object({
   productType: choice('static_web', 'lightweight_app', 'complex_web', 'fullstack_app', 'cli_tool', 'library', 'automation', 'desktop_app', 'mobile_app', 'unknown'),
   complexity: choice('simple', 'moderate', 'complex'), rationale: text,
   architecture: object({
@@ -42,7 +64,73 @@ export const engineeringBlueprintSchema = object({
     components: texts, interactionStates: texts, responsiveRules: texts, accessibility: texts}),
   rules: object({must: texts, mustNot: texts}),
 });
-export type EngineeringBlueprint = Validated<typeof engineeringBlueprintSchema>;
+export type EngineeringBlueprint = Validated<typeof baseEngineeringBlueprintSchema> & {
+  interfaces?: Array<Validated<typeof blueprintInterfaceSchema>>;
+  namingConventions?: Validated<typeof blueprintNamingSchema>;
+};
+/** Legacy frozen blueprints remain readable; every new design must provide both extensions. */
+export const engineeringBlueprintSchema = {
+  json: {...baseEngineeringBlueprintSchema.json,
+    required: [...((baseEngineeringBlueprintSchema.json as {required: string[]}).required), 'interfaces', 'namingConventions'],
+    properties: {...((baseEngineeringBlueprintSchema.json as {properties: Record<string, unknown>}).properties),
+      interfaces: array(blueprintInterfaceSchema, 0, 200).json,
+      namingConventions: blueprintNamingSchema.json}},
+  parse(value: unknown, path = '
+const baseDesignBodySchema = object({
+  schemaVersion: integer(1, 1), title: string(160), goal: text,
+  inputs: array(text, 1, 100), outputs: array(text, 1, 100),
+  modules: array(object({
+    id: identifier, name: string(160), layer: choice('frontend', 'backend', 'data', 'integration', 'contract', 'security'),
+    responsibility: text, inputs: texts, outputs: texts, requirementIds: refs, dependsOn: array(identifier, 0, 100),
+    files: array(object({path: string(512), action: choice('create', 'modify', 'reuse')}), 1, 100),
+  }), 1, 100),
+  interfaces: array(object({
+    id: identifier, provider: identifier, consumers: refs, kind: choice('function', 'cli', 'http', 'file', 'event'),
+    input: text, result: text, failure: text, sideEffects: text,
+  }), 0, 100),
+  dataRules: texts, constraints: texts,
+  quality: array(object({requirementId: identifier, moduleIds: refs, method: text, passCondition: text}), 0, 100),
+  decisions: array(object({id: identifier, decision: text, rationale: text, alternatives: texts, requirementIds: refs, evidence: array(string(512), 1, 100)}), 1, 100),
+  assumptions: array(object({id: identifier, text, requirementIds: refs, evidence: array(string(512), 0, 100), verification: text}), 0, 100),
+  trace: array(object({
+    requirementId: identifier, moduleIds: refs,
+    acceptance: array(object({acceptanceId: identifier, method: text, expectedEvidence: text}), 1, 100),
+  }), 1, 100),
+  unresolved: array(object({id: identifier, question: text, owner: string(160), requirementIds: refs, blocking: boolean}), 0, 100),
+});
+export type DesignBody = Validated<typeof baseDesignBodySchema> & {designChecks?: DesignCheck[]; engineeringBlueprint?: EngineeringBlueprint};
+/** Optional extension: old frozen bodies keep their exact representation and digest. */
+export const designBodySchema = {
+  json: {...baseDesignBodySchema.json, properties: {
+    ...(baseDesignBodySchema.json as {properties: Record<string, unknown>}).properties,
+    designChecks: designChecksSchema.json,
+    engineeringBlueprint: engineeringBlueprintSchema.json,
+  }},
+  parse(value: unknown, path = '$'): DesignBody {
+    if (value && typeof value === 'object' && !Array.isArray(value) &&
+        (Object.hasOwn(value, 'designChecks') || Object.hasOwn(value, 'engineeringBlueprint'))) {
+      const {designChecks, engineeringBlueprint, ...base} = value as Record<string, unknown>;
+      return {
+        ...baseDesignBodySchema.parse(base, path),
+        ...(designChecks !== undefined ? {designChecks: designChecksSchema.parse(designChecks, `${path}.designChecks`)} : {}),
+        ...(engineeringBlueprint !== undefined ? {engineeringBlueprint: engineeringBlueprintSchema.parse(engineeringBlueprint, `${path}.engineeringBlueprint`)} : {}),
+      };
+    }
+    return baseDesignBodySchema.parse(value, path);
+  },
+};
+export interface DesignDiagnostic {path: string; code: string; message: string; severity: 'error' | 'warning'}
+): EngineeringBlueprint {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return baseEngineeringBlueprintSchema.parse(value, path) as EngineeringBlueprint;
+    const record = value as Record<string, unknown>;
+    const {interfaces, namingConventions, ...base} = record;
+    return {
+      ...baseEngineeringBlueprintSchema.parse(base, path),
+      ...(interfaces !== undefined ? {interfaces: array(blueprintInterfaceSchema, 0, 200).parse(interfaces, `${path}.interfaces`)} : {}),
+      ...(namingConventions !== undefined ? {namingConventions: blueprintNamingSchema.parse(namingConventions, `${path}.namingConventions`)} : {}),
+    };
+  },
+};
 const baseDesignBodySchema = object({
   schemaVersion: integer(1, 1), title: string(160), goal: text,
   inputs: array(text, 1, 100), outputs: array(text, 1, 100),
