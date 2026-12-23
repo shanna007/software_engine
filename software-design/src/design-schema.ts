@@ -97,7 +97,7 @@ const baseDesignBodySchema = object({
     files: array(object({path: string(512), action: choice('create', 'modify', 'reuse')}), 1, 100),
   }), 1, 100),
   interfaces: array(object({
-    id: identifier, provider: identifier, consumers: refs, kind: choice('function', 'cli', 'http', 'file', 'event'),
+    id: identifier, provider: identifier, consumers: refs, kind: choice('function', 'type', 'cli', 'http', 'file', 'event'),
     input: text, result: text, failure: text, sideEffects: text,
   }), 0, 100),
   dataRules: texts, constraints: texts,
