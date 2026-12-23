@@ -376,9 +376,99 @@ function scopeMatches(scope: string, path: string): boolean {
   const normalizedScope = scope.replaceAll('\\\\', '/');
   const pattern = normalizedScope.startsWith('./') ? normalizedScope.slice(2) : normalizedScope;
   if (pattern === '**' || pattern === normalized) return true;
-  if (pattern.endsWith('/**')) return normalized.startsWith(pattern.slice(0, -2));
-  if (pattern.startsWith('*.')) return normalized.endsWith(pattern.slice(1));
-  return false;
+  // Support **/ at the root as well as nested paths (e.g. **/*.setup.ts).
+  let expression = '^';
+  for (let i = 0; i < pattern.length; i += 1) {
+    const char = pattern[i]!;
+    if (char === '*' && pattern[i + 1] === '*') {
+      if (pattern[i + 2] === '/') { expression += '(?:.*/)?'; i += 2; }
+      else { expression += '.*'; i += 1; }
+    } else if (char === '*') expression += '[^/]*';
+    else expression += '.+^${}()|[]\\'.includes(char) ? '\\' + char : char;
+  }
+  return new RegExp(expression + '
+
+/** Resolve a module named by a TypeScript diagnostic to its owning source paths. */
+function addReferencedModulePaths(paths: Set<string>, sourcePath: string, specifier: string): void {
+  let basePath: string;
+  if (specifier.startsWith('./') || specifier.startsWith('../')) {
+    basePath = normalize(join(dirname(sourcePath), specifier)).replaceAll('\\', '/');
+  } else if (specifier.startsWith('@/') || specifier.startsWith('~/')) {
+    basePath = normalize(join('src', specifier.slice(2))).replaceAll('\\', '/');
+  } else return;
+  paths.add(basePath);
+  if (extname(basePath)) return;
+  for (const extension of ['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts', '.d.ts']) paths.add(basePath + extension);
+  for (const extension of ['.ts', '.tsx', '.js', '.jsx']) paths.add(join(basePath, 'index' + extension).replaceAll('\\', '/'));
+}
+
+export function selectProjectRepairNodes(
+  nodes: readonly GraphNode[],
+  diagnosticOutput: string,
+): GraphNode[] {
+  const paths = new Set<string>();
+  for (const line of diagnosticOutput.split('\n')) {
+    const marker = line.match(/\[PROJECT_INTEGRITY\]\s+(\{.*\})/);
+    if (marker) {
+      try {
+        const item = JSON.parse(marker[1]!) as {category?: string; path?: string; relatedPath?: string; candidatePaths?: string[]};
+        if (item.path) paths.add(item.path);
+        for (const candidate of item.candidatePaths ?? []) paths.add(candidate);
+        if (item.category === 'dependency_missing') {
+          // The importer is not the only owner: the package manifest must be
+          // edited by its own module so the declared dependency can be added.
+          paths.add('package.json');
+        }
+        if (item.relatedPath && (item.relatedPath.startsWith('.') || item.relatedPath.includes('/'))) {
+          paths.add(item.relatedPath);
+          if (item.path && item.relatedPath.startsWith('.')) {
+            const resolvedImport = normalize(join(dirname(item.path), item.relatedPath)).replaceAll('\\', '/');
+            paths.add(resolvedImport);
+          }
+        }
+      } catch { /* ignore malformed diagnostic lines */ }
+    }
+    for (const match of line.matchAll(/(?:^|[\s("'\/])((?:src|app|pages|components|tests?|test|__tests__)\/[\w./-]+\.(?:tsx?|jsx?|css|scss|sass|html|json))(?::\d+(?::\d+)?|\()/gim)) {
+      paths.add(match[1]!);
+    }
+    const diagnosticPath = /((?:src|app|pages|components|tests?|test|__tests__)\/[\w./-]+\.(?:tsx?|jsx?|css|scss|sass|html|json))(?::\d+(?::\d+)?|\()/i.exec(line)?.[1];
+    if (diagnosticPath) paths.add(diagnosticPath);
+    if (diagnosticPath) {
+      const missingModule = /Cannot find module ['"]([^'"]+)['"]/i.exec(line)?.[1];
+      const exportModule = /Module\s+['"](?:"([^"]+)"|'([^']+)')['"]\s+(?:has no exported member|declares\b)/i.exec(line);
+      const specifier = missingModule ?? exportModule?.[1] ?? exportModule?.[2];
+      if (specifier) addReferencedModulePaths(paths, diagnosticPath, specifier);
+    }
+    const rootFile = /\b(index\.html|package\.json|tsconfig\.json|vite\.config\.[cm]?[jt]s|vitest\.config\.[cm]?[jt]s)(?::|\()/i.exec(line)?.[1];
+    if (rootFile) paths.add(rootFile);
+    const viteImport = /Failed to resolve import ["']([^"']+)["'] from ["']([^"']+)["']/i.exec(line);
+    if (viteImport?.[2]) paths.add(viteImport[2]);
+  }
+  const candidates = nodes.filter(node =>
+    node.code.startsWith('P2.') &&
+    (node.executorKind === 'agent' || node.executorKind === 'agent-coder') &&
+    node.status === 'succeeded' && node.fileScope.length > 0,
+  );
+  const scored = candidates.map(node => {
+    const matching = node.fileScope.filter(scope => [...paths].some(path => scopeMatches(scope, path)));
+    return {node, score: matching.reduce((best, scope) => Math.max(best, scope.length), 0)};
+  }).filter(item => item.score > 0).sort((a, b) => b.score - a.score);
+  if (scored.length > 0) return scored.map(item => item.node);
+  const fallback = candidates.filter(node => node.fileScope.some(scope =>
+    ['package.json', 'index.html', 'src/main.ts', 'src/main.tsx'].includes(scope)));
+  if (fallback.length > 0) return fallback;
+  const integration = candidates.filter(node => /integrat|scaffold|frontend|前端|脚手架|集成/i.test(
+    [node.title, node.assignedRole, node.planningRationale].join(' ')));
+  return integration.length > 0 ? integration : candidates;
+}
+
+/** Backward-compatible single-owner selector for callers that need one node. */
+export function selectProjectRepairNode(
+  nodes: readonly GraphNode[], diagnosticOutput: string,
+): GraphNode | undefined {
+  return selectProjectRepairNodes(nodes, diagnosticOutput)[0];
+}
+).test(normalized);
 }
 
 /** Resolve a module named by a TypeScript diagnostic to its owning source paths. */
