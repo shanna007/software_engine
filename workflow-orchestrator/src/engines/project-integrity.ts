@@ -329,6 +329,11 @@ export function inspectProjectStructure(
       continue;
     }
     if (contract.kind === 'function' && /\.(?:ts|tsx|js|jsx|mjs)$/.test(contract.sourceFile)) {
+      if (!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(contract.name)) {
+        addDiagnostic(diagnostics, {category: 'architecture_conflict', path: contract.sourceFile, relatedPath: contract.name,
+          message: `接口 ${contract.id} 的函数导出名称不是合法标识符；请使用 camelCase 并同步更新所有消费者。`});
+        continue;
+      }
       const source = readFileSync(sourcePath, 'utf8');
       const escapedName = contract.name;
       const namedExport = new RegExp(`export\\s+(?:(?:async\\s+)?function|const|let|var|class|interface|type)\\s+${escapedName}\\b`).test(source) ||
