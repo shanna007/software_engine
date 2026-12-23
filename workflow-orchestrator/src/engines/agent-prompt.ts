@@ -195,6 +195,10 @@ function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): st
       `技术架构：${JSON.stringify(blueprint.architecture)}`,
       '目标文件清单（不得自行增加/删除/改名文件；需要变更必须先更新已确认蓝图）：',
       files,
+      '跨模块接口契约（唯一权威定义；不得自行重命名、改参数、改返回值或创建平行接口）：',
+      JSON.stringify(blueprint.interfaces ?? [], null, 2),
+      '全局命名规范（所有模块必须一致）：',
+      JSON.stringify(blueprint.namingConventions ?? {fileNaming:'kebab-case',functionNaming:'camelCase',typeNaming:'PascalCase',componentNaming:'PascalCase',cssClassNaming:'kebab-case',cssTokenNaming:'--kebab-case',apiPathNaming:'/api + kebab-case',jsonFieldNaming:'camelCase'}, null, 2),
       'UI/UX 设计系统：',
       `视觉方向：${blueprint.designSystem.visualDirection}`,
       `颜色 Token：${blueprint.designSystem.colorTokens.join('；')}`,
@@ -208,6 +212,7 @@ function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): st
       `必须遵守：${blueprint.rules.must.join('；')}`,
       `禁止事项：${blueprint.rules.mustNot.join('；')}`,
       '不得擅自更换框架、包管理器、构建工具、数据存储、公共接口、视觉 Token 或文件所有权。简单静态网页不需要 package.json/React/Vite/TypeScript，除非蓝图明确指定。',
+      '只有 fullstack_app 且蓝图明确声明 HTTP 接口时才实现本项目后端 API；static_web、lightweight_app、complex_web 可以完全没有后端。前端模块之间的 function/file/event 接口属于模块契约，不等于 HTTP API。',
       '只修改当前任务 fileScope 中由你负责的文件；跨模块调用严格遵循已确认接口。若蓝图与已批准需求冲突，停止并报告，不得自行猜测。',
       `统一命令：start=${blueprint.architecture.startCommand || '不适用'}；build=${blueprint.architecture.buildCommand || '不适用'}；test=${blueprint.architecture.testCommand || '按 AC 指定验证'}`,
     ].join('\n');
