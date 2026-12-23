@@ -501,8 +501,8 @@
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7：修复 P3.GATE 失败上下文在恢复返工时未传入编码 Agent 的问题，并加入 TypeScript 跨模块接口错误专项指引与回归测试。；修正 P3.GATE 返工测试中的模板字符串转义，确保 TypeScript 编译通过。；修复提示测试的错误插值转义。；恢复原有 AC 示例中反引号的转义，避免破坏测试文件语法。"
     },
     "workflow-orchestrator/src/engines/project-integrity.ts": {
-      "sha256": "1d452b5b19f1b001c8b40d19cc11a3ebc9af17e1e216953d75d2086ded35eb26",
-      "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。；P7.1：依赖诊断同时路由 package.json 所有者；相对 CSS/模块导入同时路由缺失目标文件所有者。；P7.2：缺失 HTML 入口时枚举现有常规入口候选并参与责任模块路由，避免重复创建入口。；P7：TypeScript 跨模块导出/缺失模块诊断同时路由调用方与接口提供方负责人，避免只修复消费端。；P7.3：支持 **/ glob 匹配根级测试 setup 文件，确保依赖缺失同时返工 setup 与 package.json 责任节点。"
+      "sha256": "4fcd61dc28e449130ccd73e6057f9b78187c9ab4b4add18a6092b5f1185a1e0f",
+      "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。；P7.1：依赖诊断同时路由 package.json 所有者；相对 CSS/模块导入同时路由缺失目标文件所有者。；P7.2：缺失 HTML 入口时枚举现有常规入口候选并参与责任模块路由，避免重复创建入口。；P7：TypeScript 跨模块导出/缺失模块诊断同时路由调用方与接口提供方负责人，避免只修复消费端。；P7.3：支持 **/ glob 匹配根级测试 setup 文件，确保依赖缺失同时返工 setup 与 package.json 责任节点。；P7.3 修正 glob matcher 转义并支持 **/ 匹配根级与嵌套文件。"
     },
     "workflow-orchestrator/src/engines/npm-peer-dependency-repair.ts": {
       "sha256": "f50dbc861a2baa583484b23b0f0918ac42920ffbf906cd3ee88a9d5618bf8007",
