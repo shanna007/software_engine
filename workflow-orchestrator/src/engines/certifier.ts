@@ -377,14 +377,14 @@ export class ExecutionCertifier {
           const cleanInstall = await this.runner.runCommandString(
             'npm ci --include=dev --no-audit --no-fund', run.worktreePath, 300_000, blocked, signal,
           );
-          repairOutput += `\\n锁文件一致性复验：npm ci --include=dev --no-audit --no-fund\\n退出码：${cleanInstall.exitCode}\\n${cleanInstall.stdout}\\n${cleanInstall.stderr}`;
+          repairOutput += `\n锁文件一致性复验：npm ci --include=dev --no-audit --no-fund\n退出码：${cleanInstall.exitCode}\n${cleanInstall.stdout}\n${cleanInstall.stderr}`;
           install = cleanInstall;
         }
       } else if (installCommand.startsWith('npm install') && install.exitCode === 0 && !install.timedOut) {
         const cleanInstall = await this.runner.runCommandString(
           'npm ci --include=dev --no-audit --no-fund', run.worktreePath, 300_000, blocked, signal,
         );
-        repairOutput += `\\n新锁文件干净安装复验：npm ci --include=dev --no-audit --no-fund\\n退出码：${cleanInstall.exitCode}\\n${cleanInstall.stdout}\\n${cleanInstall.stderr}`;
+        repairOutput += `\n新锁文件干净安装复验：npm ci --include=dev --no-audit --no-fund\n退出码：${cleanInstall.exitCode}\n${cleanInstall.stdout}\n${cleanInstall.stderr}`;
         install = cleanInstall;
       }
       const peerRecovery = await recoverNpmPeerConflicts(
