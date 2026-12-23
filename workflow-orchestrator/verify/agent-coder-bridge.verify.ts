@@ -221,7 +221,7 @@ function verifyPrompts(workflow: WorkflowDetailSnapshot, worktreePath: string): 
     '[REPAIR_CONTEXT source=P3.GATE]', 'error TS2305', 'error TS2307',
     'TypeScript 编译错误返工', '导入方和导出方', '一份 API 契约',
     'npm run build && npm test',
-  ]) assert.ok(p3Retry.prompt.includes(text), `P3.GATE 返工提示缺失：\${text}`);
+  ]) assert.ok(p3Retry.prompt.includes(text), `P3.GATE 返工提示缺失：${text}`);
   assert.equal(collectPreviousFailureReason(undefined, '普通成功节点摘要'), '',
     'ordinary node output must not leak into a repair prompt');
   const missing = (error: unknown): boolean => {
