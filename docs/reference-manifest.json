@@ -513,7 +513,7 @@
       "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。"
     },
     "workflow-orchestrator/verify/npm-peer-dependency-repair.verify.ts": {
-      "sha256": "75beb0ae4d6f638d1c1827cb2a8ebf6207ebcb4139ba05649765084a54d66e3d",
+      "sha256": "598faff337c32be0e1f08d1a060d954deabb06276ba96d58ec9a8f6ea3c79d0f",
       "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。；P7：回归覆盖 peerOptional Vitest 版本冲突，确保保留 Vitest 2 并提示升级不兼容的 jest-dom 依赖方。"
     },
     "requirements-engineering/src/convergence.ts": {
