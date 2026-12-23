@@ -64,6 +64,17 @@ export function validateDesign(body: DesignBody, input: DesignInputDraft): Desig
         if (item.kind === 'function' && !/^[a-z][A-Za-z0-9]*$/.test(item.name)) {
           add(`${path}.name`, 'invalid_function_name', '函数接口导出名称必须使用 camelCase，例如 loadTaskList');
         }
+        if (item.kind === 'http' && !/^\/api(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/.test(item.name)) {
+          add(`${path}.name`, 'invalid_api_path', 'HTTP API 路径必须使用 /api + kebab-case，例如 /api/task-items');
+        }
+        if (item.kind === 'function' && !/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(item.name)) {
+          add(`${path}.name`, 'invalid_export_symbol', '函数接口必须提供合法 JavaScript/TypeScript 导出标识符');
+        }
+        if (item.kind === 'http' && blueprint.productType === 'fullstack_app' &&
+            provider && !['backend', 'integration'].includes(provider.layer)) {
+          add(`${path}.providerModuleId`, 'http_provider_layer_mismatch',
+            '全栈 HTTP API 必须由 backend 或 integration 模块提供，不能由纯 UI 模块冒充服务端接口');
+        }
         const sourceContract = declaredInterfaces.get(item.id);
         if (!sourceContract) add(path, 'interface_body_mismatch', `接口 ${item.id} 未在顶层 interfaces 中定义`);
         else {
