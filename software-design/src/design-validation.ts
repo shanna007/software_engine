@@ -134,9 +134,9 @@ export function validateDesign(body: DesignBody, input: DesignInputDraft): Desig
     if (blueprint.productType === 'fullstack_app') {
       const a = blueprint.architecture;
       if (a.backendFramework === 'none' || a.database === 'none' ||
-          !['react', 'vue', 'svelte'].includes(a.frontendFramework)) {
+          !['vanilla_html_css_js', 'react', 'vue', 'svelte'].includes(a.frontendFramework)) {
         add('engineeringBlueprint.architecture', 'fullstack_stack_incomplete',
-          'fullstack_app 必须明确前端框架、后端框架和数据库；不能仅因为网页需要数据就漏掉服务端与数据层设计');
+          'fullstack_app 必须明确浏览器前端（原生或框架均可）、后端框架和数据库；不能仅因为网页需要数据就漏掉服务端与数据层设计');
       }
       if (!blueprint.interfaces?.some(item => item.kind === 'http')) {
         add('engineeringBlueprint.interfaces', 'fullstack_http_contract_missing',
