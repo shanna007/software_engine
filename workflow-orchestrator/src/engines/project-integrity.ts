@@ -461,7 +461,7 @@ export function selectProjectRepairNodes(
     return [...new Map(scored.map(item => [item.node.id, item.node])).values()];
   }
   const fallback = candidates.filter(node => node.fileScope.some(scope =>
-    ['package.json', 'index.html', 'src/main.ts', 'src/main.tsx', 'src/main.tsx'].includes(scope)));
+    ['package.json', 'index.html', 'src/main.ts', 'src/main.tsx'].includes(scope)));
   if (fallback.length > 0) return [fallback[0]!];
   const integration = candidates.filter(node => /integrat|scaffold|frontend|前端|脚手架|集成/i.test(
     [node.title, node.assignedRole, node.planningRationale].join(' ')));
