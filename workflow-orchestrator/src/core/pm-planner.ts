@@ -158,6 +158,8 @@ export function buildStructuralPmSlices(input: {
         `设计模块：${mod.id ?? mod.name}；分层=${mod.layer}；文件所有权=${scope.join(', ') || '无文件'}。`,
         blueprint ? `产品架构：${blueprint.productType}/${blueprint.complexity}；技术栈：${JSON.stringify(blueprint.architecture)}。` : '',
         blueprint ? `设计系统：${blueprint.designSystem.visualDirection}；布局：${blueprint.designSystem.layout}；组件：${blueprint.designSystem.components.join('、')}；交互状态：${blueprint.designSystem.interactionStates.join('、')}。` : '',
+        blueprint ? `本模块关联的正式接口契约：${JSON.stringify((blueprint.interfaces ?? []).filter(contract => contract.providerModuleId === mod.id || contract.consumerModuleIds.includes(mod.id)))}` : '',
+        blueprint?.namingConventions ? `全局命名规范（禁止自行变更）：${JSON.stringify(blueprint.namingConventions)}` : '',
         blueprint ? `全局规则：必须 ${blueprint.rules.must.join('；')}；禁止 ${blueprint.rules.mustNot.join('；')}。` : '',
         `[分层=${mod.layer}，范围=${scope.join(', ')}]. ${termsHint}`,
       ].filter(Boolean).join(' '),
