@@ -73,8 +73,12 @@ async function run(): Promise<void> {
     writeFileSync(join(root, 'index.html'),
       '<!doctype html><html><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>');
     rmSync(join(root, 'src/main.tsx'));
+    writeFileSync(join(root, 'src/index.ts'), "import {createRoot} from 'react-dom/client'; import App from './App'; createRoot(document.getElementById('root')!).render(App);");
     const missingEntry = inspectProjectStructure(root, goal);
-    assert.ok(missingEntry.some(item => item.category === 'entry_missing' && item.path === 'src/main.tsx'));
+    const missingEntryDiagnostic = missingEntry.find(item => item.category === 'entry_missing' && item.path === 'src/main.tsx');
+    assert.ok(missingEntryDiagnostic);
+    assert.deepEqual(missingEntryDiagnostic.candidatePaths, ['src/index.ts'],
+      'a missing HTML entry should report existing conventional bootstrap candidates instead of encouraging duplicate entry creation');
     assert.equal(selectProjectRepairNode(nodes, formatProjectIntegrityDiagnostics(missingEntry))?.code, 'P2.UI');
 
     writeFileSync(join(root, 'package.json'), '{ invalid json');
