@@ -32,7 +32,7 @@ const markdown = [
   '## Functional Requirements',
   '- FR-01: 生成可执行模块与说明文档',
   '## Acceptance Criteria',
-  `- AC-01: Given 已生成工程 When 执行 `${verifyCommand}` Then 退出码为 0`,
+  `- AC-01: Given 已生成工程 When 执行 \`${verifyCommand}\` Then 退出码为 0`,
 ].join('\n');
 
 // Each scenario restores its environment, including the outer verify runner's
