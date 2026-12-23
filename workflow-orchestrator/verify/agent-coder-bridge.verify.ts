@@ -11,7 +11,7 @@ import {inflateRawSync} from 'node:zlib';
 import {setTimeout as delay} from 'node:timers/promises';
 import {checkAgentEngineHealth, executeAgentCoder} from '../src/adapters/agent-coder.ts';
 import {runNativeApiCapability} from '../src/adapters/native-api.ts';
-import {buildAgentTaskPrompt, loadRoleDefinition} from '../src/engines/agent-prompt.ts';
+import {buildAgentTaskPrompt, collectPreviousFailureReason, loadRoleDefinition} from '../src/engines/agent-prompt.ts';
 import {createOrchestratorRuntime, type OrchestratorRuntime} from '../src/server/runtime.ts';
 import type {
   AgentEngineHealthResult, OrchestratorSseEvent, ProductFileContent,
@@ -203,6 +203,27 @@ function verifyPrompts(workflow: WorkflowDetailSnapshot, worktreePath: string): 
   const failure = '验收命令：node src/index.mjs\nAssertionError: 原文必须保留';
   const retry = buildAgentTaskPrompt({...input, previousFailureReason: failure, attemptIndex: 2});
   assert.ok(retry.prompt.includes(`上次失败原因（第 1 轮，请先修复以下问题再完成任务）：\n${failure}`));
+
+  const p3GateFailure = [
+    '[REPAIR_CONTEXT source=P3.GATE]',
+    '门禁命令：npm run build && npm test',
+    \`src/viewModel.ts(2,10): error TS2305: Module '"./core/timerCore"' has no exported member 'TimerState'.\`,
+    \`tests/viewModel.test.ts(3,10): error TS2305: Module '"../src/core/timerCore"' has no exported member 'getAppliedDurationMs'.\`,
+    \`src/viewModel.ts(4,24): error TS2307: Cannot find module './core/timer-types' or its corresponding type declarations.\`,
+  ].join('\n');
+  const carriedFailure = collectPreviousFailureReason(undefined, p3GateFailure);
+  assert.equal(carriedFailure, p3GateFailure,
+    'P3.GATE diagnostics saved on a repair owner must enter the next coder prompt');
+  const p3Retry = buildAgentTaskPrompt({
+    ...input, previousFailureReason: carriedFailure, attemptIndex: 2,
+  });
+  for (const text of [
+    '[REPAIR_CONTEXT source=P3.GATE]', 'error TS2305', 'error TS2307',
+    'TypeScript 编译错误返工', '导入方和导出方', '一份 API 契约',
+    'npm run build && npm test',
+  ]) assert.ok(p3Retry.prompt.includes(text), \`P3.GATE 返工提示缺失：\${text}\`);
+  assert.equal(collectPreviousFailureReason(undefined, '普通成功节点摘要'), '',
+    'ordinary node output must not leak into a repair prompt');
   const missing = (error: unknown): boolean => {
     assert.ok(error instanceof Error);
     assert.match(error.message, /缺少智能体角色定义文件 orchestration-backend\.md/);
