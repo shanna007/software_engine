@@ -120,7 +120,7 @@
     "workflow-orchestrator/src/engines/certifier.ts": "5aaebc0df49b1a8e5bb77e276c1f793e3c590a8d02a649710d728a5a8d3a8d84",
     "workflow-orchestrator/src/engines/dreaming.ts": "679c9907ba3f2bd3f83b233d4669748993e00a7aa9e0e6aaee96d508b8b9ae21",
     "workflow-orchestrator/src/engines/index.ts": "74e7a319f96c37d051ea91bdf89bb028dba7ca514e539e7cee4c276449171ec8",
-    "workflow-orchestrator/src/engines/orchestrator.ts": "45fb3be091a1744433206752cefe1ea891489a37c78f917264227805fb8f1f7d",
+    "workflow-orchestrator/src/engines/orchestrator.ts": "88cc88e6647eccb761ac0e3909977b056967820cc0fa74dff19414983dfa5be5",
     "workflow-orchestrator/src/engines/planner.ts": "825cbad35c5a04a5e6da03724d285957e6c6d5ec2411633bf3f7dc34fee4b523",
     "workflow-orchestrator/src/engines/pm-agent.ts": "9d99e61010d7e6277e2db0fedd9d7c83ef0b7de125c2cc4cae2b7e3e12ba039c",
     "workflow-orchestrator/src/engines/workflow-handler.ts": "b2e6d49f29fd07582c70c8206a23c065f35a477719dcab4c4f0ac6aa3fa7e9dd",
@@ -251,8 +251,8 @@
       "reason": "P7 工程蓝图强制要求同步更新设计生成测试夹具，覆盖 CLI 与服务工程的结构化蓝图输出。"
     },
     "workflow-orchestrator/src/engines/orchestrator.ts": {
-      "sha256": "45fb3be091a1744433206752cefe1ea891489a37c78f917264227805fb8f1f7d",
-      "reason": "保留批准需求、验收标准和中文提示；仅对原生执行节点缺少交付文件自动重试一次，记录纠正提示并累计用量，沿用取消信号且不修改人工门禁与暂停恢复语义。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；产物一键打开预览与AC横幅：快照时打包浏览器预览页、新增预览站点路由、产物面板加打开按钮。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7：逐条 AC 验收仅执行 AC 自身 verifyCommand，不再借用模块级通用 gate；记录执行命令与退出码，缺少独立命令保持未验证。；P7.1：自动恢复和人工增加一次返工额度时，合并所有诊断责任模块的回退集合，保证跨模块完整性缺陷在同一轮得到修复。；P7.2：返工额度耗尽时仍先创建非破坏性 Git 恢复引用与检查点，再进入人工授权门禁；并将完整诊断传递给所有责任 Agent，额度不自动增加。；P7.2：返工额度耗尽时用户提示仅保留额度、恢复点已保存和人工授权动作；恢复引用、SHA 与节点列表仍保留在检查点及审计记录。；P7：返工额度耗尽时在恢复节点摘要保留恢复引用，人工干预提示仍保持精简。"
+      "sha256": "88cc88e6647eccb761ac0e3909977b056967820cc0fa74dff19414983dfa5be5",
+      "reason": "保留批准需求、验收标准和中文提示；仅对原生执行节点缺少交付文件自动重试一次，记录纠正提示并累计用量，沿用取消信号且不修改人工门禁与暂停恢复语义。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；产物一键打开预览与AC横幅：快照时打包浏览器预览页、新增预览站点路由、产物面板加打开按钮。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7：逐条 AC 验收仅执行 AC 自身 verifyCommand，不再借用模块级通用 gate；记录执行命令与退出码，缺少独立命令保持未验证。；P7.1：自动恢复和人工增加一次返工额度时，合并所有诊断责任模块的回退集合，保证跨模块完整性缺陷在同一轮得到修复。；P7.2：返工额度耗尽时仍先创建非破坏性 Git 恢复引用与检查点，再进入人工授权门禁；并将完整诊断传递给所有责任 Agent，额度不自动增加。；P7.2：返工额度耗尽时用户提示仅保留额度、恢复点已保存和人工授权动作；恢复引用、SHA 与节点列表仍保留在检查点及审计记录。；P7：返工额度耗尽时在恢复节点摘要保留恢复引用，人工干预提示仍保持精简。；P7：恢复节点摘要明确保留恢复引用，避免人工提示过度暴露内部信息。"
     },
     "requirements-engineering/src/demo.ts": {
       "sha256": "a898ccffb67d0d1a024631ca4b74d80037e5ddb317da169564c115f434239314",
