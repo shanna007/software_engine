@@ -32,7 +32,7 @@ const markdown = [
   '## Functional Requirements',
   '- FR-01: 生成可执行模块与说明文档',
   '## Acceptance Criteria',
-  `- AC-01: Given 已生成工程 When 执行 \`${verifyCommand}\` Then 退出码为 0`,
+  `- AC-01: Given 已生成工程 When 执行 `${verifyCommand}` Then 退出码为 0`,
 ].join('\n');
 
 // Each scenario restores its environment, including the outer verify runner's
@@ -207,9 +207,9 @@ function verifyPrompts(workflow: WorkflowDetailSnapshot, worktreePath: string): 
   const p3GateFailure = [
     '[REPAIR_CONTEXT source=P3.GATE]',
     '门禁命令：npm run build && npm test',
-    \`src/viewModel.ts(2,10): error TS2305: Module '"./core/timerCore"' has no exported member 'TimerState'.\`,
-    \`tests/viewModel.test.ts(3,10): error TS2305: Module '"../src/core/timerCore"' has no exported member 'getAppliedDurationMs'.\`,
-    \`src/viewModel.ts(4,24): error TS2307: Cannot find module './core/timer-types' or its corresponding type declarations.\`,
+    `src/viewModel.ts(2,10): error TS2305: Module '"./core/timerCore"' has no exported member 'TimerState'.`,
+    `tests/viewModel.test.ts(3,10): error TS2305: Module '"../src/core/timerCore"' has no exported member 'getAppliedDurationMs'.`,
+    `src/viewModel.ts(4,24): error TS2307: Cannot find module './core/timer-types' or its corresponding type declarations.`,
   ].join('\n');
   const carriedFailure = collectPreviousFailureReason(undefined, p3GateFailure);
   assert.equal(carriedFailure, p3GateFailure,
@@ -221,7 +221,7 @@ function verifyPrompts(workflow: WorkflowDetailSnapshot, worktreePath: string): 
     '[REPAIR_CONTEXT source=P3.GATE]', 'error TS2305', 'error TS2307',
     'TypeScript 编译错误返工', '导入方和导出方', '一份 API 契约',
     'npm run build && npm test',
-  ]) assert.ok(p3Retry.prompt.includes(text), \`P3.GATE 返工提示缺失：\${text}\`);
+  ]) assert.ok(p3Retry.prompt.includes(text), `P3.GATE 返工提示缺失：\${text}`);
   assert.equal(collectPreviousFailureReason(undefined, '普通成功节点摘要'), '',
     'ordinary node output must not leak into a repair prompt');
   const missing = (error: unknown): boolean => {
