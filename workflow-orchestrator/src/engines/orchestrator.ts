@@ -1134,7 +1134,7 @@ export class WorkflowOrchestratorEngine {
             attemptId,
             startedAt,
             1,
-            `有界返工额度已耗尽（${run.reworkCount}/${run.maxReworkIterations}）；已创建恢复引用 ${rewound.rescueRef} 并保存回退检查点。执行位置待人工授权后重新排队。`,
+            `返工额度已耗尽（${run.reworkCount}/${run.maxReworkIterations}）。恢复点已保存，等待人工授权。`,
             null,
           );
           this.store.createIntervention({
@@ -1142,7 +1142,7 @@ export class WorkflowOrchestratorEngine {
             nodeId: node.id,
             kind: 'escalation',
             question: `已达到返工上限（${run.maxReworkIterations}），位置：${node.code}`,
-            contextSnippet: `已创建非破坏性恢复引用：${rewound.rescueRef}。工作目录已回退至 ${rewound.restoredCommitSha}，并保存恢复检查点。待授权后重新启用：${[...resetSet].join(', ') || node.code}。可批准增加一次返工额度，或取消运行。`,
+            contextSnippet: '恢复点已保存。批准后增加 1 次返工额度并继续；取消则终止本次运行。',
             options: ['批准增加一次返工额度并继续', '取消运行'],
           });
           this.store.updateRun(runId, {status: 'waiting_human'});
