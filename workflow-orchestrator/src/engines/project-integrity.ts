@@ -455,13 +455,20 @@ export function selectProjectRepairNodes(
     const matching = node.fileScope.filter(scope => [...paths].some(path => scopeMatches(scope, path)));
     return {node, score: matching.reduce((best, scope) => Math.max(best, scope.length), 0)};
   }).filter(item => item.score > 0).sort((a, b) => b.score - a.score);
-  if (scored.length > 0) return scored.map(item => item.node);
+  if (scored.length > 0) {
+    // Only explicitly matched owners are fanned out. Blueprint validation is
+    // responsible for unique ownership; de-duplicate nodes defensively.
+    return [...new Map(scored.map(item => [item.node.id, item.node])).values()];
+  }
   const fallback = candidates.filter(node => node.fileScope.some(scope =>
-    ['package.json', 'index.html', 'src/main.ts', 'src/main.tsx'].includes(scope)));
-  if (fallback.length > 0) return fallback;
+    ['package.json', 'index.html', 'src/main.ts', 'src/main.tsx', 'src/main.tsx'].includes(scope)));
+  if (fallback.length > 0) return [fallback[0]!];
   const integration = candidates.filter(node => /integrat|scaffold|frontend|前端|脚手架|集成/i.test(
     [node.title, node.assignedRole, node.planningRationale].join(' ')));
-  return integration.length > 0 ? integration : candidates;
+  // Never broadcast an unclassified diagnostic to every Phase 2 worker. A
+  // single integration owner is the safe fallback; no match means the caller
+  // must retain the gate failure/escalate rather than create a repair storm.
+  return integration.length > 0 ? [integration[0]!] : [];
 }
 
 /** Backward-compatible single-owner selector for callers that need one node. */
