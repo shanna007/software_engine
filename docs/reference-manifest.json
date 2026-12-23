@@ -505,16 +505,16 @@
       "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。；P7.1：依赖诊断同时路由 package.json 所有者；相对 CSS/模块导入同时路由缺失目标文件所有者。；P7.2：缺失 HTML 入口时枚举现有常规入口候选并参与责任模块路由，避免重复创建入口。；P7：TypeScript 跨模块导出/缺失模块诊断同时路由调用方与接口提供方负责人，避免只修复消费端。；P7.3：支持 **/ glob 匹配根级测试 setup 文件，确保依赖缺失同时返工 setup 与 package.json 责任节点。；P7.3 修正 glob matcher 转义并支持 **/ 匹配根级与嵌套文件。；修复 P7.3 glob matcher 更新时遗留在文件末尾的孤立表达式，恢复 dev 启动时 esbuild 语法解析。；移除 scope matcher 修复时重复粘贴的整段 selectProjectRepairNodes 实现，解决 TypeScript TS2393/TS2323 重复声明。"
     },
     "workflow-orchestrator/src/engines/npm-peer-dependency-repair.ts": {
-      "sha256": "f50dbc861a2baa583484b23b0f0918ac42920ffbf906cd3ee88a9d5618bf8007",
-      "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。"
+      "sha256": "bb97e255be2c975822a1a1567fec396f55ead53aaab038c2eb502c227a7ba617",
+      "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。；P7：识别 npm peerOptional 冲突并明确提示升级声明冲突的依赖方，禁止错误降级 Vitest 等项目 peer 主依赖。"
     },
     "workflow-orchestrator/verify/project-integrity-blueprint.verify.ts": {
       "sha256": "c41e514562cd5abf241385da41fe9a8f7cf667dc3f81e64fd3986cd1732b7a02",
       "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。"
     },
     "workflow-orchestrator/verify/npm-peer-dependency-repair.verify.ts": {
-      "sha256": "719e6fdd91e6fdce66814d9aa210ebb5d53155e5ea9eb9458022da3e8f364795",
-      "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。"
+      "sha256": "75beb0ae4d6f638d1c1827cb2a8ebf6207ebcb4139ba05649765084a54d66e3d",
+      "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。；P7：回归覆盖 peerOptional Vitest 版本冲突，确保保留 Vitest 2 并提示升级不兼容的 jest-dom 依赖方。"
     },
     "requirements-engineering/src/convergence.ts": {
       "sha256": "529b82356dee901aec9a86e1d9a09f4547232b93e8c7b0711faef2aedc4fed6c",
