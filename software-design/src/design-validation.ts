@@ -67,6 +67,9 @@ export function validateDesign(body: DesignBody, input: DesignInputDraft): Desig
         if (item.kind === 'http' && !/^\/api(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/.test(item.name)) {
           add(`${path}.name`, 'invalid_api_path', 'HTTP API 路径必须使用 /api + kebab-case，例如 /api/task-items');
         }
+        if (item.kind === 'type' && !/^[A-Z][A-Za-z0-9]*$/.test(item.name)) {
+          add(`${path}.name`, 'invalid_type_name', '类型接口名称必须使用 PascalCase，例如 TaskRecord');
+        }
         if (item.kind === 'function' && !/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(item.name)) {
           add(`${path}.name`, 'invalid_export_symbol', '函数接口必须提供合法 JavaScript/TypeScript 导出标识符');
         }
