@@ -30,6 +30,24 @@ try {
   } as unknown as GoalSpec;
   const diagnostics = inspectProjectStructure(root, goal);
   assert.deepEqual(diagnostics, [], 'static HTML/CSS/JS must not require package.json, Vite or module scripts');
+  const interfaceRoot = join(root, 'interface-project');
+  mkdirSync(join(interfaceRoot, 'js'), {recursive: true});
+  writeFileSync(join(interfaceRoot, 'index.html'), '<html><body></body></html>');
+  writeFileSync(join(interfaceRoot, 'js/timer.js'), 'export function startTimer(durationSeconds) { return durationSeconds; }');
+  const interfaceGoal = {
+    ...goal,
+    engineeringBlueprint: {...goal.engineeringBlueprint,
+      interfaces: [{id:'timer-start', name:'startTimer', providerModuleId:'timer', consumerModuleIds:['ui'],
+        kind:'function', sourceFile:'js/timer.js', input:'durationSeconds: number', result:'number',
+        failure:'throws RangeError for invalid duration', sideEffects:'starts one interval'}]},
+  } as unknown as GoalSpec;
+  assert.deepEqual(inspectProjectStructure(interfaceRoot, interfaceGoal), [],
+    'declared module function must exist and be exported by its provider source file');
+  writeFileSync(join(interfaceRoot, 'js/timer.js'), 'function startTimer(durationSeconds) { return durationSeconds; }');
+  assert.ok(inspectProjectStructure(interfaceRoot, interfaceGoal).some(d =>
+    d.category === 'architecture_conflict' && d.relatedPath === 'startTimer'),
+    'missing named exports must fail the interface contract preflight');
+
   const tokenGoal = {
     ...goal,
     engineeringBlueprint: {
