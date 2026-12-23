@@ -39,7 +39,7 @@ A blueprint now carries a structured `interfaces` list in addition to the design
 - `id`: stable interface ID, matching the design body's top-level interface ID.
 - `name`: exact exported function/type or HTTP path; never a free-form alias.
 - `providerModuleId` and `consumerModuleIds`: provider and every consumer.
-- `kind`: function, CLI, HTTP, file or event; frontend module calls are not automatically HTTP APIs.
+- `kind`: function, type, CLI, HTTP, file or event; frontend module calls are not automatically HTTP APIs.
 - `sourceFile`: exact provider-owned implementation file, also present in the blueprint file list.
 - `input`, `result`, `failure`, `sideEffects`: concrete input shape, result shape, failure semantics and side effects.
 
