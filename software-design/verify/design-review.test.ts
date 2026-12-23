@@ -191,14 +191,15 @@ test('HTTP revisions: adoption, concurrent stale decisions, blockers, concept co
       designSystem: {visualDirection: 'CLI，无图形界面', colorTokens: [], typography: [], spacing: [], layout: '命令行交互，不包含图形界面',
         components: [], interactionStates: [], responsiveRules: [], accessibility: []},
       interfaces: [{id:'count-file', name:'countFile', providerModuleId:'counter', consumerModuleIds:['entry'],
-        kind:'function', sourceFile:'src/count.ts', input:'path: string', result:'Promise<number>',
-        failure:'throws an error containing the path when read fails', sideEffects:'reads the specified file only'}],
+        kind:'function', sourceFile:'src/count.ts', input:'countFile(path: string)', result:'Promise<number> 非空行数',
+        failure:'文件不存在或读取失败时抛出带路径的错误；调用方返回非零退出码', sideEffects:'只读取指定文件，不改动原文件'}],
       namingConventions: {fileNaming:'kebab-case', functionNaming:'camelCase', typeNaming:'PascalCase',
         componentNaming:'PascalCase', cssClassNaming:'kebab-case', cssTokenNaming:'--kebab-case',
         apiPathNaming:'/api + kebab-case', jsonFieldNaming:'camelCase'},
       rules: {must: ['保持命令行输入输出契约'], mustNot: ['不得新增未声明的工程文件']},
     };
     modelOutput.interfaces[0]!.failure += '；失败不输出部分统计值';
+    modelOutput.engineeringBlueprint.interfaces[0]!.failure = modelOutput.interfaces[0]!.failure;
     const regenerated = await request(`/api/designs/${draft.designId}/revisions`, {parentRevision: 2, expectedHash: bound.body.contentSha256,
       actor: 'Designer', reason: '按评审意见重新生成', providerId: 'fixture', model: 'fixture-model', feedback: '补充失败契约',
       resolutions: [{decisionId: returned.body.decisions.at(-1).decisionId, target, resolution: '在新正文中补充失败行为'}]});
