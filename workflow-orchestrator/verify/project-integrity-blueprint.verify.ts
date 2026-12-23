@@ -34,16 +34,23 @@ try {
   mkdirSync(join(interfaceRoot, 'js'), {recursive: true});
   writeFileSync(join(interfaceRoot, 'index.html'), '<html><body></body></html>');
   writeFileSync(join(interfaceRoot, 'js/timer.js'), 'export function startTimer(durationSeconds) { return durationSeconds; }');
+  writeFileSync(join(interfaceRoot, 'js/types.ts'), 'export interface TaskRecord { id: string; }');
   const interfaceGoal = {
     ...goal,
     engineeringBlueprint: {...goal.engineeringBlueprint,
       files: [
         {path:'index.html', purpose:'entry', required:true, ownerModuleId:'ui', action:'create'},
         {path:'js/timer.js', purpose:'timer module', required:true, ownerModuleId:'timer', action:'create'},
+        {path:'js/types.ts', purpose:'shared type definitions', required:true, ownerModuleId:'types', action:'create'},
       ],
-      interfaces: [{id:'timer-start', name:'startTimer', providerModuleId:'timer', consumerModuleIds:['ui'],
-        kind:'function', sourceFile:'js/timer.js', input:'durationSeconds: number', result:'number',
-        failure:'throws RangeError for invalid duration', sideEffects:'starts one interval'}]},
+      interfaces: [
+        {id:'timer-start', name:'startTimer', providerModuleId:'timer', consumerModuleIds:['ui'],
+          kind:'function', sourceFile:'js/timer.js', input:'durationSeconds: number', result:'number',
+          failure:'throws RangeError for invalid duration', sideEffects:'starts one interval'},
+        {id:'task-record-type', name:'TaskRecord', providerModuleId:'types', consumerModuleIds:['ui'],
+          kind:'type', sourceFile:'js/types.ts', input:'id: string', result:'TaskRecord',
+          failure:'compile-time type mismatch', sideEffects:'none'},
+      ]},
   } as unknown as GoalSpec;
   assert.deepEqual(inspectProjectStructure(interfaceRoot, interfaceGoal), [],
     'declared module function must exist and be exported by its provider source file');
@@ -51,6 +58,10 @@ try {
   assert.ok(inspectProjectStructure(interfaceRoot, interfaceGoal).some(d =>
     d.category === 'architecture_conflict' && d.relatedPath === 'startTimer'),
     'missing named exports must fail the interface contract preflight');
+  writeFileSync(join(interfaceRoot, 'js/types.ts'), 'type TaskRecord = { id: string; };');
+  assert.ok(inspectProjectStructure(interfaceRoot, interfaceGoal).some(d =>
+    d.category === 'architecture_conflict' && d.relatedPath === 'TaskRecord'),
+    'missing named type exports must fail the interface contract preflight');
 
   const tokenGoal = {
     ...goal,
