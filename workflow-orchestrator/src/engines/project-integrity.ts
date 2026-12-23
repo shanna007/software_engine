@@ -381,6 +381,19 @@ function scopeMatches(scope: string, path: string): boolean {
   return false;
 }
 
+/** Resolve a module named by a TypeScript diagnostic to its owning source paths. */
+function addReferencedModulePaths(paths: Set<string>, sourcePath: string, specifier: string): void {
+  let basePath: string;
+  if (specifier.startsWith('./') || specifier.startsWith('../')) {
+    basePath = normalize(join(dirname(sourcePath), specifier)).replaceAll('\\\\', '/');
+  } else if (specifier.startsWith('@/') || specifier.startsWith('~/')) {
+    basePath = normalize(join('src', specifier.slice(2))).replaceAll('\\\\', '/');
+  } else return;
+  paths.add(basePath);
+  if (extname(basePath)) return;
+  for (const extension of ['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts', '.d.ts']) paths.add(basePath + extension);
+  for (const extension of ['.ts', '.tsx', '.js', '.jsx']) paths.add(join(basePath, 'index' + extension).replaceAll('\\\\', '/'));
+}
 export function selectProjectRepairNodes(
   nodes: readonly GraphNode[],
   diagnosticOutput: string,
@@ -409,6 +422,14 @@ export function selectProjectRepairNodes(
     }
     for (const match of line.matchAll(/(?:^|[\s("'\/])((?:src|app|pages|components|tests?|test|__tests__)\/[\w./-]+\.(?:tsx?|jsx?|css|scss|sass|html|json))(?::\d+(?::\d+)?|\()/gim)) {
       paths.add(match[1]!);
+    }
+    const diagnosticPath = /((?:src|app|pages|components|tests?|test|__tests__)\\/[\\w./-]+\\.(?:tsx?|jsx?|css|scss|sass|html|json))(?::\\d+(?::\\d+)?|\\()/i.exec(line)?.[1];
+    if (diagnosticPath) paths.add(diagnosticPath);
+    if (diagnosticPath) {
+      const missingModule = /Cannot find module ['\"]([^'\"]+)['\"]/i.exec(line)?.[1];
+      const exportModule = /Module\\s+['\"](?:\"([^\"]+)\"|'([^']+)')['\"]\\s+(?:has no exported member|declares\\b)/i.exec(line);
+      const specifier = missingModule ?? exportModule?.[1] ?? exportModule?.[2];
+      if (specifier) addReferencedModulePaths(paths, diagnosticPath, specifier);
     }
     const rootFile = /\b(index\.html|package\.json|tsconfig\.json|vite\.config\.[cm]?[jt]s|vitest\.config\.[cm]?[jt]s)(?::|\()/i.exec(line)?.[1];
     if (rootFile) paths.add(rootFile);
