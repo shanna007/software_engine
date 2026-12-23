@@ -7,6 +7,7 @@ export interface ProjectIntegrityDiagnostic {
     'import_missing' | 'dependency_missing' | 'style_missing' | 'architecture_conflict' | 'design_token_missing' | 'config_invalid';
   readonly path: string;
   readonly relatedPath?: string;
+  readonly candidatePaths?: readonly string[];
   readonly message: string;
 }
 
@@ -263,10 +264,23 @@ export function inspectProjectStructure(
         rawEntryPath.startsWith('/') ? rawEntryPath.slice(1) : rawEntryPath;
       const absolute = safeFile(root, entryPath);
       if (!absolute || !existsSync(absolute) || !lstatSync(absolute).isFile()) {
+        // Prefer an existing conventional bootstrap over asking an Agent to
+        // create a duplicate entry. The candidate is evidence, not an automatic
+        // replacement: the repair Agent must inspect whether it actually mounts UI.
+        const candidatePaths = [
+          'src/main.tsx', 'src/main.ts', 'src/index.tsx', 'src/index.ts',
+          'src/main.jsx', 'src/main.js', 'src/index.jsx', 'src/index.js',
+        ].filter(candidate => {
+          const candidateAbsolute = safeFile(root, candidate);
+          try { return Boolean(candidateAbsolute && lstatSync(candidateAbsolute).isFile()); } catch { return false; }
+        });
         addDiagnostic(diagnostics, {
           category: 'entry_missing', path: entryPath,
           relatedPath: 'index.html',
-          message: `HTML 入口引用 ${src}，但对应文件不存在。请结合现有 src/index.ts、src/main.tsx 等实现确认架构后，修正引用或补齐真正的挂载入口；不要盲目创建重复入口。`,
+          ...(candidatePaths.length > 0 ? {candidatePaths} : {}),
+          message: `HTML 入口引用 ${src}，但对应文件不存在。${candidatePaths.length > 0
+            ? `发现现有候选入口：${candidatePaths.join(', ')}。必须先检查其是否真正挂载应用，再决定修正 index.html 引用或补齐入口。`
+            : '未发现常见入口文件；请检查现有应用组件与构建配置后补齐唯一真实挂载入口。'} 不要盲目创建重复入口。`,
         });
       }
       else if (!staticNoBuild && /\.(tsx|jsx)$/.test(entryPath) &&
@@ -376,8 +390,9 @@ export function selectProjectRepairNodes(
     const marker = line.match(/\[PROJECT_INTEGRITY\]\s+(\{.*\})/);
     if (marker) {
       try {
-        const item = JSON.parse(marker[1]!) as {category?: string; path?: string; relatedPath?: string};
+        const item = JSON.parse(marker[1]!) as {category?: string; path?: string; relatedPath?: string; candidatePaths?: string[]};
         if (item.path) paths.add(item.path);
+        for (const candidate of item.candidatePaths ?? []) paths.add(candidate);
         if (item.category === 'dependency_missing') {
           // The importer is not the only owner: the package manifest must be
           // edited by its own module so the declared dependency can be added.
