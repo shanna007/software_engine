@@ -81,6 +81,13 @@ async function run(): Promise<void> {
       ['P2.PKG.ROOT', 'P2.TEST.ROOT'],
       '**/*.setup.ts must match root-level test setup files as well as nested setup files, and dependency repair must route both setup and package owners',
     );
+    const nestedSetupDiagnostic =
+      '[PROJECT_INTEGRITY] {"category":"dependency_missing","path":"tests/vitest.setup.ts","relatedPath":"@testing-library/jest-dom","message":"nested test setup imports an undeclared test dependency"}';
+    assert.deepEqual(
+      selectProjectRepairNodes(rootSetupOwners, nestedSetupDiagnostic).map(node => node.code).sort(),
+      ['P2.PKG.ROOT', 'P2.TEST.ROOT'],
+      '**/*.setup.ts must also match nested setup files',
+    );
 
     const apiOwnerNodes = [
       makeNode('P2.VIEW', ['src/viewModel.ts']),
