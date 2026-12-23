@@ -114,7 +114,7 @@ try {
   const multiFileDiagnostics = [
     '[PROJECT_INTEGRITY] {"category":"import_missing","path":"src/a.ts","relatedPath":"./missing-a"}',
     '[PROJECT_INTEGRITY] {"category":"import_missing","path":"src/b.ts","relatedPath":"./missing-b"}',
-  ].join('\\n');
+  ].join('\n');
   assert.deepEqual(selectProjectRepairNodes([ownerA, ownerB, integrator], multiFileDiagnostics).map(node => node.id), ['a', 'b'],
     'diagnostics for separately owned files must route only to their explicit owners');
   const unclassifiedDiagnostic = '[PROJECT_INTEGRITY] {"category":"config_invalid","path":"unknown-config.json","message":"unknown"}';
