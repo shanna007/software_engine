@@ -384,9 +384,11 @@ function scopeMatches(scope: string, path: string): boolean {
       if (pattern[i + 2] === '/') { expression += '(?:.*/)?'; i += 2; }
       else { expression += '.*'; i += 1; }
     } else if (char === '*') expression += '[^/]*';
-    else expression += '.+^${}()|[]\\'.includes(char) ? '\\' + char : char;
+    else if ('.+^$()|[]\\\\'.includes(char)) expression += '\\\\' + char;
+    else expression += char;
   }
-  return new RegExp(expression + '
+  return new RegExp(expression + '$').test(normalized);
+}
 
 /** Resolve a module named by a TypeScript diagnostic to its owning source paths. */
 function addReferencedModulePaths(paths: Set<string>, sourcePath: string, specifier: string): void {
