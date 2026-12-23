@@ -255,8 +255,14 @@ async function run(): Promise<void> {
     const exhaustedRestore = cappedRun.nodes.find(node => node.kind === 'restore');
     assert.ok(exhaustedRestore?.outputSummary.includes('已创建恢复引用'),
       'the restore node must report the preserved ref before waiting for manual authorization');
-    assert.ok(reworkIntervention.contextSnippet.includes('恢复引用'),
-      'the manual escalation must expose the rescue ref and re-enabled execution position');
+    assert.equal(
+      reworkIntervention.contextSnippet,
+      '恢复点已保存。批准后增加 1 次返工额度并继续；取消则终止本次运行。',
+      'the manual escalation should keep the user-facing recovery prompt concise',
+    );
+    assert.equal(reworkIntervention.contextSnippet.includes('refs/orchestrator-backup'), false);
+    assert.equal(reworkIntervention.contextSnippet.includes('run-'), false,
+      'internal refs and node IDs remain in checkpoint/audit details, not the user prompt');
     orchestrator.resolveIntervention(reworkIntervention.id, {
       resolution: 'Authorize one additional gate retry',
       action: 'approve',
