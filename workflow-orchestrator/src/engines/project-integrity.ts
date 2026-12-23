@@ -330,7 +330,7 @@ export function inspectProjectStructure(
     }
     if (contract.kind === 'function' && /\.(?:ts|tsx|js|jsx|mjs)$/.test(contract.sourceFile)) {
       const source = readFileSync(sourcePath, 'utf8');
-      const escapedName = contract.name.replace(/[.*+?^${}()|[\]\\]/g, '\\  const files = listSourceFiles(root);');
+      const escapedName = contract.name;
       const namedExport = new RegExp(`export\\s+(?:(?:async\\s+)?function|const|let|var|class|interface|type)\\s+${escapedName}\\b`).test(source) ||
         new RegExp(`export\\s*\\{[^}]*\\b${escapedName}\\b[^}]*\\}`).test(source);
       if (!namedExport) addDiagnostic(diagnostics, {
