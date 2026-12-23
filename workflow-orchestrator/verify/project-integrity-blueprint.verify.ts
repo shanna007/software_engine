@@ -3,7 +3,7 @@ import {mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync} from 'node:
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import type {GoalSpec} from '../src/shared/types.ts';
-import {inspectProjectStructure} from '../src/engines/project-integrity.ts';
+import {inspectProjectStructure, selectProjectRepairNodes} from '../src/engines/project-integrity.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'p7-static-web-'));
 try {
@@ -58,6 +58,22 @@ try {
   fixtureManifest.devDependencies['@testing-library/jest-dom'] = '^7.0.1';
   writeFileSync(join(tsRoot, 'package.json'), JSON.stringify(fixtureManifest));
   assert.ok(!inspectProjectStructure(tsRoot).some(d => d.category === 'dependency_missing' && d.relatedPath === '@testing-library/jest-dom'));
+
+  const repairNode = (id: string, code: string, title: string, role: string, fileScope: string[]) =>
+    ({id, code, title, assignedRole: role, planningRationale: '', executorKind: 'agent-coder',
+      status: 'succeeded', fileScope} as unknown as import('../src/shared/types.ts').GraphNode);
+  const ownerA = repairNode('a', 'P2.A', '前端模块', 'frontend', ['src/a.ts']);
+  const ownerB = repairNode('b', 'P2.B', '后端模块', 'backend', ['src/b.ts']);
+  const integrator = repairNode('c', 'P2.INTG', '项目集成', 'integrator', ['README.md']);
+  const multiFileDiagnostics = [
+    '[PROJECT_INTEGRITY] {"category":"import_missing","path":"src/a.ts","relatedPath":"./missing-a"}',
+    '[PROJECT_INTEGRITY] {"category":"import_missing","path":"src/b.ts","relatedPath":"./missing-b"}',
+  ].join('\\n');
+  assert.deepEqual(selectProjectRepairNodes([ownerA, ownerB, integrator], multiFileDiagnostics).map(node => node.id), ['a', 'b'],
+    'diagnostics for separately owned files must route only to their explicit owners');
+  const unclassifiedDiagnostic = '[PROJECT_INTEGRITY] {"category":"config_invalid","path":"unknown-config.json","message":"unknown"}';
+  assert.deepEqual(selectProjectRepairNodes([ownerA, ownerB, integrator], unclassifiedDiagnostic).map(node => node.id), ['c'],
+    'an unmatched diagnostic must route to one integration owner, never every worker');
 
 } finally {
   rmSync(root, {recursive: true, force: true});
