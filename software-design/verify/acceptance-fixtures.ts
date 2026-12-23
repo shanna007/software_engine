@@ -128,7 +128,7 @@ export function designResponse(baseline: ApprovedRequirementsBaseline, workspace
         sourceFile: campus ? 'src/registration.ts' : counter ? 'src/count.ts' : 'src/ledger.ts',
         input: counter ? 'countFile(path: string): Promise<number>，路径必须指向 UTF-8 文件'
           : ledger ? 'postJournal({requestId,date,currency,debits,credits,exchangeRateSnapshot})，金额使用十进制字符串'
-            : 'POST /api/registrations 或 DELETE /api/registrations/{id}；携带有效校园身份及活动编号',
+            : 'POST /registrations 或 DELETE /registrations/{id}；携带有效校园身份及活动编号',
         result: counter ? 'Promise<number> 非负行数'
           : ledger ? '返回分录编号、换算后本币金额和汇率快照；USD 100.00 × 7.2000 = CNY 720.00'
             : '返回有效报名和剩余名额或取消状态',
