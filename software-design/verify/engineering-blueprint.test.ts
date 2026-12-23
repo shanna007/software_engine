@@ -24,3 +24,24 @@ test('engineering blueprint accepts minimal static web without package manager o
 test('engineering blueprint rejects unknown product archetypes', () => {
   assert.throws(() => engineeringBlueprintSchema.parse({...staticBlueprint, productType: 'universal_web'}));
 });
+
+test('new blueprints require structured interface and naming fields in the generation schema', () => {
+  const complete = {...staticBlueprint,
+    interfaces: [{id:'timer-start', name:'startTimer', providerModuleId:'timer', consumerModuleIds:['ui'],
+      kind:'function', sourceFile:'js/timer.js', input:'durationSeconds: number',
+      result:'TimerHandle', failure:'throws RangeError for invalid duration', sideEffects:'starts one interval'}],
+    namingConventions: {fileNaming:'kebab-case', functionNaming:'camelCase', typeNaming:'PascalCase',
+      componentNaming:'PascalCase', cssClassNaming:'kebab-case', cssTokenNaming:'--kebab-case',
+      apiPathNaming:'/api + kebab-case', jsonFieldNaming:'camelCase'}};
+  const parsed = engineeringBlueprintSchema.parse(complete);
+  assert.equal(parsed.interfaces?.[0]?.name, 'startTimer');
+  assert.equal(parsed.namingConventions?.functionNaming, 'camelCase');
+  assert.ok((engineeringBlueprintSchema.json as {required:string[]}).required.includes('interfaces'));
+  assert.ok((engineeringBlueprintSchema.json as {required:string[]}).required.includes('namingConventions'));
+});
+
+test('legacy frozen blueprints without interface extensions remain readable', () => {
+  const parsed = engineeringBlueprintSchema.parse(staticBlueprint);
+  assert.equal(parsed.interfaces, undefined);
+  assert.equal(parsed.namingConventions, undefined);
+});
