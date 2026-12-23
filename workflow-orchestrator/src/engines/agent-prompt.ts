@@ -267,9 +267,17 @@ function buildIntegrityReworkContract(previousFailureReason?: string): string {
   }
   const missingDependencies = diagnostics.filter(item => item.category === 'dependency_missing');
   const missingEntries = diagnostics.filter(item => item.category === 'entry_missing');
+  const missingStyles = diagnostics.filter(item => item.category === 'style_missing');
+  const missingImports = diagnostics.filter(item => item.category === 'import_missing');
+  const missingManifests = diagnostics.filter(item => item.category === 'manifest_missing' || item.category === 'manifest_invalid');
+  const invalidConfigs = diagnostics.filter(item => item.category === 'config_invalid');
+  const architectureConflicts = diagnostics.filter(item => item.category === 'architecture_conflict');
   const lines = [
-    '本轮是上一次项目整合/构建门禁失败后的定向返工。必须逐条处理失败报告中的诊断，并在结束前重新运行原失败命令、完整性检查、构建和测试；不能只回复分析或只修第一条。',
+    '本轮是上一次项目整合/构建门禁失败后的定向返工。必须逐条处理失败报告中的全部诊断，并在结束前重新运行原失败命令、完整性检查、构建和测试；不能只回复分析或只修第一条。',
+    `本轮共收到 ${diagnostics.length} 条结构诊断。以下清单是本轮必须全部关闭的事项（不能按顺序只处理第一条）：`,
+    ...diagnostics.map((item, index) => `${index + 1}. [${item.category ?? 'unknown'}] ${item.path ?? '(no path)'}${item.relatedPath ? ` -> ${item.relatedPath}` : ''}: ${item.message ?? '请检查诊断原文'}${item.candidatePaths?.length ? `；候选入口：${item.candidatePaths.join(', ')}` : ''}`),
     '严格按实际工程架构修复，不得通过新增重复入口、删除必要测试、使用 @ts-ignore/any 掩盖类型错误或关闭 TypeScript 检查来消除诊断。',
+    '一次性完成本轮所有相互关联的修复：修改完后重新扫描全部诊断；若某条诊断仍存在，必须继续修复，不能以“已处理其他文件”作为完成理由。',
   ];
   if (hasTypeScriptErrors) lines.push(
     'TypeScript 编译错误返工：逐条读取 TSxxxx 错误及其文件/行列号；对 TS2305/TS2459 等导出错误，同时检查导入方和导出方的真实源码、公共类型定义与函数签名，统一为一份 API 契约。不得只在调用方改名、伪造空导出、复制第二套类型或用 any 强行通过。对 TS2307，确认模块路径、大小写、扩展名、实际文件和 tsconfig paths；若错误来自测试文件，还必须检查测试与源码使用的是同一公共 API。修复后再次执行原始 build/test 命令，并确认全部相关调用点通过类型检查。',
@@ -279,6 +287,21 @@ function buildIntegrityReworkContract(previousFailureReason?: string): string {
   );
   if (missingEntries.length > 0) lines.push(
     '入口修复：逐条检查 index.html 的 module script、现存候选入口（如诊断给出的 candidatePaths）、src/index.ts/src/main.tsx、应用组件、createRoot/hydrateRoot 挂载代码和 Vite/其他构建配置。若现存文件已是唯一真实挂载入口，只修正 HTML 引用；若现存文件只是 barrel/export、并未挂载应用，则在既定架构和 fileScope 内补齐真正入口并确保只存在一条启动链。不得仅因文件名常见就盲目改引用，也不得创建重复 main/index 入口。',
+  );
+  if (missingManifests.length > 0) lines.push(
+    '工程清单修复：检查已确认蓝图的 productType、buildTool、packageManager 和命令。只有蓝图要求包管理/构建时才创建或修复 package.json；必须保留现有依赖、scripts、版本约束及锁文件对应的包管理器，不能用最小空 manifest 覆盖已有工程，也不能为静态无构建项目强行引入 Node 工程。',
+  );
+  if (missingStyles.length > 0) lines.push(
+    '样式修复：逐条检查诊断中的 HTML/CSS 导入方与目标路径。优先复用项目现有的真实样式文件并修正引用；若确实缺少样式文件，则创建符合现有设计 Token、组件样式和页面布局的实际样式内容，不得创建空白占位文件或删除样式导入来规避检查。HTML 的 href 与源码 import 必须分别按其解析基准核对。',
+  );
+  if (missingImports.length > 0) lines.push(
+    '本地模块修复：逐条核对导入方相对路径、大小写、扩展名、目录 index 和真实文件；优先修正错误引用或恢复唯一模块，不得通过重复创建同名文件、空模块或伪造导出绕过检查。',
+  );
+  if (invalidConfigs.length > 0) lines.push(
+    '配置修复：检查 JSON/JSONC 语法、tsconfig extends 继承链、compilerOptions.types/typeRoots、测试配置和构建配置；保留既定框架语义，修复真实缺项，不得删除必要配置以压制诊断。',
+  );
+  if (architectureConflicts.length > 0) lines.push(
+    '架构冲突修复：对照已确认蓝图检查入口挂载、框架依赖、HTML 容器和构建工具。必须修复冲突根因，不得同时保留两套启动入口或混用不同框架模板。',
   );
   lines.push(
     '所有跨文件修复必须同时更新对应源码、HTML/TS 配置、package.json 和锁文件；检查每个相对导入的目标文件确实存在，最后执行实际 build/test 命令并报告命令与结果。',
