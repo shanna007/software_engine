@@ -470,8 +470,6 @@ export function selectProjectRepairNode(
 ): GraphNode | undefined {
   return selectProjectRepairNodes(nodes, diagnosticOutput)[0];
 }
-).test(normalized);
-}
 
 /** Resolve a module named by a TypeScript diagnostic to its owning source paths. */
 function addReferencedModulePaths(paths: Set<string>, sourcePath: string, specifier: string): void {
