@@ -156,6 +156,14 @@ export interface ProductEngineeringBlueprint {
   };
   readonly files: readonly {readonly path: string; readonly purpose: string; readonly required: boolean;
     readonly ownerModuleId: string; readonly action: 'create' | 'modify' | 'reuse'}[];
+  /** Explicit module-to-module contracts; absent only on legacy frozen workflows. */
+  readonly interfaces?: readonly {readonly id: string; readonly name: string; readonly providerModuleId: string;
+    readonly consumerModuleIds: readonly string[]; readonly kind: 'function' | 'cli' | 'http' | 'file' | 'event';
+    readonly sourceFile: string; readonly input: string; readonly result: string; readonly failure: string;
+    readonly sideEffects: string}[];
+  readonly namingConventions?: {readonly fileNaming: string; readonly functionNaming: string; readonly typeNaming: string;
+    readonly componentNaming: string; readonly cssClassNaming: string; readonly cssTokenNaming: string;
+    readonly apiPathNaming: string; readonly jsonFieldNaming: string};
   readonly designSystem: {readonly visualDirection: string; readonly colorTokens: readonly string[];
     readonly typography: readonly string[]; readonly spacing: readonly string[]; readonly layout: string;
     readonly components: readonly string[]; readonly interactionStates: readonly string[];
