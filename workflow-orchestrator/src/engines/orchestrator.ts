@@ -1127,6 +1127,7 @@ export class WorkflowOrchestratorEngine {
               detail: `已恢复至 ${rewound.restoredCommitSha}；待人工授权后重新排队：${[...resetSet].join(', ') || node.code}。当前自动额度 ${run.reworkCount}/${run.maxReworkIterations} 未增加。`,
             });
           });
+          // Keep the concrete rescue ref in the restore-node record; the human prompt stays concise.
           this.finishNodeFailure(
             runId,
             run.workflowId,
