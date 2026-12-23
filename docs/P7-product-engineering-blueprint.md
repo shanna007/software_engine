@@ -32,6 +32,30 @@ The four browser-product types are deliberately distinct and must be selected fr
 
 A product must not become full-stack merely because it is a website or displays data. User identity, server-side business rules, shared remote persistence, multi-user collaboration or other explicit server requirements are the evidence for full-stack classification.
 
+## API is not the same as a module interface
+
+P7 distinguishes two contract layers and must not mix them:
+
+- **HTTP/business API**: a network boundary between browser/client and a server. It exists only when the confirmed architecture includes a backend and the blueprint declares an interface with `kind: "http"`.
+- **In-process/module contract**: function/type/file/event contracts between frontend modules or browser scripts. These are required for modular code, but do not create an HTTP server, REST route, database or API agent.
+
+For each HTTP interface, the design contract and generated API reference must state all of the following:
+
+| Field | Rule |
+| --- | --- |
+| Interface ID | Stable unique ID, e.g. `api-task-list`; referenced by provider and consumers |
+| Method | Uppercase HTTP method: GET, POST, PUT, PATCH or DELETE |
+| Path | `/api/<plural-resource>`, kebab-case path segments; path parameters use `:id` |
+| Request | Explicit path/query/body schema; GET/DELETE must not invent a request body |
+| Response | Explicit success status and JSON response schema |
+| Errors | Shared shape `{code, message, details?}`; document relevant 400/401/403/404/409/422/500 cases |
+| Auth | Explicitly `none` or name the required mechanism; never silently assume authentication |
+| Side effects | State persistence, external calls, emitted events and idempotency expectations |
+
+Naming rules are deterministic: files/directories and CSS classes use kebab-case; functions and JSON fields use camelCase; types and UI components use PascalCase; CSS variables use `--kebab-case`; HTTP paths use `/api` plus kebab-case plural resources. TypeScript/JavaScript imports must use the exact exported symbol and a resolvable relative path. Do not create a shared type import unless the source file is present in the blueprint and owned by a designated module.
+
+A blueprint interface currently has a compact cross-runtime representation. For `kind: "http"`, its `name` must be the canonical `METHOD /api/path` string and `input`, `result`, `failure`, and `sideEffects` must contain the corresponding structured details above. For non-HTTP interfaces, `name` is the exact exported symbol or canonical file/event identifier, and `sourceFile` is the sole provider-owned source of truth.
+
 ## Module interface and naming contract
 
 A blueprint now carries a structured `interfaces` list in addition to the design body's interface rationale. Each entry specifies:
@@ -122,6 +146,18 @@ The root package preflight checks the Node version before these commands. The Wi
 - Newly generated design revisions must include a valid blueprint.
 - Existing workflow presets remain unchanged and are not reused as product archetypes.
 - P7 remains a draft pull request until local typecheck and all verification gates pass.
+
+
+## Engineering strategy decision rules
+
+The designer must decide in this order and record evidence in `rationale`:
+
+1. Does the product need server-side execution, shared remote persistence, user identity, multi-user collaboration, secret-bearing integrations or server-owned business rules? If yes, select `fullstack_app` and define HTTP interfaces. Do not infer a backend from the word “website”.
+2. If no backend is needed, does the product need complex routing, many reusable components, sophisticated client state or a substantial frontend test/build pipeline? If yes, select `complex_web`; otherwise continue.
+3. If the product is a small browser interaction tool with modest state, select `lightweight_app`. Use browser storage where appropriate; local persistence is not a database server.
+4. If the deliverable is a simple page or single-purpose browser interaction, select `static_web` and deliver directly runnable HTML/CSS/JS.
+
+When the user explicitly requests a stack, preserve it unless it conflicts with a hard requirement and explain the conflict. If evidence is insufficient, record an assumption or ask for clarification rather than silently upgrading the architecture.
 
 
 ## P7 集成稳定性增量（2026-12-23）
