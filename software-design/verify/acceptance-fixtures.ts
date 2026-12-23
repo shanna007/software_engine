@@ -119,6 +119,27 @@ export function designResponse(baseline: ApprovedRequirementsBaseline, workspace
         : {frontendFramework: 'none', backendFramework: 'node', database: ledger ? 'sqlite' : 'none', buildTool: 'none',
             packageManager: 'npm', runtime: 'node', startCommand: ledger ? 'npm start' : 'node src/cli.ts',
             buildCommand: 'npm run build', testCommand: 'npm test'},
+      interfaces: [{
+        id: 'operation',
+        name: campus ? '/api/registrations' : counter ? 'countFile' : 'postJournal',
+        providerModuleId: 'core',
+        consumerModuleIds: ['entry'],
+        kind: campus ? 'http' : 'function',
+        sourceFile: campus ? 'src/registration.ts' : counter ? 'src/count.ts' : 'src/ledger.ts',
+        input: counter ? 'countFile(path: string): Promise<number>，路径必须指向 UTF-8 文件'
+          : ledger ? 'postJournal({requestId,date,currency,debits,credits,exchangeRateSnapshot})，金额使用十进制字符串'
+            : 'POST /api/registrations 或 DELETE /api/registrations/{id}；携带有效校园身份及活动编号',
+        result: counter ? 'Promise<number> 非负行数'
+          : ledger ? '返回分录编号、换算后本币金额和汇率快照；USD 100.00 × 7.2000 = CNY 720.00'
+            : '返回有效报名和剩余名额或取消状态',
+        failure,
+        sideEffects: counter ? '只读取指定文件，不修改输入文件'
+          : ledger ? '仅成功事务保存整组分录和汇率快照'
+            : '成功报名占用一个名额，成功取消释放名额',
+      }],
+      namingConventions: {fileNaming:'kebab-case', functionNaming:'camelCase', typeNaming:'PascalCase',
+        componentNaming:'PascalCase', cssClassNaming:'kebab-case', cssTokenNaming:'--kebab-case',
+        apiPathNaming:'/api + kebab-case', jsonFieldNaming:'camelCase'},
       files: modules.flatMap(module => module.files.map(file => ({
         path: file.path, purpose: module.responsibility, required: true, ownerModuleId: module.id, action: file.action,
       }))),
