@@ -70,6 +70,18 @@ async function run(): Promise<void> {
       ['P2.CSS', 'P2.PKG', 'P2.TEST', 'P2.UI'],
       'one integrity report must route importers, missing local files, and the package manifest to all responsible owners in one repair iteration');
 
+    const rootSetupOwners = [
+      makeNode('P2.TEST.ROOT', ['**/*.setup.ts']),
+      makeNode('P2.PKG.ROOT', ['package.json']),
+    ];
+    const rootSetupDiagnostic =
+      '[PROJECT_INTEGRITY] {"category":"dependency_missing","path":"vitest.setup.ts","relatedPath":"@testing-library/jest-dom","message":"root test setup imports an undeclared test dependency"}';
+    assert.deepEqual(
+      selectProjectRepairNodes(rootSetupOwners, rootSetupDiagnostic).map(node => node.code).sort(),
+      ['P2.PKG.ROOT', 'P2.TEST.ROOT'],
+      '**/*.setup.ts must match root-level test setup files as well as nested setup files, and dependency repair must route both setup and package owners',
+    );
+
     const apiOwnerNodes = [
       makeNode('P2.VIEW', ['src/viewModel.ts']),
       makeNode('P2.CORE', ['src/core/**']),
