@@ -371,9 +371,9 @@ export function formatProjectIntegrityDiagnostics(
 }
 
 function scopeMatches(scope: string, path: string): boolean {
-  const normalizedPath = path.replaceAll('\\\\', '/');
+  const normalizedPath = path.replaceAll('\\', '/');
   const normalized = normalizedPath.startsWith('./') ? normalizedPath.slice(2) : normalizedPath;
-  const normalizedScope = scope.replaceAll('\\\\', '/');
+  const normalizedScope = scope.replaceAll('\\', '/');
   const pattern = normalizedScope.startsWith('./') ? normalizedScope.slice(2) : normalizedScope;
   if (pattern === '**' || pattern === normalized) return true;
   // Support **/ at the root as well as nested paths (e.g. **/*.setup.ts).
@@ -384,7 +384,7 @@ function scopeMatches(scope: string, path: string): boolean {
       if (pattern[i + 2] === '/') { expression += '(?:.*/)?'; i += 2; }
       else { expression += '.*'; i += 1; }
     } else if (char === '*') expression += '[^/]*';
-    else if ('.+^$()|[]\\\\'.includes(char)) expression += '\\\\' + char;
+    else if ('.+^$()|[]\\'.includes(char)) expression += '\\' + char;
     else expression += char;
   }
   return new RegExp(expression + '$').test(normalized);
