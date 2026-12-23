@@ -13,7 +13,7 @@ import {randomUUID} from 'node:crypto';
 import {existsSync, mkdirSync, readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {executeAgentCoder, getAgentCoderConfig, RunConcurrencyLimiter} from '../adapters/agent-coder.ts';
-import {buildAgentTaskPrompt} from './agent-prompt.ts';
+import {buildAgentTaskPrompt, collectPreviousFailureReason} from './agent-prompt.ts';
 import {selectProjectRepairNodes} from './project-integrity.ts';
 import {ProductManager, type ProductAcResult} from './product-manager.ts';
 import {resolveAcceptanceVerificationCommand} from './acceptance-policy.ts';
@@ -1077,8 +1077,10 @@ export class WorkflowOrchestratorEngine {
         );
         const buildOutput = buildFailure?.outputSummary ?? '';
         const environmentFailure = /前置依赖安装失败|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|network timeout|registry.*unavailable/i.test(buildOutput);
-        const diagnosticOutput = integrityFailure?.outputSummary ??
+        const diagnosticOutput = integrityFailure?.outputSummary?.trim() ||
           (!environmentFailure ? buildOutput : '');
+        const diagnosticSource = integrityFailure && diagnosticOutput ? 'P2.INT'
+          : buildFailure && diagnosticOutput ? 'P3.GATE' : '';
         const repairTargets = diagnosticOutput
           ? selectProjectRepairNodes(currentNodes, diagnosticOutput)
           : [];
@@ -1156,8 +1158,8 @@ export class WorkflowOrchestratorEngine {
             this.store.updateNodeState(id, {
               status: 'pending',
               outputSummary: repairTargetIds.has(id) && diagnosticOutput
-                ? `P2.INT 完整性诊断定向返工：\n${diagnosticOutput}`
-                : repairTargets.length > 0 ? '因 P2.INT 多文件完整性返工而重新启用的下游节点。' : '',
+                ? `[REPAIR_CONTEXT source=${diagnosticSource || 'P3.GATE'}]\n${diagnosticOutput}`
+                : repairTargets.length > 0 ? '因项目完整性/构建门禁定向返工而重新启用的下游节点。' : '',
             });
           }
           this.store.updateRun(runId, {reworkCount: run.reworkCount + 1});
@@ -1524,11 +1526,12 @@ export class WorkflowOrchestratorEngine {
   ): Promise<void> {
     let node = initialNode;
     const priorAttemptFailure = this.store.listAttempts(run.id)
-      .find(attempt => attempt.nodeId === node.id && attempt.status === 'failed')?.errorMessage;
-    const integrityReworkContext = node.outputSummary.includes('[PROJECT_INTEGRITY]')
-      ? node.outputSummary : '';
-    let previousFailureReason = [priorAttemptFailure, integrityReworkContext]
-      .filter(Boolean).join('\n');
+      .filter(attempt => attempt.nodeId === node.id && attempt.status === 'failed')
+      .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))[0]?.errorMessage;
+    // A restore node stores the failed gate report on the repair owner. Carry
+    // that report into the next coder prompt even when it came from P3.GATE
+    // (whose raw TypeScript diagnostics do not use the P2.INT marker).
+    let previousFailureReason = collectPreviousFailureReason(priorAttemptFailure, node.outputSummary);
     for (let round = 1; round <= 3; round += 1) {
       if (signal.aborted) return;
       const attemptId = round === 1 ? initialAttemptId : `att-${randomUUID().slice(0, 8)}`;
