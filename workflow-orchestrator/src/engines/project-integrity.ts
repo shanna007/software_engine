@@ -12,7 +12,7 @@ export interface ProjectIntegrityDiagnostic {
 }
 
 const SOURCE_EXTENSIONS = ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.json', '.css', '.scss', '.sass', '.vue', '.svelte'];
-const RESOLVABLE_EXTENSIONS = [...SOURCE_EXTENSIONS, '.svg', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.ico', '.woff', '.woff2', '.ttf', '.otf', '.mp4'];
+const RESOLVABLE_EXTENSIONS = [...SOURCE_EXTENSIONS, '.d.ts', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.ico', '.woff', '.woff2', '.ttf', '.otf', '.mp4'];
 const BUILTIN_MODULES = new Set([
   'assert', 'buffer', 'child_process', 'crypto', 'events', 'fs', 'http', 'https',
   'module', 'os', 'path', 'process', 'stream', 'timers', 'url', 'util', 'worker_threads',
@@ -174,8 +174,11 @@ export function inspectProjectStructure(
   const packagePath = join(root, 'package.json');
   const htmlPath = join(root, 'index.html');
   const blueprint = goalSpec?.engineeringBlueprint;
-  const staticNoBuild = blueprint?.productType === 'static_web' &&
-    blueprint.architecture.buildTool === 'none' && blueprint.architecture.packageManager === 'none';
+  const staticNoBuild = Boolean(blueprint &&
+    ['static_web', 'lightweight_app'].includes(blueprint.productType) &&
+    ['none', 'vanilla_html_css_js'].includes(blueprint.architecture.frontendFramework) &&
+    blueprint.architecture.backendFramework === 'none' && blueprint.architecture.database === 'none' &&
+    blueprint.architecture.buildTool === 'none' && blueprint.architecture.packageManager === 'none');
   const context = [goalSpec?.title, goalSpec?.goal, goalSpec?.rawMarkdown,
     ...(goalSpec?.constraints ?? [])].filter(Boolean).join(' ').toLowerCase();
   const webIntent = blueprint
@@ -187,7 +190,7 @@ export function inspectProjectStructure(
   const diagnostics: ProjectIntegrityDiagnostic[] = [];
   if (staticNoBuild && hasPackage) addDiagnostic(diagnostics, {
     category: 'architecture_conflict', path: 'package.json',
-    message: '已确认蓝图为无构建工具的静态网页，但工程中出现 package.json。请确认是否误套用了 Node/Vite 模板；除非先更新蓝图，否则不要依赖包管理器。',
+    message: '已确认蓝图为无构建工具的浏览器原生工程，但工程中出现 package.json。请确认是否误套用了 Node/Vite 模板；除非先更新蓝图，否则不要引入包管理器。',
   });
   let manifest: {dependencies?: Record<string, unknown>; devDependencies?: Record<string, unknown>;
     peerDependencies?: Record<string, unknown>; optionalDependencies?: Record<string, unknown>;
@@ -312,6 +315,27 @@ export function inspectProjectStructure(
       addDiagnostic(diagnostics, {
         category: 'entry_missing', path: file.path,
         message: `工程蓝图要求的${file.path}不存在或超出工程根目录（模块 ${file.ownerModuleId}）。请由对应文件所有者补齐合法的工程内文件，不得创建替代目录结构。`,
+      });
+    }
+  }
+
+  if (blueprint?.interfaces) for (const contract of blueprint.interfaces) {
+    const sourcePath = safeFile(root, contract.sourceFile);
+    if (!sourcePath || !existsSync(sourcePath) || !lstatSync(sourcePath).isFile()) {
+      addDiagnostic(diagnostics, {
+        category: 'architecture_conflict', path: contract.sourceFile, relatedPath: contract.id,
+        message: `接口 ${contract.id} 声明由模块 ${contract.providerModuleId} 在 ${contract.sourceFile} 提供，但实现文件不存在；请先核对蓝图文件清单和唯一 owner，不得在消费者模块复制一份接口实现。`,
+      });
+      continue;
+    }
+    if (contract.kind === 'function' && /\.(?:ts|tsx|js|jsx|mjs)$/.test(contract.sourceFile)) {
+      const source = readFileSync(sourcePath, 'utf8');
+      const escapedName = contract.name.replace(/[.*+?^${}()|[\]\\]/g, '\\  const files = listSourceFiles(root);');
+      const namedExport = new RegExp(`export\\s+(?:(?:async\\s+)?function|const|let|var|class|interface|type)\\s+${escapedName}\\b`).test(source) ||
+        new RegExp(`export\\s*\\{[^}]*\\b${escapedName}\\b[^}]*\\}`).test(source);
+      if (!namedExport) addDiagnostic(diagnostics, {
+        category: 'architecture_conflict', path: contract.sourceFile, relatedPath: contract.name,
+        message: `接口 ${contract.id} 要求从 ${contract.sourceFile} 导出 ${contract.name}，但未发现对应具名导出。请统一 provider 实现与 consumer 导入名称，不要另造同义接口。`,
       });
     }
   }
