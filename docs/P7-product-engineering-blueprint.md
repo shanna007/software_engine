@@ -82,3 +82,16 @@ The root package preflight checks the Node version before these commands. The Wi
 - Newly generated design revisions must include a valid blueprint.
 - Existing workflow presets remain unchanged and are not reused as product archetypes.
 - P7 remains a draft pull request until local typecheck and all verification gates pass.
+
+
+## P7 集成稳定性增量（2026-12-23）
+
+本次增量不新增 P8，不改变既有阶段拓扑、数据库结构或 API：
+
+- **文件所有权闭环**：Agent 提示词明确要求先读取调用方/实现方契约；只能修改当前 fileScope 且归当前 owner 的文件。需要跨模块修改时输出目标文件、owner、接口变化和复验方式，由编排器定向派发。
+- **依赖冲突治理**：依赖 Agent 必须检查 manifest、锁文件、包管理器及 ERESOLVE 冲突双方；禁止猜版本、latest、force/legacy-peer-deps 和无依据跨主版本升级。共享 manifest/锁文件只能由唯一 owner 修改。
+- **诊断路由收敛**：结构诊断按实际路径匹配责任任务；没有路径命中时不再广播给全部 Phase 2 Agent，而是最多交给一个集成责任节点；没有集成节点则不自动扩大返工范围。
+- **返工证据**：提示词要求区分代码问题与环境问题，记录修改文件、接口影响、诊断关闭情况、命令及退出码；未执行的命令必须明确标记未执行。
+- **验证边界**：结构预检、依赖准备、确定性 build/test、逐条 AC 验收仍是不同层次。Agent 自述成功不能替代门禁退出码和 AC 证据。
+
+说明：单个编码 Agent 的节点内重试次数（当前固定最多 3 次）与工作流级 maxReworkIterations 是两套预算。不能简单把两者同时调大；应先降低错误路由和共享文件竞争，再根据实际失败日志评估是否需要单独配置节点重试预算。
