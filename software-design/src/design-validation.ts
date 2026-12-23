@@ -111,6 +111,30 @@ export function validateDesign(body: DesignBody, input: DesignInputDraft): Desig
         }
       }
     }
+    if (blueprint.productType === 'static_web') {
+      const a = blueprint.architecture;
+      if (!['none', 'vanilla_html_css_js'].includes(a.frontendFramework) ||
+          a.backendFramework !== 'none' || a.database !== 'none' ||
+          a.buildTool !== 'none' || a.packageManager !== 'none' || a.runtime !== 'browser') {
+        add('engineeringBlueprint.architecture', 'static_web_architecture_conflict',
+          'static_web 必须使用浏览器原生 HTML/CSS/JS；不得引入框架、构建工具、包管理器、后端或数据库');
+      }
+    }
+    if (blueprint.productType === 'complex_web' &&
+        (blueprint.architecture.backendFramework !== 'none' || blueprint.architecture.database !== 'none')) {
+      add('engineeringBlueprint.architecture', 'complex_web_backend_conflict',
+        'complex_web 表示复杂前端应用；如果确实需要自建后端和数据库，应改为 fullstack_app');
+    }
+    const nativeFrontend = ['none', 'vanilla_html_css_js'].includes(blueprint.architecture.frontendFramework);
+    if (nativeFrontend) {
+      for (const file of blueprint.files) {
+        const owner = modules.get(file.ownerModuleId);
+        if (owner?.layer === 'frontend' && /\\.(?:ts|tsx|jsx|vue|svelte)$/i.test(file.path)) {
+          add('engineeringBlueprint.files', 'frontend_framework_file_mismatch',
+            `原生 HTML/CSS/JS 前端模块 ${owner.id} 不应生成 ${file.path}；请统一产品类型、前端框架和文件扩展名，不能一边声明 vanilla 一边生成 TSX/React 入口。`);
+        }
+      }
+    }
     if (blueprint.productType === 'lightweight_app') {
       const a = blueprint.architecture;
       if (a.backendFramework !== 'none' || a.database !== 'none' || a.runtime !== 'browser') {
