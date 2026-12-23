@@ -497,8 +497,8 @@
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7：产物验收结果必须与清单 AC 精确一一对应；拒绝遗漏、重复及无独立命令/证据的通过状态；仅精确匹配 AC 命令的节点门禁可预置通过。"
     },
     "workflow-orchestrator/verify/agent-coder-bridge.verify.ts": {
-      "sha256": "a5aa6062fafd755890ed125d1cd7b9cdaea5315ec66ce2a2aa1c1c1cd01312ad",
-      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7：修复 P3.GATE 失败上下文在恢复返工时未传入编码 Agent 的问题，并加入 TypeScript 跨模块接口错误专项指引与回归测试。；修正 P3.GATE 返工测试中的模板字符串转义，确保 TypeScript 编译通过。"
+      "sha256": "94a00e35f6e40905395a25d4948f7ac16024c41ec10cb8fdb13bd111ab039b98",
+      "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7：修复 P3.GATE 失败上下文在恢复返工时未传入编码 Agent 的问题，并加入 TypeScript 跨模块接口错误专项指引与回归测试。；修正 P3.GATE 返工测试中的模板字符串转义，确保 TypeScript 编译通过。；修复提示测试的错误插值转义。"
     },
     "workflow-orchestrator/src/engines/project-integrity.ts": {
       "sha256": "ae5880f4c1f6310f4bb94da93caa936bcdf8f9b527e3259c4fff37526d13a8a3",
