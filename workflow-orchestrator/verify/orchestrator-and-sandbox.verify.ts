@@ -249,6 +249,14 @@ async function run(): Promise<void> {
     assert.ok(reworkIntervention);
     const failedGate = cappedRun.nodes.find(n => n.kind === 'gate_shell');
     assert.equal(failedGate?.status, 'failed');
+    assert.ok(cappedRun.checkpoints.some(checkpoint =>
+      checkpoint.rescueRef?.startsWith('refs/orchestrator-backup/')),
+    'exhausting the retry budget must still preserve a non-destructive Git rescue ref');
+    const exhaustedRestore = cappedRun.nodes.find(node => node.kind === 'restore');
+    assert.ok(exhaustedRestore?.outputSummary.includes('已创建恢复引用'),
+      'the restore node must report the preserved ref before waiting for manual authorization');
+    assert.ok(reworkIntervention.contextSnippet.includes('恢复引用'),
+      'the manual escalation must expose the rescue ref and re-enabled execution position');
     orchestrator.resolveIntervention(reworkIntervention.id, {
       resolution: 'Authorize one additional gate retry',
       action: 'approve',
