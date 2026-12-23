@@ -283,7 +283,7 @@ function buildIntegrityReworkContract(previousFailureReason?: string): string {
     'TypeScript 编译错误返工：逐条读取 TSxxxx 错误及其文件/行列号；对 TS2305/TS2459 等导出错误，同时检查导入方和导出方的真实源码、公共类型定义与函数签名，统一为一份 API 契约。不得只在调用方改名、伪造空导出、复制第二套类型或用 any 强行通过。对 TS2307，确认模块路径、大小写、扩展名、实际文件和 tsconfig paths；若错误来自测试文件，还必须检查测试与源码使用的是同一公共 API。修复后再次执行原始 build/test 命令，并确认全部相关调用点通过类型检查。',
   );
   if (missingDependencies.length > 0) lines.push(
-    '依赖修复：逐个检查诊断中的导入文件、tsconfig 的 compilerOptions.types/typeRoots、测试配置和 package.json。测试专用包必须放入 devDependencies；源码导入与 tsconfig.types 必须由同一份已声明依赖满足。先检查现有锁文件、包管理器、测试框架及已安装/缓存版本，选择与当前框架兼容的明确版本并固定版本号（不得使用 latest 或无依据升级主版本）；使用项目原有包管理器更新 package.json 和锁文件，禁止手工伪造锁文件。确认 package.json 与锁文件同步后再结束。',
+    '依赖修复（严格遵守文件所有权）：先读取 package.json、锁文件、包管理器配置和完整 ERESOLVE/peer dependency 输出，确认冲突双方、要求范围、当前版本及其所属框架。禁止猜版本、安装 latest、使用 --force/--legacy-peer-deps 掩盖冲突或无依据升级主版本。测试专用包放入 devDependencies；package.json 与锁文件必须由蓝图/任务 fileScope 中明确拥有它们的唯一任务修改。若 package.json 或锁文件不属于当前任务 fileScope，禁止越权修改；输出结构化阻塞说明（缺少的包、建议版本依据、需要修改的文件及其责任模块），让编排器路由给对应所有者。不得要求多个 Agent 同时修改依赖清单。修改后使用原包管理器生成锁文件并验证干净安装。',
   );
   if (missingEntries.length > 0) lines.push(
     '入口修复：逐条检查 index.html 的 module script、现存候选入口（如诊断给出的 candidatePaths）、src/index.ts/src/main.tsx、应用组件、createRoot/hydrateRoot 挂载代码和 Vite/其他构建配置。若现存文件已是唯一真实挂载入口，只修正 HTML 引用；若现存文件只是 barrel/export、并未挂载应用，则在既定架构和 fileScope 内补齐真正入口并确保只存在一条启动链。不得仅因文件名常见就盲目改引用，也不得创建重复 main/index 入口。',
@@ -304,7 +304,9 @@ function buildIntegrityReworkContract(previousFailureReason?: string): string {
     '架构冲突修复：对照已确认蓝图检查入口挂载、框架依赖、HTML 容器和构建工具。必须修复冲突根因，不得同时保留两套启动入口或混用不同框架模板。',
   );
   lines.push(
-    '所有跨文件修复必须同时更新对应源码、HTML/TS 配置、package.json 和锁文件；检查每个相对导入的目标文件确实存在，最后执行实际 build/test 命令并报告命令与结果。',
+    '跨模块修复协议（消除并行 Agent 的文件竞争）：先将每条诊断映射到真实文件及唯一 ownerModuleId，再按 owner 分组；当前 Agent 只修复自己 fileScope 覆盖的文件。需要其他模块修改时，禁止直接改写对方文件，必须在结果中列出 blocker、目标文件、目标 owner、所需接口/变更和复验方式，交由编排器定向派发。不得把同一 package.json、锁文件、公共类型或入口文件分配给多个 Agent。',
+    '修复顺序：①读取当前分支真实目录与 manifest；②逐条定位诊断根因；③先修复本任务拥有的文件；④检查导入/导出双方和公共接口；⑤重新运行结构预检并确认本任务负责的诊断消失；⑥运行蓝图声明的 build/test 命令。环境安装失败、网络错误、权限错误必须作为环境阻塞报告，不得伪装成源码修复。',
+    '交付报告必须包含：修改文件清单、每个文件的修改目的、涉及的公共接口及其调用方、未解决诊断及责任 owner、实际执行的命令和退出码。没有实际执行的命令必须标记“未执行”，不得声称通过。',
   );
   return lines.join('\n');
 }
@@ -344,8 +346,10 @@ export function buildAgentTaskPrompt(
   }
 
   sections.push(
-    '禁止事项：修改文件范围之外的任何文件；不得省略完成可运行工程所必需的依赖；不得伪造测试输出或修改验收命令；不得写入真实密钥或 .env。',
-    '完成前请逐条运行验收命令并确认全部通过，然后结束。',
+    '任务执行协议：开始修改前先读取相关源码、配置、调用方和上游交付；先确认本任务负责的文件与接口，不要凭文件名猜测模块职责。编码前检查所有上游公共契约，编码后检查所有调用点。若接口缺失或契约冲突，先报告并提出最小兼容方案，不得自行创建第二套接口。',
+    '文件所有权是硬约束：只能修改 fileScope 覆盖且由当前任务负责的文件。需要修改其他模块文件时停止该部分操作并报告 owner，不得为了让本任务通过而越权修改。',
+    '禁止事项：不得省略完成可运行工程所必需的依赖；不得伪造测试输出、修改验收命令、删除必要测试、使用 any/@ts-ignore 压制错误或写入真实密钥/.env。',
+    '完成前逐条运行当前任务可执行的验证命令；明确区分“已执行通过”“已执行失败”“未执行”。最终输出修改文件、接口影响、验证命令/退出码及剩余阻塞项。',
   );
 
   return {
