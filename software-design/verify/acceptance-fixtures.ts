@@ -114,7 +114,7 @@ export function designResponse(baseline: ApprovedRequirementsBaseline, workspace
       productType: campus ? 'fullstack_app' : ledger ? 'automation' : 'cli_tool',
       complexity: 'simple', rationale: campus ? '移动优先的静态校园活动报名页面。' : ledger ? '无图形界面的 Node 记账服务。' : '本地 Node 命令行文件统计工具。',
       architecture: campus
-        ? {frontendFramework: 'vanilla_html_css_js', backendFramework: 'node', database: 'sqlite', buildTool: 'vite',
+        ? {frontendFramework: 'react', backendFramework: 'node', database: 'sqlite', buildTool: 'vite',
             packageManager: 'npm', runtime: 'mixed', startCommand: 'npm run dev', buildCommand: 'npm run build', testCommand: 'npm test'}
         : {frontendFramework: 'none', backendFramework: 'node', database: ledger ? 'sqlite' : 'none', buildTool: 'none',
             packageManager: 'npm', runtime: 'node', startCommand: ledger ? 'npm start' : 'node src/cli.ts',
