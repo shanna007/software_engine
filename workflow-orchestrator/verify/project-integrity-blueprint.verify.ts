@@ -56,7 +56,7 @@ try {
 
   const interfaceRoot = join(root, 'interface-project');
   mkdirSync(join(interfaceRoot, 'js'), {recursive: true});
-  writeFileSync(join(interfaceRoot, 'index.html'), '<html><body><div id="app"></div><script type="module" src="./js/timer.js"></script></body></html>');
+  writeFileSync(join(interfaceRoot, 'index.html'), '<html><body><div id="app"></div><script type="module" src="./js/app.js"></script></body></html>');
   writeFileSync(join(interfaceRoot, 'js/app.js'), "import { startTimer } from './timer.js'; document.getElementById('app'); void startTimer;");
   writeFileSync(join(interfaceRoot, 'js/timer.js'), 'export function startTimer(durationSeconds) { return durationSeconds; }');
   writeFileSync(join(interfaceRoot, 'js/types.ts'), 'export interface TaskRecord { id: string; }');
