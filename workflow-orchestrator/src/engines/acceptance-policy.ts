@@ -33,7 +33,7 @@ export function resolveAcceptanceVerificationCommand(
   if (!testScript) return null;
 
   if (/\bnode(?:\.exe)?\s+--test\b/i.test(testScript)) {
-    return `npm test -- --test-name-pattern="${code}"`;
+    return `node --test --test-name-pattern="${code}"`;
   }
   if (/\bvitest\b/i.test(testScript)) {
     return `npm test -- -t "${code}"`;
@@ -56,5 +56,5 @@ export function resolveAcceptanceVerificationCommand(
  */
 export function hasNoTestExecutionEvidence(output: string): boolean {
   const text = output.toLowerCase();
-  return /no test files found|no tests found|no tests matching|no tests to run|0 tests?\b|# tests\s+0|tests?\s+0\s+passed|test files?\s+0|collected\s+0\s+items|no matching tests/i.test(text);
+  return /#\s*tests\s+0\b|no\s+test\s+files?\s+found|no\s+tests?\s+(?:found|matched|executed)|0\s+tests?\s+(?:passed|executed|matched)|tests?\s*:\s*0\s+(?:passed|total)/i.test(output);
 }

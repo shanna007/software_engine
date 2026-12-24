@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {ProductManager} from '../src/engines/product-manager.ts';
 import {hasNoTestExecutionEvidence, resolveAcceptanceVerificationCommand} from '../src/engines/acceptance-policy.ts';
 import {buildAgentTaskPrompt} from '../src/engines/agent-prompt.ts';
-import {buildProductPreviewUrl} from '../renderer/src/components/ProductPanel.tsx';
+import {buildProductPreviewUrl} from '../renderer/src/utils/product-preview-url.ts';
 import {ensureProjectScaffoldScopes, projectVerificationCommand} from '../src/engines/planner.ts';
 import type {GoalSpec, GraphNode} from '../src/shared/types.ts';
 
@@ -42,7 +42,7 @@ async function run(): Promise<void> {
       'npm test -- -t "AC-01"', 'Vitest projects should receive an AC-name filter when no explicit command is stored');
     writeFileSync(join(worktree, 'package.json'), JSON.stringify({scripts: {test: 'node --test src/**/*.test.mjs'}}));
     assert.equal(resolveAcceptanceVerificationCommand({id: 'AC-02', code: 'AC-02'}, worktree),
-      'npm test -- --test-name-pattern="AC-02"', 'Node native test projects should use Node test-name filtering');
+      'node --test --test-name-pattern="AC-02"', 'Node native test projects should use Node test-name filtering');
     writeFileSync(join(worktree, 'package.json'), JSON.stringify({scripts: {dev: 'vite', build: 'tsc -b && vite build', test: 'vitest run'}}));
     assert.equal(resolveAcceptanceVerificationCommand({id: 'AC 03', code: 'AC 03'}, worktree), null,
       'AC identifiers must be shell-safe before command inference');

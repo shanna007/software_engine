@@ -1,4 +1,5 @@
 import {useEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
+import {buildProductPreviewUrl} from '../utils/product-preview-url';
 
 export interface ProductPanelTaskSummary {
   nodeId: string;
@@ -113,22 +114,6 @@ function errorMessage(error: unknown, file = false): string {
     return '暂时无法访问产物，请检查登录状态与访问权限。';
   }
   return file ? '无法读取文件，请重试，或下载 ZIP 后查看。' : '产物加载失败，请检查连接后重试。';
-}
-
-/** Build an authenticated product-site URL using the same API origin as apiFetch. */
-export function buildProductPreviewUrl(runId: string, options: {
-  readonly apiBaseUrl?: string | null;
-  readonly sessionToken?: string | null;
-  readonly search?: string;
-  readonly rendererOrigin?: string;
-}): string {
-  const params = new URLSearchParams(options.search ?? '');
-  const base = options.apiBaseUrl?.trim() ||
-    params.get('apiBaseUrl')?.trim() ||
-    options.rendererOrigin ||
-    'http://127.0.0.1:4190';
-  const token = options.sessionToken || params.get('token') || '';
-  return `${base.replace(/\/+$/, '')}/api/products/${encodeURIComponent(runId)}/preview?token=${encodeURIComponent(token)}`;
 }
 
 function productPreviewUrl(runId: string): string {
