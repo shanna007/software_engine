@@ -189,6 +189,9 @@ async function run(): Promise<void> {
       return {content: '夹具模型仅输出文本交付，不调用工具。'};
     };
     for (const scenario of ['text', 'retry', 'empty', 'balance'] as const) {
+      const retryMessageCountBefore = runtime.store.db.prepare(
+        "SELECT content FROM session_messages WHERE content LIKE '%自动重试 1/1%' AND role = 'user'",
+      ).all().length;
       mode = scenario;
       forcedHttpStatus = scenario === 'balance' ? 402 : 200;
       requests.length = 0;
@@ -246,8 +249,9 @@ async function run(): Promise<void> {
       const retryMessages = runtime.store.db.prepare(
         "SELECT content FROM session_messages WHERE content LIKE '%自动重试 1/1%' AND role = 'user'",
       ).all();
-      if (scenario === 'text' || scenario === 'balance') assert.equal(retryMessages.length, 0);
-      else assert.ok(retryMessages.length > 0);
+      const retryMessageDelta = retryMessages.length - retryMessageCountBefore;
+      if (scenario === 'text' || scenario === 'balance') assert.equal(retryMessageDelta, 0);
+      else assert.ok(retryMessageDelta > 0);
       if (scenario === 'empty') {
         // 每个被执行的节点最多两次调用，每次三个空回合。
         const callsByNode = new Map<string, number>();
