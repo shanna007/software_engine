@@ -756,17 +756,9 @@ export class ProductManager {
   }
 
   buildZip(runId: string): {filename: string; buffer: Buffer} {
-    const manifest = this.getManifest(runId);
-    const notPassed = manifest.acResults.filter(item => item.status !== 'passed');
-    if (manifest.acResults.length === 0 || notPassed.length > 0) {
-      throw new OrchestratorError(
-        'CONFLICT',
-        manifest.acResults.length === 0
-          ? '产品暂不可下载：当前需求没有定义 AC，无法完成逐条验收。'
-          : `产品暂不可下载：${notPassed.length}/${manifest.acResults.length} 条 AC 尚未全部通过，请完成逐条验收后再下载 ZIP。`,
-        409,
-      );
-    }
+    // ZIP is an export of the current generated snapshot, not an acceptance
+    // certificate. Keep AC status visible in the manifest/UI, but never block
+    // users from downloading an unverified or failed working version.
     const root = this.getFilesDir(runId);
     const files = collectFiles(makeTree(root));
     const localParts: Buffer[] = [];
