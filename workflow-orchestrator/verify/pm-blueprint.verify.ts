@@ -67,6 +67,30 @@ const scaffold = graph.nodes.find(node => node.code === 'P1.SCAFFOLD');
 const scaffoldCheckpoint = graph.nodes.find(node => node.code === 'P1.CKPT');
 assert.ok(scaffold, 'a blueprint with required create files must receive an explicit scaffold node');
 assert.ok(scaffoldCheckpoint, 'the scaffold must be committed at the P1 checkpoint');
+const rootIntegrator = graph.nodes.find(node => node.code === 'P2.ROOT');
+const phase2Join = graph.nodes.find(node => node.code === 'P2.JOIN');
+const phase2Checkpoint = graph.nodes.find(node => node.code === 'P2.CKPT');
+assert.ok(rootIntegrator, 'required root-level blueprint files must receive a dedicated Phase 2 integration owner');
+assert.deepEqual(rootIntegrator.fileScope, ['index.html'],
+  'P2.ROOT must own only required root files declared by the blueprint');
+assert.ok(graph.edges.some(edge => edge.sourceNodeId === phase2Join?.id && edge.targetNodeId === rootIntegrator.id),
+  'root integration must run after all Phase 2 module and branch work has joined');
+assert.ok(graph.edges.some(edge => edge.sourceNodeId === rootIntegrator.id && edge.targetNodeId === phase2Checkpoint?.id),
+  'the Phase 2 checkpoint must wait for root integration to finish');
+
+const buildGoal = {...goal, engineeringBlueprint: {
+  ...goal.engineeringBlueprint,
+  productType: 'react_web',
+  files: [...goal.engineeringBlueprint!.files,
+    {path:'package.json', purpose:'package manifest', required:true, ownerModuleId:'root', action:'create'}],
+}} as unknown as GoalSpec;
+const buildGraph = planCustomizableTwinGraph({
+  scopeId: 'wf-p7-build', goalSpec: buildGoal, capabilities: [], healthProfiles: [],
+  permissionTier: 'supervised', verifyCommand: 'npm run build',
+});
+assert.deepEqual(buildGraph.nodes.find(node => node.code === 'P2.ROOT')?.fileScope,
+  ['index.html', 'package.json'],
+  'P2.ROOT must own the blueprint-declared package manifest as well as the HTML entry');
 assert.deepEqual(scaffold.fileScope, ['index.html', 'css/style.css', 'js/timer.js', 'js/storage.js'],
   'scaffold scope must contain only required files marked create in the blueprint');
 assert.ok(graph.edges.some(edge => edge.sourceNodeId === scaffold.id && edge.targetNodeId === scaffoldCheckpoint.id),
