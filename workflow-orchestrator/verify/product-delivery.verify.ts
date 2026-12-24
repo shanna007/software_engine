@@ -62,8 +62,8 @@ async function run(): Promise<void> {
     assert.match(previewCss?.content.toString('utf8') ?? '', /url\(\.\/font\.woff2\)/,
       'CSS root-absolute asset URLs must be rewritten relative to the stylesheet');
     assert.equal(manager.readSiteFile('run-test', 'assets/missing.js'), null);
-    assert.throws(() => manager.buildZip('run-test'), /产品暂不可下载/,
-      'ZIP must remain blocked until every AC is passed');
+    assert.ok(manager.buildZip('run-test').buffer.length > 0,
+      'ZIP must be downloadable while ACs are still unverified');
     const readme = readFileSync(join(dataDir, 'products', 'wf-test', 'run-test', 'files', 'README.md'), 'utf8');
     assert.match(readme, /已确认需求/);
     assert.match(readme, /npm install/);
@@ -80,8 +80,8 @@ async function run(): Promise<void> {
     await assert.rejects(() => manager.updateAcceptanceResults('run-test', [
       {id: 'AC-01', criterion: '番茄钟可以启动', status: 'passed'},
     ]), /独立验收命令和非空执行证据/, 'a pass without command and evidence must be rejected');
-    assert.throws(() => manager.buildZip('run-test'), /尚未全部通过/,
-      'ZIP must remain blocked when any AC has failed');
+    assert.ok(manager.buildZip('run-test').buffer.length > 0,
+      'ZIP must remain downloadable when an AC has failed; acceptance status is informational');
     const updated = await manager.updateAcceptanceResults('run-test', [{id: 'AC-01', criterion: '番茄钟可以启动', status: 'passed', gateCommand: 'npm test -- -t AC-01', evidence: '1 test passed'}]);
     assert.equal(updated.acResults[0]?.status, 'passed');
     assert.equal(manager.getManifest('run-test').acResults[0]?.evidence, '1 test passed', 'verification evidence must persist in the manifest');
