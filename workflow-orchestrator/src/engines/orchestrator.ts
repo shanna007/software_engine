@@ -1462,6 +1462,24 @@ export class WorkflowOrchestratorEngine {
             outputTokens: result.outputTokens,
           },
         );
+
+        // Provider-side balance/configuration faults are not product-code failures.
+        // Preserve the failed attempt, but park the node for an explicit human
+        // retry after the provider account has been repaired. This path does not
+        // consume the project rework budget.
+        if (result.outcome === 'env_fault' && !signal.aborted) {
+          this.waitForAgentGate(
+            run,
+            node,
+            `${AGENT_RETRY_QUESTION}：模型服务暂不可用（${node.code}）`,
+            [
+              result.errorMessage || '模型提供商暂不可用。',
+              '',
+              '请先处理模型服务问题（例如充值、修正 API Key 或切换可用 Provider），确认服务恢复后选择“批准重新执行”。',
+              '此恢复操作只重新执行当前节点，不回退已完成的上游节点，也不消耗项目返工次数。',
+            ].join('\\n'),
+          );
+        }
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
