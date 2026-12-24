@@ -34,7 +34,7 @@ function listSourceFiles(root: string, directory = ''): string[] {
     if (entry.isSymbolicLink() || ['node_modules', '.git', 'dist', 'coverage'].includes(entry.name)) continue;
     const rel = directory ? join(directory, entry.name) : entry.name;
     if (entry.isDirectory()) result.push(...listSourceFiles(root, rel));
-    else if (entry.isFile() && SOURCE_EXTENSIONS.includes(extname(entry.name))) result.push(rel.replace(/\\/g, '/'));
+    else if (entry.isFile() && SOURCE_EXTENSIONS.includes(extname(entry.name))) result.push(rel.replace(/\/g, '/'));
   }
   return result;
 }
@@ -47,7 +47,7 @@ function resolveLocalImport(root: string, importer: string, specifier: string): 
     ? aliasPath.slice(1)
     : aliasPath.startsWith('src/')
       ? aliasPath
-      : join(importer, '..', aliasPath).replace(/\\/g, '/');
+      : join(importer, '..', aliasPath).replace(/\/g, '/');
   const base = safeFile(root, normalized);
   if (!base) return null;
   const candidates = [base, ...RESOLVABLE_EXTENSIONS.map(ext => base + ext),
@@ -120,7 +120,7 @@ function inspectTypeScriptConfig(root: string, declared: ReadonlySet<string>, di
       if (ext.startsWith('.') || ext.startsWith('/')) {
         const base = resolve(absolute, '..', ext);
         const parent = [base, base + '.json', join(base, 'tsconfig.json')].find(p => existsSync(p) && lstatSync(p).isFile());
-        if (!parent) addDiagnostic(diagnostics, {category: 'config_invalid', path: relative(root, absolute).replace(/\\/g, '/'),
+        if (!parent) addDiagnostic(diagnostics, {category: 'config_invalid', path: relative(root, absolute).replace(/\/g, '/'),
           relatedPath: ext, message: 'tsconfig extends 本地配置不存在：' + ext});
         else parentOptions = visit(parent);
       } else { const pkg = packageName(ext); if (pkg) packageExtends.push(pkg); }
@@ -146,13 +146,13 @@ function inspectTypeScriptConfig(root: string, declared: ReadonlySet<string>, di
   }
   for (const item of typeRoots) for (const value of item.roots) {
     if (typeof value !== 'string') { addDiagnostic(diagnostics, {category: 'config_invalid',
-      path: relative(root, item.path).replace(/\\/g, '/'), relatedPath: 'compilerOptions.typeRoots',
+      path: relative(root, item.path).replace(/\/g, '/'), relatedPath: 'compilerOptions.typeRoots',
       message: 'compilerOptions.typeRoots 必须是字符串数组。'}); continue; }
     // node_modules type roots are populated by the later locked install; do not flag them before bootstrap.
-    if (value.split(/[\\/]/).includes('node_modules')) continue;
+    if (value.split(/[\/]/).includes('node_modules')) continue;
     const absolute = resolve(item.path, '..', value), rel = relative(resolve(root), absolute);
     if (rel === '..' || rel.startsWith('..' + sep) || !existsSync(absolute) || !lstatSync(absolute).isDirectory()) {
-      addDiagnostic(diagnostics, {category: 'config_invalid', path: relative(root, item.path).replace(/\\/g, '/'),
+      addDiagnostic(diagnostics, {category: 'config_invalid', path: relative(root, item.path).replace(/\/g, '/'),
         relatedPath: value, message: 'compilerOptions.typeRoots 路径不存在或超出工程目录：' + value});
     }
   }
@@ -336,9 +336,9 @@ export function inspectProjectStructure(
       }
       const source = readFileSync(sourcePath, 'utf8');
       const escapedName = contract.name;
-      const exportKind = contract.kind === 'type' ? '(?:interface|type|class)' : '(?:(?:async\\s+)?function|const|let|var|class)';
-      const namedExport = new RegExp(`export\\s+${exportKind}\\s+${escapedName}\\b`).test(source) ||
-        new RegExp(`export\\s*\\{[^}]*\\b${escapedName}\\b[^}]*\\}`).test(source);
+      const exportKind = contract.kind === 'type' ? '(?:interface|type|class)' : '(?:(?:async\s+)?function|const|let|var|class)';
+      const namedExport = new RegExp(`export\s+${exportKind}\s+${escapedName}\b`).test(source) ||
+        new RegExp(`export\s*\\{[^}]*\b${escapedName}\b[^}]*\\}`).test(source);
       if (!namedExport) addDiagnostic(diagnostics, {
         category: 'architecture_conflict', path: contract.sourceFile, relatedPath: contract.name,
         message: `接口 ${contract.id} 要求从 ${contract.sourceFile} 具名导出 ${contract.name}（${contract.kind}），但未发现对应导出。请统一 provider 实现与 consumer 导入名称，不要另造同义接口。`,
@@ -471,19 +471,19 @@ export function selectProjectRepairNodes(
             const resolvedImport = normalize(join(dirname(item.path), item.relatedPath)).replaceAll('\\', '/');
             addRequiredGroup([resolvedImport]);
           } else {
-            addRequiredGroup([item.relatedPath.replace(/^\\/+/, '')]);
+            addRequiredGroup([item.relatedPath.replace(/^\/+/, '')]);
           }
         }
       } catch { /* ignore malformed diagnostic lines */ }
     }
 
-    for (const match of line.matchAll(/(?:^|[\\s("'\\/])((?:src|app|pages|components|tests?|test|__tests__)\\/[\\w./-]+\\.(?:tsx?|jsx?|css|scss|sass|html|json))(?::\\d+(?::\\d+)?|\\()/gim)) {
+    for (const match of line.matchAll(/(?:^|[\s("'\/])((?:src|app|pages|components|tests?|test|__tests__)\/[\w./-]+\.(?:tsx?|jsx?|css|scss|sass|html|json))(?::\d+(?::\d+)?|\()/gim)) {
       addRequiredGroup([match[1]!]);
     }
-    const diagnosticPath = /((?:src|app|pages|components|tests?|test|__tests__)\\/[\\w./-]+\\.(?:tsx?|jsx?|css|scss|sass|html|json))(?::\\d+(?::\\d+)?|\\()/i.exec(line)?.[1];
+    const diagnosticPath = /((?:src|app|pages|components|tests?|test|__tests__)\/[\w./-]+\.(?:tsx?|jsx?|css|scss|sass|html|json))(?::\d+(?::\d+)?|\()/i.exec(line)?.[1];
     if (diagnosticPath) {
       const missingModule = /Cannot find module ['"]([^'"]+)['"]/i.exec(line)?.[1];
-      const exportModule = /Module\\s+['"](?:"([^"]+)"|'([^']+)')['"]\\s+(?:has no exported member|declares\\b)/i.exec(line);
+      const exportModule = /Module\s+['"](?:"([^"]+)"|'([^']+)')['"]\s+(?:has no exported member|declares\b)/i.exec(line);
       const specifier = missingModule ?? exportModule?.[1] ?? exportModule?.[2];
       if (specifier) {
         const referencedPaths = new Set<string>();
@@ -491,7 +491,7 @@ export function selectProjectRepairNodes(
         addRequiredGroup([...referencedPaths]);
       }
     }
-    const rootFile = /\\b(index\\.html|package\\.json|tsconfig\\.json|vite\\.config\\.[cm]?[jt]s|vitest\\.config\\.[cm]?[jt]s)(?::|\\()/i.exec(line)?.[1];
+    const rootFile = /\b(index\.html|package\.json|tsconfig\.json|vite\.config\.[cm]?[jt]s|vitest\.config\.[cm]?[jt]s)(?::|\()/i.exec(line)?.[1];
     if (rootFile) addRequiredGroup([rootFile]);
     const viteImport = /Failed to resolve import ["']([^"']+)["'] from ["']([^"']+)["']/i.exec(line);
     if (viteImport?.[2]) {
