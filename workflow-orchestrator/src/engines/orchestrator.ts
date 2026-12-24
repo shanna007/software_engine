@@ -11,7 +11,7 @@
 
 import {randomUUID} from 'node:crypto';
 import {existsSync, mkdirSync, readFileSync} from 'node:fs';
-import {dirname, join} from 'node:path';
+import {dirname, join, normalize} from 'node:path';
 import {executeAgentCoder, getAgentCoderConfig, RunConcurrencyLimiter} from '../adapters/agent-coder.ts';
 import {buildAgentTaskPrompt, collectPreviousFailureReason} from './agent-prompt.ts';
 import {selectProjectRepairNodes} from './project-integrity.ts';
@@ -531,123 +531,101 @@ export class WorkflowOrchestratorEngine {
     } else if (item.kind === 'escalation' &&
         item.question.startsWith('P2.INT 结构诊断没有匹配的 P2 文件责任人') &&
         (action === 'approve' || action === 'override')) {
-      // Approval of this escalation means "authorize a dedicated root-file
-      // owner", not "pretend the failed restore node succeeded". Older locked
-      // graphs may predate P2.ROOT or omit root files from its scope, so splice
-      // an explicit, narrowly-scoped P2 root repair task into this run.
+      // Approval authorizes narrowly-scoped repair workers for every diagnosed
+      // file group. Root infrastructure and ordinary source files remain
+      // separate tasks; approval never broadens an existing business module.
       const diagnosticOutput = item.contextSnippet ?? '';
-      const allowedRootFiles = new Set(['package.json', 'index.html']);
       const rootFiles = new Set<string>();
+      const importFiles = new Set<string>();
       let unsupportedDiagnostic = false;
-      for (const line of diagnosticOutput.split('\n')) {
-        const marker = line.match(/\[PROJECT_INTEGRITY\]\s+(\{.*\})/);
+      let diagnosticCount = 0;
+      const safeProjectPath = (value: string): string | null => {
+        const normalized = normalize(value).replaceAll('\\\\', '/');
+        if (!normalized || normalized.startsWith('/') || normalized === '..' || normalized.startsWith('../') ||
+            normalized.split('/').some(part => part === '..')) return null;
+        return normalized.replace(/^\\.\\//, '');
+      };
+      for (const line of diagnosticOutput.split('\\n')) {
+        const marker = line.match(/\\[PROJECT_INTEGRITY\\]\\s+(\\{.*\\})/);
         if (!marker) continue;
         try {
-          const diagnostic = JSON.parse(marker[1]!) as {category?: string; path?: string};
-          if (!diagnostic.path || !allowedRootFiles.has(diagnostic.path)) {
-            unsupportedDiagnostic = true;
-            continue;
-          }
-          if ((diagnostic.category === 'manifest_missing' && diagnostic.path === 'package.json') ||
-              (diagnostic.category === 'entry_undefined' && diagnostic.path === 'index.html')) {
-            rootFiles.add(diagnostic.path);
-          } else {
-            unsupportedDiagnostic = true;
-          }
-        } catch {
-          unsupportedDiagnostic = true;
-        }
+          const diagnostic = JSON.parse(marker[1]!) as {category?: string; path?: string; relatedPath?: string};
+          diagnosticCount += 1;
+          if (diagnostic.category === 'manifest_missing' && diagnostic.path === 'package.json') rootFiles.add('package.json');
+          else if (diagnostic.category === 'entry_undefined' && diagnostic.path === 'index.html') rootFiles.add('index.html');
+          else if (diagnostic.category === 'dependency_missing' && diagnostic.path) rootFiles.add('package.json');
+          else if (diagnostic.category === 'import_missing' && diagnostic.path && diagnostic.relatedPath?.startsWith('.')) {
+            const importer = safeProjectPath(diagnostic.path);
+            const provider = safeProjectPath(normalize(join(dirname(diagnostic.path), diagnostic.relatedPath)));
+            if (!importer || !provider) unsupportedDiagnostic = true;
+            else { importFiles.add(importer); importFiles.add(provider); }
+          } else unsupportedDiagnostic = true;
+        } catch { unsupportedDiagnostic = true; }
       }
       const nodes = this.store.listGraphNodes(run.id);
       const edges = this.store.listGraphEdges(run.id);
-      const join = nodes.find(node => node.code === 'P2.JOIN');
+      const joinNode = nodes.find(node => node.code === 'P2.JOIN');
       const checkpoint = nodes.find(node => node.code === 'P2.CKPT');
       const restoreNode = nodes.find(node => node.id === item.nodeId);
-      if (unsupportedDiagnostic || rootFiles.size === 0 || !join || !checkpoint || !restoreNode) {
-        this.store.updateNodeState(item.nodeId!, {
-          status: 'failed',
-          outputSummary: '批准未执行：当前诊断包含非根目录文件或缺少 P2 汇聚/检查点，不能安全地自动授予根文件写权限。请修正蓝图并重新生成工作流。',
-        });
+      if (unsupportedDiagnostic || diagnosticCount === 0 || (rootFiles.size === 0 && importFiles.size === 0) || !joinNode || !checkpoint || !restoreNode) {
+        this.store.updateNodeState(item.nodeId!, {status: 'failed', outputSummary: '批准未执行：诊断包含不支持的文件类型、越界路径或缺少 P2 汇聚/检查点；未授予任何额外写权限。请修正蓝图后重新生成工作流。'});
         this.store.updateRun(run.id, {status: 'failed', finishedAt: new Date().toISOString()});
-        this.store.appendAudit({
-          workflowId: run.workflowId, runId: run.id, category: 'checkpoint',
-          author: 'RecoveryController', title: '根文件责任授权范围不安全，停止运行',
-          detail: '批准操作不能替代文件责任契约；未将业务文件写权限授予根文件集成任务。',
-        });
+        this.store.appendAudit({workflowId: run.workflowId, runId: run.id, category: 'checkpoint', author: 'RecoveryController', title: '批准范围校验失败，安全停止', detail: '仅允许 package.json/index.html 根文件诊断和可安全解析的本地 import_missing；拒绝越界路径或未知诊断。'});
       } else {
-        const existingRoot = nodes.find(node => node.code === 'P2.ROOT');
-        const rootId = existingRoot?.id ?? `p2root-repair-${randomUUID().slice(0, 8)}`;
         const p2Container = nodes.find(node => node.code === 'P2');
-        const worker = nodes.find(node => node.code.startsWith('P2.T') &&
-          (node.executorKind === 'agent' || node.executorKind === 'agent-coder'));
-        const rootNode: GraphNode = {
-          id: rootId, scopeId: run.id, code: existingRoot?.code ?? 'P2.ROOT.REPAIR',
-          parentWbsId: p2Container?.id ?? null,
-          containerNodeId: p2Container?.id ?? join.containerNodeId,
-          phaseId: p2Container?.phaseId ?? join.phaseId,
-          phaseTitle: join.phaseTitle, depth: 1, kind: 'task',
-          executorKind: 'agent', capabilityId: worker?.capabilityId ?? 'native-api',
-          assignedRole: 'worker', assignedModel: worker?.assignedModel ?? null,
-          title: '工程根文件责任修复',
-          description: '仅修复经人工批准的 package.json / index.html 结构诊断；遵循已确认技术栈，不得修改业务模块或蓝图外文件。',
-          planningRationale: '旧工作流缺少根文件责任范围；本次批准仅授予独立 P2 根文件任务精确写权限。',
-          requirementRefs: join.requirementRefs,
-          inputContract: 'P2.INT 原始结构诊断与已确认工程蓝图',
-          outputContract: '修复后的 package.json / index.html',
-          fileScope: [...new Set([...(existingRoot?.fileScope ?? []), ...rootFiles])],
-          gateCommand: null, branchCondition: null, status: 'pending',
-          attemptCount: 0, maxAttempts: 2, collapsed: false,
-          positionX: existingRoot?.positionX ?? 64,
-          positionY: checkpoint.positionY - 120, width: 248, height: 76,
-          outputSummary: `人工批准的根文件修复范围：${[...rootFiles].join(', ')}\n${diagnosticOutput}`,
-          restoreTargetCheckpointId: null, updatedAt: new Date().toISOString(),
-        };
-        const nextNodes = existingRoot
-          ? nodes.map(node => node.id === existingRoot.id ? rootNode : node)
-          : [...nodes, rootNode];
-        const nextEdges = edges.filter(edge =>
-          !(edge.sourceNodeId === join.id && edge.targetNodeId === checkpoint.id && edge.kind === 'dep'));
-        if (!nextEdges.some(edge => edge.sourceNodeId === join.id && edge.targetNodeId === rootId)) {
-          nextEdges.push({
-            id: `edge-${rootId}-from-join`, scopeId: run.id,
-            sourceNodeId: join.id, targetNodeId: rootId, kind: 'dep',
-            label: 'approved-root-file-owner', conditionExpr: null,
-          });
+        const worker = nodes.find(node => node.code.startsWith('P2.T') && (node.executorKind === 'agent' || node.executorKind === 'agent-coder'));
+        const rootExisting = nodes.find(node => node.code === 'P2.ROOT');
+        const importExisting = nodes.find(node => node.code === 'P2.INT.REPAIR');
+        const repairNodes: GraphNode[] = [];
+        const now = new Date().toISOString();
+        if (rootFiles.size > 0) {
+          const rootId = rootExisting?.id ?? 'p2root-repair-' + randomUUID().slice(0, 8);
+          repairNodes.push({id: rootId, scopeId: run.id, code: 'P2.ROOT', parentWbsId: p2Container?.id ?? null,
+            containerNodeId: p2Container?.id ?? joinNode.containerNodeId, phaseId: p2Container?.phaseId ?? joinNode.phaseId,
+            phaseTitle: joinNode.phaseTitle, depth: 1, kind: 'task', executorKind: 'agent',
+            capabilityId: worker?.capabilityId ?? 'native-api', assignedRole: 'worker', assignedModel: worker?.assignedModel ?? null,
+            title: '工程根文件责任修复',
+            description: '仅修复经人工批准的 package.json / index.html 结构诊断；遵循已确认技术栈，不得修改业务模块或蓝图外文件。',
+            planningRationale: '人工批准后创建独立根文件责任任务，权限仅覆盖本次诊断命中的根文件。',
+            requirementRefs: joinNode.requirementRefs, inputContract: 'P2.INT 原始结构诊断与已确认工程蓝图',
+            outputContract: '修复后的根工程清单与 HTML 入口', fileScope: [...new Set([...(rootExisting?.fileScope ?? []), ...rootFiles])],
+            gateCommand: null, branchCondition: null, status: 'pending', attemptCount: 0, maxAttempts: 2, collapsed: false,
+            positionX: rootExisting?.positionX ?? 64, positionY: checkpoint.positionY - 120, width: 248, height: 76,
+            outputSummary: '人工批准的根文件修复范围：' + [...rootFiles].join(', ') + '\\n' + diagnosticOutput,
+            restoreTargetCheckpointId: null, updatedAt: now});
         }
-        if (!nextEdges.some(edge => edge.sourceNodeId === rootId && edge.targetNodeId === checkpoint.id)) {
-          nextEdges.push({
-            id: `edge-${rootId}-to-checkpoint`, scopeId: run.id,
-            sourceNodeId: rootId, targetNodeId: checkpoint.id, kind: 'dep',
-            label: 'root-file-repair-complete', conditionExpr: null,
-          });
+        if (importFiles.size > 0) {
+          const importId = importExisting?.id ?? 'p2import-repair-' + randomUUID().slice(0, 8);
+          repairNodes.push({id: importId, scopeId: run.id, code: 'P2.INT.REPAIR', parentWbsId: p2Container?.id ?? null,
+            containerNodeId: p2Container?.id ?? joinNode.containerNodeId, phaseId: p2Container?.phaseId ?? joinNode.phaseId,
+            phaseTitle: joinNode.phaseTitle, depth: 1, kind: 'task', executorKind: 'agent',
+            capabilityId: worker?.capabilityId ?? 'native-api', assignedRole: 'worker', assignedModel: worker?.assignedModel ?? null,
+            title: '本地模块导入与文件责任修复',
+            description: '仅修复经人工批准的本地模块导入缺失；fileScope 精确包含诊断中的导入方与解析后的目标文件，不得修改其他文件。',
+            planningRationale: '当前蓝图没有完整覆盖导入方/提供方，人工批准后创建一次性、精确路径的修复责任任务。',
+            requirementRefs: joinNode.requirementRefs, inputContract: 'P2.INT import_missing 诊断及本地相对路径解析结果',
+            outputContract: '修复导入引用或补齐对应目标模块', fileScope: [...new Set([...(importExisting?.fileScope ?? []), ...importFiles])],
+            gateCommand: null, branchCondition: null, status: 'pending', attemptCount: 0, maxAttempts: 2, collapsed: false,
+            positionX: importExisting?.positionX ?? 340, positionY: checkpoint.positionY - 120, width: 280, height: 76,
+            outputSummary: '人工批准的本地导入修复范围：' + [...importFiles].join(', ') + '\\n' + diagnosticOutput,
+            restoreTargetCheckpointId: null, updatedAt: now});
+        }
+        const repairIds = new Set(repairNodes.map(node => node.id));
+        const nextNodes = nodes.filter(node => !repairIds.has(node.id)).concat(repairNodes);
+        const nextEdges = edges.filter(edge => !(edge.sourceNodeId === joinNode.id && edge.targetNodeId === checkpoint.id && edge.kind === 'dep') && !repairIds.has(edge.sourceNodeId) && !repairIds.has(edge.targetNodeId));
+        for (const repairNode of repairNodes) {
+          nextEdges.push({id: 'edge-' + repairNode.id + '-from-join', scopeId: run.id, sourceNodeId: joinNode.id, targetNodeId: repairNode.id, kind: 'dep', label: 'approved-exact-file-owner', conditionExpr: null});
+          nextEdges.push({id: 'edge-' + repairNode.id + '-to-checkpoint', scopeId: run.id, sourceNodeId: repairNode.id, targetNodeId: checkpoint.id, kind: 'dep', label: 'repair-complete', conditionExpr: null});
         }
         this.store.replaceGraph(run.id, nextNodes, nextEdges);
-        const resetIds = computeRewindSet(nextNodes, nextEdges, rootId);
-        for (const id of resetIds) {
-          this.store.updateNodeState(id, {
-            status: 'pending',
-            outputSummary: id === rootId
-              ? rootNode.outputSummary
-              : '因人工批准的 P2 根文件责任修复而重新执行的下游验证节点。',
-          });
-        }
-        this.store.updateNodeState(restoreNode.id, {
-          status: 'succeeded',
-          outputSummary: `已按人工批准创建专属根文件责任任务：${[...rootFiles].join(', ')}。`,
-        });
-        this.store.updateRun(run.id, {
-          status: 'running', finishedAt: null,
-          maxReworkIterations: run.maxReworkIterations + 1,
-          reworkCount: run.reworkCount + 1,
-        });
+        const resetIds = new Set(repairNodes.flatMap(node => [...computeRewindSet(nextNodes, nextEdges, node.id)]));
+        for (const id of resetIds) this.store.updateNodeState(id, {status: 'pending', outputSummary: repairIds.has(id) ? repairNodes.find(node => node.id === id)?.outputSummary ?? '' : '因人工批准的 P2 精确文件责任修复而重新执行的下游验证节点。'});
+        this.store.updateNodeState(restoreNode.id, {status: 'succeeded', outputSummary: '批准已生效，已创建专属修复任务：' + repairNodes.map(node => node.code + '[' + node.fileScope.join(', ') + ']').join('；') + '。'});
+        this.store.updateRun(run.id, {status: 'running', finishedAt: null, maxReworkIterations: run.maxReworkIterations + 1, reworkCount: run.reworkCount + 1});
         this.store.recountRunProgress(run.id);
-        this.store.appendAudit({
-          workflowId: run.workflowId, runId: run.id, category: 'checkpoint',
-          author: 'RecoveryController', title: '已按批准范围创建 P2 根文件修复责任任务',
-          detail: `独立任务 ${rootNode.code} 仅拥有 ${[...rootFiles].join(', ')}；P2.CKPT 与 P2.INT 及后续验证已重新排队。`,
-        });
+        this.store.appendAudit({workflowId: run.workflowId, runId: run.id, category: 'checkpoint', author: 'RecoveryController', title: '人工批准已转化为精确文件修复任务', detail: '已排入 ' + repairNodes.map(node => node.code + ': ' + node.fileScope.join(', ')).join('；') + '；根文件与普通源码使用不同责任任务，P2.CKPT/P2.INT 及后续验证重新排队。'});
       }
-    } else if (item.nodeId) {
+    }    } else if (item.nodeId) {
       if (action === 'approve' || action === 'override') {
         const coderGate = item.kind === 'human_gate' &&
           (item.question === AGENT_PREFLIGHT_QUESTION ||
