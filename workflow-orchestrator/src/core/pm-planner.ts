@@ -1026,6 +1026,52 @@ export function planCustomizableTwinGraph(input: {
     });
   }
 
+  // Root-level engineering integration is a Phase 2 responsibility, distinct
+  // from P1 scaffold creation. It owns reconciliation of the manifest and HTML
+  // bootstrap after all feature slices have been integrated, so P2.INT can route
+  // missing package.json/index.html diagnostics without reopening P1 or borrowing
+  // an unrelated feature module's file scope.
+  const rootIntegrationFiles = ['package.json', 'index.html', 'src/index.ts', 'src/main.ts', 'src/main.tsx']
+    .filter(path => scaffoldFiles.includes(path));
+  const rootIntegrationId = rootIntegrationFiles.length > 0 ? makeNodeId('p2root') : null;
+  if (rootIntegrationId) {
+    nodes.push({
+      id: rootIntegrationId,
+      scopeId,
+      code: 'P2.ROOT',
+      parentWbsId: p2ContainerId,
+      containerNodeId: p2ContainerId,
+      phaseId: p2ContainerId,
+      phaseTitle: '阶段 2 · 工程根文件集成',
+      depth: 1,
+      kind: 'task',
+      executorKind: 'agent',
+      capabilityId: workerCap,
+      assignedRole: 'worker',
+      assignedModel: null,
+      title: '工程清单与启动入口集成',
+      description: '核对并修复已确认蓝图要求的根目录工程清单、HTML 启动入口及应用 bootstrap；不得更换技术栈，不得新增蓝图外依赖。',
+      planningRationale: 'P1.SCAFFOLD 负责首次创建；P2.ROOT 负责模块集成后的根文件一致性修复，作为 package.json/index.html 等结构诊断的明确返工责任人。',
+      requirementRefs: allReqCodes,
+      inputContract: 'P2.JOIN 汇聚后的模块集成快照与已确认 Product Engineering Blueprint',
+      outputContract: '符合蓝图的根目录工程清单、HTML 入口及 bootstrap',
+      fileScope: rootIntegrationFiles,
+      gateCommand: null,
+      branchCondition: null,
+      status: 'pending',
+      attemptCount: 0,
+      maxAttempts: 2,
+      collapsed: false,
+      positionX: 336,
+      positionY: p2CkptY - 4,
+      width: 248,
+      height: 76,
+      outputSummary: '',
+      restoreTargetCheckpointId: null,
+      updatedAt: now,
+    });
+  }
+
   // Explicit Inter-Phase Checkpoint 2 (between Phase 2 & Phase 3)
   nodes.push({
     id: p2CkptId,
@@ -1069,11 +1115,22 @@ export function planCustomizableTwinGraph(input: {
     id: makeNodeId('edge'),
     scopeId,
     sourceNodeId: p2JoinId,
-    targetNodeId: p2CkptId,
+    targetNodeId: rootIntegrationId ?? p2CkptId,
     kind: 'dep',
-    label: 'checkpoint',
+    label: rootIntegrationId ? 'root-integration' : 'checkpoint',
     conditionExpr: null,
   });
+  if (rootIntegrationId) {
+    edges.push({
+      id: makeNodeId('edge'),
+      scopeId,
+      sourceNodeId: rootIntegrationId,
+      targetNodeId: p2CkptId,
+      kind: 'dep',
+      label: 'checkpoint',
+      conditionExpr: null,
+    });
+  }
 
   // Project integration preflight is a deterministic, fail-closed gate between
   // the Phase 2 integration checkpoint and the ordinary build/test gate.
