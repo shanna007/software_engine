@@ -811,6 +811,23 @@ export async function runNativeApiCapability(
           transportMaxAttempts,
         );
 
+        if (resp.status === 402) {
+          return {
+            outcome: 'env_fault',
+            exitCode: 1,
+            finalText: resp.text.slice(0, 1000),
+            modifiedFiles,
+            inputTokens,
+            cachedTokens,
+            outputTokens,
+            durationSec: Math.max(
+              0.1,
+              Number(((Date.now() - t0) / 1000).toFixed(2)),
+            ),
+            errorMessage: `模型服务余额不足（HTTP 402），请充值或切换可用模型提供商后重新执行。原始响应：${resp.text.slice(0, 300)}`,
+          };
+        }
+
         if (resp.status === 429) {
           return {
             outcome: 'rate_limited',
@@ -1021,7 +1038,7 @@ export async function runNativeApiCapability(
     );
     if (!resp.ok) {
       return {
-        outcome: resp.status === 429 ? 'rate_limited' : 'task_failure',
+        outcome: resp.status === 402 ? 'env_fault' : resp.status === 429 ? 'rate_limited' : 'task_failure',
         exitCode: 1,
         finalText: resp.text.slice(0, 1000),
         modifiedFiles,
@@ -1032,7 +1049,9 @@ export async function runNativeApiCapability(
           0.1,
           Number(((Date.now() - t0) / 1000).toFixed(2)),
         ),
-        errorMessage: `Anthropic HTTP ${resp.status}: ${resp.text.slice(0, 300)}`,
+        errorMessage: resp.status === 402
+          ? `模型服务余额不足（HTTP 402），请充值或切换可用模型提供商后重新执行。原始响应：${resp.text.slice(0, 300)}`
+          : `Anthropic HTTP ${resp.status}: ${resp.text.slice(0, 300)}`,
       };
     }
     const data = resp.json() as Record<string, unknown>;
