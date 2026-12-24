@@ -450,8 +450,9 @@ async function run(): Promise<void> {
       'npm ci --include=dev --no-audit --no-fund',
       'npm install --include=dev --no-audit --no-fund',
     ], 'An npm EINTEGRITY failure must stop without cache clearing, registry switching, or lockfile bypass');
-    assert.ok(integrityResult.errorMessage.includes('前置依赖安装失败') ||
-      integrityResult.errorMessage.includes('缺失依赖修复失败'));
+    assert.ok(integrityResult.output?.includes('EINTEGRITY') ||
+      integrityResult.output?.includes('integrity checksum failed'),
+      'The original integrity failure must remain visible for manual diagnosis');
 
     // TypeScript export and malformed tsconfig failures must surface actionable diagnostics.
     const tsDiagnosticProject = join(tempRoot, 'npm-ts-diagnostic-project');
