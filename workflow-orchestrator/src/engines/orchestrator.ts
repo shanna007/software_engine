@@ -15,6 +15,7 @@ import {dirname, join} from 'node:path';
 import {executeAgentCoder, getAgentCoderConfig, RunConcurrencyLimiter} from '../adapters/agent-coder.ts';
 import {buildAgentTaskPrompt, collectPreviousFailureReason} from './agent-prompt.ts';
 import {selectProjectRepairNodes} from './project-integrity.ts';
+import {createFailureFingerprint, isNoOpFailureRetry} from './failure-fingerprint.ts';
 import {ProductManager, type ProductAcResult} from './product-manager.ts';
 import {resolveAcceptanceVerificationCommand} from './acceptance-policy.ts';
 import {buildRehydrationCapsule} from '../core/cognitive.ts';
@@ -1532,6 +1533,8 @@ export class WorkflowOrchestratorEngine {
     // that report into the next coder prompt even when it came from P3.GATE
     // (whose raw TypeScript diagnostics do not use the P2.INT marker).
     let previousFailureReason = collectPreviousFailureReason(priorAttemptFailure, node.outputSummary);
+    let previousFailureFingerprint: string | null = null;
+    let previousFailurePatch: string | null = null;
     for (let round = 1; round <= 3; round += 1) {
       if (signal.aborted) return;
       const attemptId = round === 1 ? initialAttemptId : `att-${randomUUID().slice(0, 8)}`;
@@ -1627,6 +1630,40 @@ export class WorkflowOrchestratorEngine {
         detail: passed ? summary || '编码任务已完成。' : failure,
       });
       if (passed || !retryable) return;
+
+      // Do not spend another Agent round reproducing the same diagnostics
+      // against an identical worktree. A changed patch is evidence of a real
+      // repair attempt and is allowed to proceed even if the diagnostic persists.
+      let currentPatch: string | null = null;
+      if (run.baseCommitSha) {
+        try {
+          currentPatch = (await this.worktrees.diffSinceCommit(
+            run.worktreePath, run.baseCommitSha,
+          )).patch;
+        } catch {
+          // If Git cannot provide a trustworthy diff, keep the bounded retry
+          // policy rather than incorrectly classifying the attempt as a no-op.
+          currentPatch = null;
+        }
+      }
+      const currentFingerprint = createFailureFingerprint([failure, gateOutput ?? ''].join('\\n'));
+      if (previousFailureFingerprint !== null && previousFailurePatch !== null &&
+          currentPatch !== null && isNoOpFailureRetry(
+            previousFailureFingerprint, currentFingerprint, previousFailurePatch, currentPatch,
+          )) {
+        const stopReason = [
+          '检测到连续两轮门禁失败指纹完全相同，且 Git 工作区差异没有任何变化。',
+          `失败指纹：${currentFingerprint}`,
+          '已停止无效自动重试，避免重复消耗 Agent 轮次；请由人工检查失败日志并指定责任文件/Owner。',
+        ].join('\\n');
+        this.waitForAgentGate(run, node, `${AGENT_RETRY_QUESTION}（无变更重复失败）：${node.code}`,
+          `${stopReason}\\n\\n${failure}`);
+        return;
+      }
+      if (currentPatch !== null) {
+        previousFailureFingerprint = currentFingerprint;
+        previousFailurePatch = currentPatch;
+      }
       previousFailureReason = failure;
       if (round === 3) {
         this.waitForAgentGate(run, node, `${AGENT_RETRY_QUESTION}：${node.code}`, failure);
