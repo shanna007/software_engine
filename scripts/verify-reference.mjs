@@ -15,6 +15,8 @@ for (const [file, entry] of Object.entries(additions)) {
   assert.ok(!(file in manifest.files) && manifest.subsystems.some(dir => file.startsWith(`${dir}/`)), `${file}: invalid addition`);
   assert.ok(entry.reason && /^[a-f0-9]{64}$/.test(entry.sha256), `${file}: addition needs reason and exact SHA-256`);
 }
+// Reviewed branch-local changes are accepted only when their exact SHA-256
+// and rationale are registered in reference-manifest.json (localFixes/localAdditions).
 const failures = [];
 for (const [file, expected] of Object.entries({...manifest.files, ...Object.fromEntries(Object.entries(additions).map(([file, entry]) => [file, entry.sha256]))})) {
   try {
