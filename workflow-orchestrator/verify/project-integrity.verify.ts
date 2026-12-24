@@ -94,6 +94,15 @@ async function run(): Promise<void> {
       ['P2.CORE', 'P2.ROOT'],
       'a single P2.INT report must route the missing manifest to P2.ROOT and the broken local import to its src/core owner in the same repair iteration',
     );
+    const partialStructureOwners = [
+      makeNode('P2.CORE', ['src/core/**']),
+      makeNode('P2.UI', ['src/**']),
+    ];
+    assert.deepEqual(
+      selectProjectRepairNodes(partialStructureOwners, mixedStructureDiagnostics),
+      [],
+      'a known src/core owner must not trigger a partial retry while package.json has no Phase 2 owner',
+    );
 
     const rootSetupOwners = [
       makeNode('P2.TEST.ROOT', ['**/*.setup.ts']),
