@@ -481,7 +481,7 @@
       "reason": "用户明确要求独立第二部分视图；复用现有 API、TwinGraphCanvas 与工作流持久化。；补齐中文本地化展示。"
     },
     "workflow-orchestrator/renderer/src/components/ProductPanel.tsx": {
-      "sha256": "17b0f256b5be0ea547e39e496193ce933ca0fa1e02e054d8e65cdc528a933df7",
+      "sha256": "be1fd14e522d348698d605711b23d4e5beba82dfab423a200df72fb3470635ae",
       "reason": "产品预览改用 Electron API bridge；ZIP 下载不再被 AC 状态阻断，并保留验收状态提示。"
     },
     "workflow-orchestrator/src/adapters/agent-coder.ts": {

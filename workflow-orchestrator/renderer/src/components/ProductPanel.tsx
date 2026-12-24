@@ -117,7 +117,7 @@ function errorMessage(error: unknown, file = false): string {
 
 /** 预览站点 URL：鉴权 token 放在查询参数中，配合新标签页打开。 */
 function productPreviewUrl(runId: string): string {
-  // Electron preload bridge is the authoritative API endpoint in desktop mode.
+  // Keep preview on the same authenticated preload API endpoint used by apiFetch; the renderer origin may only be a Vite SPA fallback.
   // __ORCH_BOOT__ is used by the browser-hosted build; the renderer origin is
   // only a last resort because Vite's dev server may serve the SPA for /api/*.
   const bridge = window.workflowOrchestrator;
