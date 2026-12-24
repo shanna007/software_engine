@@ -117,11 +117,18 @@ function errorMessage(error: unknown, file = false): string {
 
 /** 预览站点 URL：鉴权 token 放在查询参数中，配合新标签页打开。 */
 function productPreviewUrl(runId: string): string {
+  // Electron preload bridge is the authoritative API endpoint in desktop mode.
+  // __ORCH_BOOT__ is used by the browser-hosted build; the renderer origin is
+  // only a last resort because Vite's dev server may serve the SPA for /api/*.
+  const bridge = window.workflowOrchestrator;
   const boot = window.__ORCH_BOOT__;
-  const base = boot?.apiBaseUrl ?? window.location.origin;
-  const token = boot?.token ??
-    new URLSearchParams(window.location.search).get('token') ?? '';
-  return `${base}/api/products/${encodeURIComponent(runId)}/preview?token=${encodeURIComponent(token)}`;
+  const base = bridge?.apiBaseUrl || boot?.apiBaseUrl ||
+    (window.location.protocol.startsWith('http')
+      ? window.location.origin
+      : 'http://127.0.0.1:4190');
+  const token = bridge?.sessionToken || boot?.token ||
+    new URLSearchParams(window.location.search).get('token') || '';
+  return `${base.replace(/\\/+$/, '')}/api/products/${encodeURIComponent(runId)}/preview?token=${encodeURIComponent(token)}`;
 }
 
 function Failure({message, retry}: {message: string; retry?: () => void}) {
@@ -417,7 +424,7 @@ function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFil
               : '在新标签页打开产物预览页，页面顶部展示逐条 AC 状态横幅。'}
           onClick={() => window.open(productPreviewUrl(runId), '_blank', 'noopener')}
         >打开预览</button>}
-        {manifest && <button type="button" className="btn" style={styles.button} disabled={downloading || !acceptancePassed} title={!acceptancePassed ? manifest.acResults.length === 0 ? '当前产品没有定义 AC，不能确认 100% 验收通过。' : '逐条 AC 尚未达到 100% 通过，暂不能交付 ZIP。' : undefined} onClick={() => void download()}>{downloading ? '正在准备 ZIP…' : '下载 ZIP'}</button>}
+        {manifest && <button type="button" className="btn" style={styles.button} disabled={downloading} title="下载当前生成版本；AC 验收状态会保留在产品记录中，不作为 ZIP 下载门槛。" onClick={() => void download()}>{downloading ? '正在准备 ZIP…' : '下载 ZIP'}</button>}
         {onClose && <button type="button" className="btn" style={styles.button} onClick={onClose}>关闭</button>}
       </div>
     </header>
@@ -430,13 +437,13 @@ function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFil
             <span>{manifest.fileCount} 个文件 · {formatBytes(manifest.totalBytes)}</span>
             {manifest.workflowCode && <span>工作流：{manifest.workflowCode}</span>}
           </div>
-          {!acceptancePassed && <section
+          <section
             role="status"
             aria-live="polite"
             style={{...styles.box, display: 'grid', gap: 10, borderColor: 'var(--border-strong)', background: 'var(--bg-muted)'}}
           >
             <div style={{...styles.row, justifyContent: 'space-between'}}>
-              <strong>产品暂不可下载：需要先完成逐条 AC 验收</strong>
+              <strong>逐条 AC 验收状态</strong>
               <span style={{fontWeight: 700, color: 'var(--text-primary)'}}>
                 {manifest.acResults.length > 0
                   ? `已通过 ${manifest.acResults.filter(item => item.status === 'passed').length}/${manifest.acResults.length}`
@@ -445,25 +452,21 @@ function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFil
             </div>
             {manifest.acResults.length > 0
               ? <p style={styles.muted}>
-                  下载 ZIP 前，必须让全部 {manifest.acResults.length} 条验收标准逐条通过。
-                  当前失败 {manifest.acResults.filter(item => item.status === 'failed').length} 条，
-                  未核验 {manifest.acResults.filter(item => item.status === 'unverified').length} 条。
-                  可先打开预览检查产品，再进入「逐条 AC 验收结果」执行验收；未通过项可安排返工，修复后重新验收。
+                  {acceptancePassed
+                    ? `全部 ${manifest.acResults.length} 条 AC 已通过。`
+                    : `失败 ${manifest.acResults.filter(item => item.status === 'failed').length} 条，未核验 ${manifest.acResults.filter(item => item.status === 'unverified').length} 条。`}
+                  ZIP 下载不再受 AC 状态限制；下载的是当前已生成版本。未通过或未核验的 AC 仍会如实保留，请勿将其视为已验收产品。
                 </p>
               : <p style={styles.muted}>
-                  当前需求没有定义验收标准（AC），无法确认产品达到交付条件。
-                  请返回需求基线补充可观察、可执行的 AC，再重新生成产品。
+                  当前需求没有定义 AC。仍可下载当前生成版本，但该版本没有逐条验收记录。
                 </p>}
             {manifest.acResults.length > 0 && <button
               type="button"
               className="btn btn-primary"
               style={{...styles.button, justifySelf: 'start'}}
               onClick={() => setTab('acceptance')}
-            >前往逐条 AC 验收</button>}
-          </section>}
-          {acceptancePassed && <p role="status" style={{...styles.box, margin: 0, color: 'var(--green)'}}>
-            全部 {manifest.acResults.length} 条 AC 已逐条通过，可以下载 ZIP 并交付产品。
-          </p>}
+            >查看逐条 AC 验收结果</button>}
+          </section>
 
           <div style={{...styles.box, display: 'grid', gap: 10, background: 'var(--bg-muted)'}}>
             <div style={{...styles.row, justifyContent: 'space-between'}}>
