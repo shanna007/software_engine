@@ -153,7 +153,9 @@ async function run(): Promise<void> {
     assert.ok(missingEntryDiagnostic);
     assert.deepEqual(missingEntryDiagnostic.candidatePaths, ['src/index.ts'],
       'a missing HTML entry should report existing conventional bootstrap candidates instead of encouraging duplicate entry creation');
-    assert.equal(selectProjectRepairNode(nodes, formatProjectIntegrityDiagnostics(missingEntry))?.code, 'P2.UI');
+    assert.equal(selectProjectRepairNode(nodes,
+      formatProjectIntegrityDiagnostics(missingEntry.filter(item => item.category !== 'dependency_missing')))?.code, 'P2.UI',
+      'entry repair routing is tested independently from the separate package owner required by the missing react-dom dependency');
 
     writeFileSync(join(root, 'package.json'), '{ invalid json');
     assert.equal(inspectProjectStructure(root, goal)[0]?.category, 'manifest_invalid');
