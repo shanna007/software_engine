@@ -43,7 +43,8 @@ async function run(): Promise<void> {
     assert.ok(diagnostics.some(item => item.category === 'architecture_conflict' && item.path === 'src/main.tsx'),
       'a React/TSX entry without a ReactDOM mount must be rejected before the build gate');
 
-    const output = formatProjectIntegrityDiagnostics(diagnostics);
+    // Keep this single-owner assertion focused on UI-local structure. External dependency diagnostics require the separate package.json owner exercised below.
+    const output = formatProjectIntegrityDiagnostics(diagnostics.filter(item => item.category !== 'dependency_missing'));
     const nodes = [
       makeNode('P2.LOGIC', ['src/core/**']),
       makeNode('P2.UI', ['index.html', 'styles.css', 'src/**', 'src/main.tsx', 'src/App.tsx', 'src/App.css']),
