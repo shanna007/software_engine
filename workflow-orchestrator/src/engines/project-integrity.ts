@@ -34,7 +34,7 @@ function listSourceFiles(root: string, directory = ''): string[] {
     if (entry.isSymbolicLink() || ['node_modules', '.git', 'dist', 'coverage'].includes(entry.name)) continue;
     const rel = directory ? join(directory, entry.name) : entry.name;
     if (entry.isDirectory()) result.push(...listSourceFiles(root, rel));
-    else if (entry.isFile() && SOURCE_EXTENSIONS.includes(extname(entry.name))) result.push(rel.replace(/\/g, '/'));
+    else if (entry.isFile() && SOURCE_EXTENSIONS.includes(extname(entry.name))) result.push(rel.replace(/\\/g, '/'));
   }
   return result;
 }
@@ -47,7 +47,7 @@ function resolveLocalImport(root: string, importer: string, specifier: string): 
     ? aliasPath.slice(1)
     : aliasPath.startsWith('src/')
       ? aliasPath
-      : join(importer, '..', aliasPath).replace(/\/g, '/');
+      : join(importer, '..', aliasPath).replace(/\\/g, '/');
   const base = safeFile(root, normalized);
   if (!base) return null;
   const candidates = [base, ...RESOLVABLE_EXTENSIONS.map(ext => base + ext),
@@ -120,7 +120,7 @@ function inspectTypeScriptConfig(root: string, declared: ReadonlySet<string>, di
       if (ext.startsWith('.') || ext.startsWith('/')) {
         const base = resolve(absolute, '..', ext);
         const parent = [base, base + '.json', join(base, 'tsconfig.json')].find(p => existsSync(p) && lstatSync(p).isFile());
-        if (!parent) addDiagnostic(diagnostics, {category: 'config_invalid', path: relative(root, absolute).replace(/\/g, '/'),
+        if (!parent) addDiagnostic(diagnostics, {category: 'config_invalid', path: relative(root, absolute).replace(/\\/g, '/'),
           relatedPath: ext, message: 'tsconfig extends 本地配置不存在：' + ext});
         else parentOptions = visit(parent);
       } else { const pkg = packageName(ext); if (pkg) packageExtends.push(pkg); }
@@ -146,13 +146,13 @@ function inspectTypeScriptConfig(root: string, declared: ReadonlySet<string>, di
   }
   for (const item of typeRoots) for (const value of item.roots) {
     if (typeof value !== 'string') { addDiagnostic(diagnostics, {category: 'config_invalid',
-      path: relative(root, item.path).replace(/\/g, '/'), relatedPath: 'compilerOptions.typeRoots',
+      path: relative(root, item.path).replace(/\\/g, '/'), relatedPath: 'compilerOptions.typeRoots',
       message: 'compilerOptions.typeRoots 必须是字符串数组。'}); continue; }
     // node_modules type roots are populated by the later locked install; do not flag them before bootstrap.
-    if (value.split(/[\/]/).includes('node_modules')) continue;
+    if (value.split(/[\\/]/).includes('node_modules')) continue;
     const absolute = resolve(item.path, '..', value), rel = relative(resolve(root), absolute);
     if (rel === '..' || rel.startsWith('..' + sep) || !existsSync(absolute) || !lstatSync(absolute).isDirectory()) {
-      addDiagnostic(diagnostics, {category: 'config_invalid', path: relative(root, item.path).replace(/\/g, '/'),
+      addDiagnostic(diagnostics, {category: 'config_invalid', path: relative(root, item.path).replace(/\\/g, '/'),
         relatedPath: value, message: 'compilerOptions.typeRoots 路径不存在或超出工程目录：' + value});
     }
   }
@@ -336,9 +336,9 @@ export function inspectProjectStructure(
       }
       const source = readFileSync(sourcePath, 'utf8');
       const escapedName = contract.name;
-      const exportKind = contract.kind === 'type' ? '(?:interface|type|class)' : '(?:(?:async\s+)?function|const|let|var|class)';
-      const namedExport = new RegExp(`export\s+${exportKind}\s+${escapedName}\b`).test(source) ||
-        new RegExp(`export\s*\\{[^}]*\b${escapedName}\b[^}]*\\}`).test(source);
+      const exportKind = contract.kind === 'type' ? '(?:interface|type|class)' : '(?:(?:async\\s+)?function|const|let|var|class)';
+      const namedExport = new RegExp(`export\\s+${exportKind}\\s+${escapedName}\\b`).test(source) ||
+        new RegExp(`export\\s*\\{[^}]*\\b${escapedName}\\b[^}]*\\}`).test(source);
       if (!namedExport) addDiagnostic(diagnostics, {
         category: 'architecture_conflict', path: contract.sourceFile, relatedPath: contract.name,
         message: `接口 ${contract.id} 要求从 ${contract.sourceFile} 具名导出 ${contract.name}（${contract.kind}），但未发现对应导出。请统一 provider 实现与 consumer 导入名称，不要另造同义接口。`,
@@ -439,10 +439,9 @@ export function selectProjectRepairNodes(
   diagnosticOutput: string,
 ): GraphNode[] {
   const paths = new Set<string>();
-  // Each group represents one ownership obligation. A local import diagnostic,
-  // for example, requires both its importer and its resolved provider path to
-  // have owners. If any obligation is uncovered, do not partially retry: the
-  // remaining diagnostic would simply fail again after the known owner runs.
+  // Each group is one ownership obligation. A local import needs both its
+  // importer and resolved provider path to be owned. Never partially retry:
+  // every diagnostic must have an authorized Phase 2 owner first.
   const requiredPathGroups: string[][] = [];
   const addRequiredGroup = (items: readonly string[]) => {
     const normalized = [...new Set(items.filter(Boolean))];
@@ -461,11 +460,7 @@ export function selectProjectRepairNodes(
         };
         if (item.path) addRequiredGroup([item.path]);
         if (item.candidatePaths?.length) addRequiredGroup(item.candidatePaths);
-        if (item.category === 'dependency_missing') {
-          // Dependency declaration is a separate ownership obligation from
-          // the source importer; it must be assigned to a package-manifest owner.
-          addRequiredGroup(['package.json']);
-        }
+        if (item.category === 'dependency_missing') addRequiredGroup(['package.json']);
         if (item.relatedPath && (item.relatedPath.startsWith('.') || item.relatedPath.includes('/'))) {
           if (item.path && item.relatedPath.startsWith('.')) {
             const resolvedImport = normalize(join(dirname(item.path), item.relatedPath)).replaceAll('\\', '/');
@@ -510,11 +505,7 @@ export function selectProjectRepairNodes(
   const hasOwner = (group: readonly string[]) => candidates.some(node =>
     node.fileScope.some(scope => group.some(path => scopeMatches(scope, path))),
   );
-  if (requiredPathGroups.some(group => !hasOwner(group))) {
-    // A partial repair would leave at least one diagnostic unchanged and cause
-    // the same P2.INT failure again. Require an explicit Phase 2 file owner.
-    return [];
-  }
+  if (requiredPathGroups.some(group => !hasOwner(group))) return [];
 
   const scored = candidates.map(node => {
     const matching = node.fileScope.filter(scope => [...paths].some(path => scopeMatches(scope, path)));
