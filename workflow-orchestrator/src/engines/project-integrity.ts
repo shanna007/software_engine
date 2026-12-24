@@ -423,7 +423,7 @@ export function inspectProjectStructure(
         }
       }
     }
-    const importPattern = /(?:\\bimport\\s+(?:[^'";]*?\\s+from\\s*)?|\\bexport\\s+[^'";]*?\\s+from\\s*|\\bimport\\s*\\(|\\brequire\\s*\\()(['"])([^'"]+)\\1/g;
+    const importPattern = /(?:\bimport\s+(?:[^'";]*?\s+from\s*)?|\bexport\s+[^'";]*?\s+from\s*|\bimport\s*\(|\brequire\s*\()(['"])([^'"]+)\1/g;
     for (const match of source.matchAll(importPattern)) {
       const specifier = match[2] ?? '';
       if (specifier.startsWith('.') || specifier.startsWith('/') ||
