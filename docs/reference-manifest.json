@@ -529,7 +529,7 @@
       "reason": "覆盖 P7 模块规划、所有权和并发边界的回归验证。"
     },
     "workflow-orchestrator/verify/product-delivery.verify.ts": {
-      "sha256": "0f3daac53d2b2b2e5a6ef3fdeebfbe516e90dd25bb3676b7252a6a238fbcea1b",
+      "sha256": "00fbdf1bdd7090f9f17d9c7a6ea3cfc2c0e58232468526511e5fcd134d522575",
       "reason": "覆盖产品预览、AC 状态和无条件 ZIP 导出的交付回归验证。"
     },
     "workflow-orchestrator/verify/project-integrity.verify.ts": {
