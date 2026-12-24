@@ -1097,9 +1097,9 @@ export class WorkflowOrchestratorEngine {
             'P2.INT 检测到结构问题，但当前阶段没有任何已完成且文件范围匹配的 P2 编码责任任务。',
             '为避免重复执行相同预检，已停止自动回退/重试。',
             '请检查蓝图文件 owner 与 P2 fileScope；不得让普通业务模块越权修改 package.json、index.html 或其他未授权文件。',
-            `诊断：\\n${diagnosticOutput}`,
+            `诊断：\n${diagnosticOutput}`,
             `已保全恢复引用：${rewound.rescueRef}`,
-          ].join('\\n');
+          ].join('\n');
           this.finishNodeFailure(
             runId, run.workflowId, node, attemptId, startedAt, 1, reason, null,
           );
@@ -1516,7 +1516,7 @@ export class WorkflowOrchestratorEngine {
               '',
               '请先处理模型服务问题（例如充值、修正 API Key 或切换可用 Provider），确认服务恢复后选择“批准重新执行”。',
               '此恢复操作只重新执行当前节点，不回退已完成的上游节点，也不消耗项目返工次数。',
-            ].join('\\n'),
+            ].join('\n'),
           );
         }
       }
@@ -1703,7 +1703,7 @@ export class WorkflowOrchestratorEngine {
           currentPatch = null;
         }
       }
-      const currentFingerprint = createFailureFingerprint([failure, gateOutput ?? ''].join('\\n'));
+      const currentFingerprint = createFailureFingerprint([failure, gateOutput ?? ''].join('\n'));
       if (previousFailureFingerprint !== null && previousFailurePatch !== null &&
           currentPatch !== null && isNoOpFailureRetry(
             previousFailureFingerprint, currentFingerprint, previousFailurePatch, currentPatch,
@@ -1712,9 +1712,9 @@ export class WorkflowOrchestratorEngine {
           '检测到连续两轮门禁失败指纹完全相同，且 Git 工作区差异没有任何变化。',
           `失败指纹：${currentFingerprint}`,
           '已停止无效自动重试，避免重复消耗 Agent 轮次；请由人工检查失败日志并指定责任文件/Owner。',
-        ].join('\\n');
+        ].join('\n');
         this.waitForAgentGate(run, node, `${AGENT_RETRY_QUESTION}（无变更重复失败）：${node.code}`,
-          `${stopReason}\\n\\n${failure}`);
+          `${stopReason}\n\n${failure}`);
         return;
       }
       if (currentPatch !== null) {
