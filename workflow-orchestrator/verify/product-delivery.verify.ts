@@ -51,10 +51,8 @@ async function run(): Promise<void> {
     assert.equal(manifest.acResults[0]?.status, 'unverified',
       'an AC must not pass before its explicit AC verification has run');
     assert.equal(manifest.previewPath, 'dist/index.html', 'the production build entry should be preferred over the source HTML entry');
-    const snapshotPaths = manager.getTree('run-test').tree.flatMap(function flatten(nodes): string[] {
-      return nodes.flatMap(node => node.kind === 'file' ? [node.path] : flatten(node.children ?? []));
-    });
-    assert.ok(!snapshotPaths.some(path => path.startsWith('node_modules/') || path.startsWith('.git/')),
+    const snapshotRootNames = manager.getTree('run-test').tree.map(node => node.name);
+    assert.ok(!snapshotRootNames.includes('node_modules') && !snapshotRootNames.includes('.git'),
       'product snapshots and ZIP exports must exclude workspace dependencies and Git internals');
     const noAcGoalSpec = {...goalSpec, acceptanceCriteria: []} as unknown as GoalSpec;
     const noAcManifest = await manager.snapshotRunProduct({workflowId: 'wf-test', workflowTitle: '网页端番茄钟',
