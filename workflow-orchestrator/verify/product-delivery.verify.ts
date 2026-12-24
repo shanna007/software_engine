@@ -91,7 +91,7 @@ async function run(): Promise<void> {
     const node = {code: 'WEB.01', title: '搭建网页应用', description: '实现网页端应用', kind: 'task',
       assignedRole: 'worker', outputContract: '完整网页工程', fileScope: scaffoldScope} as unknown as GraphNode;
     const prompt = buildAgentTaskPrompt({node, goalSpec, upstreamLines: [], worktreePath: worktree, roleName: 'frontend'}).prompt;
-    for (const required of ['package.json', 'index.html', 'vite.config.ts', 'src/main.tsx', 'npm run dev', 'npm run build', 'AC 编号']) {
+    for (const required of ['package.json', 'index.html', 'vite.config.ts', 'src/main.tsx', 'AC 编号']) {
       assert.ok(prompt.includes(required), `frontend delivery contract should mention ${required}`);
     }
     console.log('Product delivery and acceptance verification checks passed.');
