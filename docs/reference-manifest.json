@@ -223,8 +223,8 @@
       "reason": "D 导出任务输入输出、依赖、验证、人工门禁和分批执行顺序；Mermaid 使用无冲突 ID 与转义标签。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7 Blueprint：增加显式 P1.SCAFFOLD 节点，按蓝图 required/create 文件范围执行，并在 P1.CKPT 前完成。；P7 产品工程蓝图增量：增加产品类型分层、显式模块接口/类型导出契约和全局命名规范；同步对应校验与回归测试。；P7 产品工程蓝图增量：增加产品类型分层、显式模块函数/类型/API接口契约和全局命名规范；同步对应校验与回归测试。；P7 分支复核登记：P7 多模块工程蓝图规划、模块所有权和根入口规划实现。；P7 分支复核登记：P7 多模块工程蓝图规划、模块所有权和根入口规划实现。"
     },
     "workflow-orchestrator/verify/planner-and-validator.verify.ts": {
-      "sha256": "b6b933cef1593229f26c4ffbeae59c9d4b8a529890e3388bad377a38722edb21",
-      "reason": "A/D 新增真实 PRD/PM JSON 导入保真、非法输入、纯文本与可落地方案导出回归；保留全部旧断言。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。校验中文内置示例与原版的模块分层、需求优先级及验收命令语义一致。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7 分支复核登记：覆盖规划器、蓝图和验证器既有功能的回归验证。；P7 分支复核登记：覆盖规划器、蓝图和验证器既有功能的回归验证。"
+      "reason": "A/D 新增真实 PRD/PM JSON 导入保真、非法输入、纯文本与可落地方案导出回归；保留全部旧断言。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。校验中文内置示例与原版的模块分层、需求优先级及验收命令语义一致。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7 分支复核登记：覆盖规划器、蓝图和验证器既有功能的回归验证。；P7 分支复核登记：覆盖规划器、蓝图和验证器既有功能的回归验证。",
+      "gitBlobSha": "7a544ce42ce3407a2d0da80cf29c20b1f423dca7"
     },
     "software-design/src/generator.ts": {
       "sha256": "18cc0b7a6cded4aa7369631ac7c5a72851799dfef90e5dad26496a8becf9e6a7",
@@ -391,8 +391,8 @@
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。"
     },
     "workflow-orchestrator/verify/orchestrator-and-sandbox.verify.ts": {
-      "sha256": "03e3894ad1461b230544eb4b2a3e89b05e6bdab76b51c69bf8b13c83c39eb682",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7.2：验证达到返工上限仍保留 rescue ref、恢复检查点和人工继续执行上下文。；P7.2：增加人工返工门禁提示精简回归测试，确保不暴露内部恢复引用和节点 ID。；P7 分支复核登记：覆盖既有编排器、沙箱和恢复行为的回归验证。；P7 分支复核登记：覆盖既有编排器、沙箱和恢复行为的回归验证。"
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7.2：验证达到返工上限仍保留 rescue ref、恢复检查点和人工继续执行上下文。；P7.2：增加人工返工门禁提示精简回归测试，确保不暴露内部恢复引用和节点 ID。；P7 分支复核登记：覆盖既有编排器、沙箱和恢复行为的回归验证。；P7 分支复核登记：覆盖既有编排器、沙箱和恢复行为的回归验证。",
+      "gitBlobSha": "fdbe500067a0c99bbf4de252986dbecfeb3678cd"
     },
     "software-design/src/design-schema.ts": {
       "sha256": "3b37c6ef349fc5af7fa5cc3c491dd6e3d3ad837b422abc76ff564f481bf7b5cd",
@@ -473,44 +473,44 @@
       "reason": "由现有 verify:gates 自动发现，使用 renderer JSX 配置运行真实页面组件渲染回归。"
     },
     "workflow-orchestrator/verify/native-api-deliverable.verify.ts": {
-      "sha256": "a1fe704d6833e2c556e8f62d379f4aa7fc9e2132f915c91bfc81d3f3c49ec2e2",
-      "reason": "覆盖 Agent 编码桥、真实交付和 AC 验收证据的回归验证。"
+      "reason": "覆盖 Agent 编码桥、真实交付和 AC 验收证据的回归验证。",
+      "gitBlobSha": "fe81509808088e0174a3ff4436a2af795b56c1e3"
     },
     "workflow-orchestrator/renderer/src/views/IndependentDebugView.tsx": {
       "sha256": "2e7d57c09927a95750d10d2e98273c84454ef25104ab09a5664b140d2fbd5b65",
       "reason": "用户明确要求独立第二部分视图；复用现有 API、TwinGraphCanvas 与工作流持久化。；补齐中文本地化展示。"
     },
     "workflow-orchestrator/renderer/src/components/ProductPanel.tsx": {
-      "sha256": "be1fd14e522d348698d605711b23d4e5beba82dfab423a200df72fb3470635ae",
-      "reason": "产品预览改用 Electron API bridge；ZIP 下载不再被 AC 状态阻断，并保留验收状态提示。"
+      "reason": "产品预览改用 Electron API bridge；ZIP 下载不再被 AC 状态阻断，并保留验收状态提示。",
+      "gitBlobSha": "2d0f0a4195f9097d8f2ee430becaff31e7693ced"
     },
     "workflow-orchestrator/src/adapters/agent-coder.ts": {
       "sha256": "62f6be97d5e40ec8f590fd5d203fe42aa7ba8eda5744bc4fccf87bffa6fcfd78",
       "reason": "真实编码执行桥：新增 headless 编码执行器、并发限制、超时取消和健康探测。"
     },
     "workflow-orchestrator/src/engines/agent-prompt.ts": {
-      "sha256": "c713fd8218b8264bd4599bb212f68d261fc74ed8e9832cd3e8aa1a8894ffbd26",
-      "reason": "强化产品工程交付契约、测试运行器一致性、浏览器交互验证和 file URL 运行说明。"
+      "reason": "强化产品工程交付契约、测试运行器一致性、浏览器交互验证和 file URL 运行说明。",
+      "gitBlobSha": "158586170f6533ea36c00c89a0c6bf0d50df7543"
     },
     "workflow-orchestrator/src/engines/product-manager.ts": {
-      "sha256": "0244289b95dc60d5fa2ecee1445b0411092762b2494089bd89a29c45d7e02312",
-      "reason": "产品快照、预览和 ZIP 导出实现；ZIP 导出与验收状态解耦。"
+      "reason": "产品快照、预览和 ZIP 导出实现；ZIP 导出与验收状态解耦。",
+      "gitBlobSha": "b2a729777a5a6db07e74429c9cd528b711992025"
     },
     "workflow-orchestrator/verify/agent-coder-bridge.verify.ts": {
-      "sha256": "8ba1af34625f7c7c2fbc64adb031d59f366dff087a6b953217690acc7c7c5961",
-      "reason": "覆盖 Agent 编码执行桥与 AC 验收流程的回归验证。"
+      "reason": "覆盖 Agent 编码执行桥与 AC 验收流程的回归验证。",
+      "gitBlobSha": "f30a208f9a272b64f5e9a53805177cf1156bfd44"
     },
     "workflow-orchestrator/src/engines/project-integrity.ts": {
-      "sha256": "9311066bffd9b518771b42db243feae78d7a48a7827d156af12a6fc369dd344d",
-      "reason": "P7 工程完整性诊断、入口/依赖/模块导入检查和精确责任人路由。"
+      "reason": "P7 工程完整性诊断、入口/依赖/模块导入检查和精确责任人路由。",
+      "gitBlobSha": "246d79b113c74569bd9c5307d5d9df7d8d15c6d2"
     },
     "workflow-orchestrator/src/engines/npm-peer-dependency-repair.ts": {
       "sha256": "bb97e255be2c975822a1a1567fec396f55ead53aaab038c2eb502c227a7ba617",
       "reason": "P7.1：JSONC tsconfig.types/extends/typeRoots 完整性预检；未声明类型依赖停止盲目重装；peer 自动修复禁止跨主版本升级。；P7：识别 npm peerOptional 冲突并明确提示升级声明冲突的依赖方，禁止错误降级 Vitest 等项目 peer 主依赖。"
     },
     "workflow-orchestrator/verify/project-integrity-blueprint.verify.ts": {
-      "sha256": "71ccb4ba75279313428b6531d7fd59ee149bc7b6b8565efa84abf99c45ca986c",
-      "reason": "覆盖 P7 蓝图完整性和工程诊断行为的回归验证。"
+      "reason": "覆盖 P7 蓝图完整性和工程诊断行为的回归验证。",
+      "gitBlobSha": "a141bf1f9f052bd52fab523e46bd154f5f4f2246"
     },
     "workflow-orchestrator/verify/npm-peer-dependency-repair.verify.ts": {
       "sha256": "598faff337c32be0e1f08d1a060d954deabb06276ba96d58ec9a8f6ea3c79d0f",
@@ -525,28 +525,28 @@
       "reason": "同步 P7 分支中已存在的本地实现与回归测试 SHA-256；仅登记内容校验，不改动功能逻辑。；P7 产品工程蓝图增量：增加产品类型分层、显式模块接口/类型导出契约和全局命名规范；同步对应校验与回归测试。；P7 产品工程蓝图增量：增加产品类型分层、显式模块函数/类型/API接口契约和全局命名规范；同步对应校验与回归测试。"
     },
     "workflow-orchestrator/verify/pm-blueprint.verify.ts": {
-      "sha256": "6e0ea12b996135a38270ed7d59977c54744226dbcc3ee14568c660bbbb5a941e",
-      "reason": "覆盖 P7 模块规划、所有权和并发边界的回归验证。"
+      "reason": "覆盖 P7 模块规划、所有权和并发边界的回归验证。",
+      "gitBlobSha": "f809d295b943adc7532a93108b3de33fc7dfe8bc"
     },
     "workflow-orchestrator/verify/product-delivery.verify.ts": {
-      "sha256": "a35a4d5c8355494dd01f7d500d2b678617afebe276418a98612a6dc6999bb756",
-      "reason": "覆盖产品预览、AC 状态和无条件 ZIP 导出的交付回归验证。"
+      "reason": "覆盖产品预览、AC 状态和无条件 ZIP 导出的交付回归验证。",
+      "gitBlobSha": "c2d4f4820575aaa30566b8eed7ac944aef66b6e1"
     },
     "workflow-orchestrator/verify/project-integrity.verify.ts": {
-      "sha256": "6a832e39cfe27a89d70d63b19b0fa32d18af7112a88a8e766246f1cd2f8d4817",
-      "reason": "覆盖 P7 工程结构诊断及责任人路由；隔离缺失依赖与入口修复断言。"
+      "reason": "覆盖 P7 工程结构诊断及责任人路由；隔离缺失依赖与入口修复断言。",
+      "gitBlobSha": "ce04efce6035389c362ad2c9f33deb9d662a0c0b"
     },
     "workflow-orchestrator/src/engines/acceptance-policy.ts": {
       "sha256": "a32efbe0889a885e63b5dfe6a85858d91ee283b18a2c817ed09fd480d62b4d21",
       "reason": "P7：集中定义 AC 专属验收命令解析策略，禁止复用模块级 gate 作为多条 AC 的通过证据。"
     },
     "workflow-orchestrator/src/engines/failure-fingerprint.ts": {
-      "sha256": "eb23f9b7ab36a962f35e93305c4e441425fc1ae0f164d7dafd4ec38ebf31e7b1",
-      "reason": "新增稳定失败指纹，识别无代码变化的重复失败并限制无效重试。"
+      "reason": "新增稳定失败指纹，识别无代码变化的重复失败并限制无效重试。",
+      "gitBlobSha": "1af1f3455e156dceedcab001ef47886c29c019ad"
     },
     "workflow-orchestrator/verify/failure-fingerprint.verify.ts": {
-      "sha256": "8d71b10891a16910b1fffceeffeabf12bda5cd96f27a111cf28226cb8fe51c2c",
-      "reason": "为失败指纹和重复失败停止条件增加独立回归验证。"
+      "reason": "为失败指纹和重复失败停止条件增加独立回归验证。",
+      "gitBlobSha": "b349c8bdbf49107ca2f4f5ca6799d32d5af26faf"
     }
   }
 }
