@@ -1042,8 +1042,16 @@ export function planCustomizableTwinGraph(input: {
   const engineeringBlueprint = goalSpec.engineeringBlueprint;
   const isWebProduct = Boolean(engineeringBlueprint &&
     ['static_web', 'lightweight_app', 'complex_web', 'fullstack_app'].includes(engineeringBlueprint.productType));
+  const isStaticNativeWeb = Boolean(engineeringBlueprint &&
+    ['static_web', 'lightweight_app'].includes(engineeringBlueprint.productType) &&
+    ['none', 'vanilla_html_css_js'].includes(engineeringBlueprint.architecture.frontendFramework) &&
+    engineeringBlueprint.architecture.backendFramework === 'none' &&
+    engineeringBlueprint.architecture.database === 'none' &&
+    engineeringBlueprint.architecture.buildTool === 'none' &&
+    engineeringBlueprint.architecture.packageManager === 'none');
   const requiresPackageManifest = Boolean(engineeringBlueprint &&
-    (engineeringBlueprint.architecture.packageManager !== 'none' ||
+    ((isWebProduct && !isStaticNativeWeb) ||
+      engineeringBlueprint.architecture.packageManager !== 'none' ||
       engineeringBlueprint.architecture.buildTool !== 'none'));
   const declaredRootFiles = engineeringBlueprint?.files
     .filter(file => file.required && isRootIntegrationFile(file.path))
