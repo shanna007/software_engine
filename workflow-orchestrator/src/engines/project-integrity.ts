@@ -307,6 +307,41 @@ export function inspectProjectStructure(
         }
       }
     }
+
+    if (staticNoBuild) {
+      const scriptSources = scriptTags.map(tag =>
+        /\bsrc\s*=\s*["']([^"']+)["']/i.exec(tag[1] ?? '')?.[1] ?? '',
+      ).filter(Boolean);
+      const typescriptEntry = scriptSources.find(src => /\.tsx?(?:$|[?#])/i.test(src));
+      if (typescriptEntry) {
+        addDiagnostic(diagnostics, {
+          category: 'architecture_conflict', path: 'index.html', relatedPath: typescriptEntry,
+          message: `当前蓝图没有构建工具，但 HTML 直接加载 TypeScript 入口 ${typescriptEntry}。浏览器不会编译 .ts/.tsx；请改为浏览器可执行的 JavaScript，或先经用户确认更新蓝图并配置构建工具。`,
+        });
+      }
+      const hasRunnableScript = scriptSources.length > 0 ||
+        /<script\b[^>]*>[\s\S]*?\S[\s\S]*?<\/script>/i.test(html);
+      if (!hasRunnableScript) {
+        addDiagnostic(diagnostics, {
+          category: 'entry_undefined', path: 'index.html',
+          message: '静态网页只有空挂载容器，没有任何外部或内联可执行脚本；产品页面无法产生交互。必须提供真实浏览器入口。',
+        });
+      }
+      const mount = /<(?:div|main|section)\b[^>]*\bid\s*=\s*["'](app|root)["'][^>]*>\s*<\/(?:div|main|section)>/i.exec(html);
+      if (mount && scriptSources.length > 0) {
+        const sourcePath = mount[1] ? scriptSources.find(src => !/\.tsx?(?:$|[?#])/i.test(src)) : undefined;
+        const normalized = sourcePath?.split(/[?#]/)[0]?.replace(/^\.\//, '').replace(/^\//, '');
+        const entryAbsolute = normalized ? safeFile(root, normalized) : null;
+        const entrySource = entryAbsolute && existsSync(entryAbsolute) && lstatSync(entryAbsolute).isFile()
+          ? readFileSync(entryAbsolute, 'utf8') : '';
+        if (entrySource && !/(?:getElementById|querySelector|querySelectorAll|createElement|innerHTML|insertAdjacentHTML|appendChild|replaceChildren|\.mount\s*\()/i.test(entrySource)) {
+          addDiagnostic(diagnostics, {
+            category: 'architecture_conflict', path: normalized ?? 'index.html', relatedPath: 'index.html',
+            message: '静态网页入口引用了空的 #app/#root 容器，但入口源码没有发现 DOM 查询、节点创建或挂载操作。请实现真实页面挂载，不能只交付空壳 HTML。',
+          });
+        }
+      }
+    }
   }
 
   if (blueprint) for (const file of blueprint.files) {
@@ -361,9 +396,34 @@ export function inspectProjectStructure(
       }
     }
   }
+  const hasNamedExport = (source: string, name: string): boolean => {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`export\\s+(?:(?:async\\s+)?function|const|let|var|class|interface|type)\\s+${escaped}\\b`).test(source) ||
+      new RegExp(`export\\s*\\{[^}]*\\b${escaped}\\b[^}]*\\}`).test(source);
+  };
   for (const file of files) {
     const source = readFileSync(join(root, file), 'utf8');
-    const importPattern = /(?:\bimport\s+(?:[^'";]*?\s+from\s*)?|\bexport\s+[^'";]*?\s+from\s*|\bimport\s*\(|\brequire\s*\()(['"])([^'"]+)\1/g;
+    const namedImportPattern = /\bimport\s+(?:type\s+)?\{([^}]+)\}\s+from\s+(['"])([^'"]+)\2/g;
+    for (const match of source.matchAll(namedImportPattern)) {
+      const specifier = match[3] ?? '';
+      if (!specifier.startsWith('.') && !specifier.startsWith('/') &&
+          !specifier.startsWith('@/') && !specifier.startsWith('~/')) continue;
+      const providerPath = resolveLocalImport(root, file, specifier);
+      if (!providerPath || !/\\.(?:ts|tsx|js|jsx|mjs|cjs)$/.test(providerPath)) continue;
+      const providerSource = readFileSync(providerPath, 'utf8');
+      for (const item of (match[1] ?? '').split(',')) {
+        const imported = item.trim().replace(/^type\\s+/, '').split(/\\s+as\\s+/i)[0]?.trim();
+        if (!imported || imported === 'type' || imported === '*') continue;
+        if (!hasNamedExport(providerSource, imported) && !/export\\s+\\*\\s+from/.test(providerSource)) {
+          addDiagnostic(diagnostics, {
+            category: 'architecture_conflict', path: file,
+            relatedPath: `${specifier}#${imported}`,
+            message: `模块 ${file} 从 ${specifier} 导入 ${imported}，但提供方没有该具名导出。请统一唯一接口契约，禁止导入未定义符号或创建平行状态机 API。`,
+          });
+        }
+      }
+    }
+    const importPattern = /(?:\\bimport\\s+(?:[^'";]*?\\s+from\\s*)?|\\bexport\\s+[^'";]*?\\s+from\\s*|\\bimport\\s*\\(|\\brequire\\s*\\()(['"])([^'"]+)\\1/g;
     for (const match of source.matchAll(importPattern)) {
       const specifier = match[2] ?? '';
       if (specifier.startsWith('.') || specifier.startsWith('/') ||

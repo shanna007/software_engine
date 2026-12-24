@@ -30,6 +30,30 @@ try {
   } as unknown as GoalSpec;
   const diagnostics = inspectProjectStructure(root, goal);
   assert.deepEqual(diagnostics, [], 'static HTML/CSS/JS must not require package.json, Vite or module scripts');
+  const noEntryRoot = join(root, 'empty-static');
+  mkdirSync(noEntryRoot, {recursive: true});
+  writeFileSync(join(noEntryRoot, 'index.html'), '<!doctype html><html><body><div id="app"></div><noscript>Enable JavaScript</noscript></body></html>');
+  const emptyStaticDiagnostics = inspectProjectStructure(noEntryRoot, goal);
+  assert.ok(emptyStaticDiagnostics.some(d => d.category === 'entry_undefined'),
+    'a static web product with an empty mount and no executable script must fail preflight');
+
+  const tsEntryRoot = join(root, 'typescript-static');
+  mkdirSync(join(tsEntryRoot, 'src'), {recursive: true});
+  writeFileSync(join(tsEntryRoot, 'index.html'), '<!doctype html><html><body><div id="app"></div><script type="module" src="./src/index.ts"></script></body></html>');
+  writeFileSync(join(tsEntryRoot, 'src/index.ts'), 'interface State { count: number }; document.getElementById("app");');
+  const tsEntryDiagnostics = inspectProjectStructure(tsEntryRoot, goal);
+  assert.ok(tsEntryDiagnostics.some(d => d.category === 'architecture_conflict' && d.relatedPath === './src/index.ts'),
+    'a no-build browser-native project must reject a TypeScript HTML entry');
+
+  const mismatchRoot = join(root, 'mismatched-module');
+  mkdirSync(join(mismatchRoot, 'js'), {recursive: true});
+  writeFileSync(join(mismatchRoot, 'index.html'), '<html><body><div id="app"></div><script type="module" src="./js/app.js"></script></body></html>');
+  writeFileSync(join(mismatchRoot, 'js/app.js'), "import { createInitialState } from './timer.js'; document.getElementById('app');");
+  writeFileSync(join(mismatchRoot, 'js/timer.js'), 'export function createPomodoroTimer() { return {}; }');
+  const mismatchDiagnostics = inspectProjectStructure(mismatchRoot, goal);
+  assert.ok(mismatchDiagnostics.some(d => d.category === 'architecture_conflict' && d.relatedPath === './timer.js#createInitialState'),
+    'a consumer importing an unexported provider symbol must fail preflight');
+
   const interfaceRoot = join(root, 'interface-project');
   mkdirSync(join(interfaceRoot, 'js'), {recursive: true});
   writeFileSync(join(interfaceRoot, 'index.html'), '<html><body></body></html>');

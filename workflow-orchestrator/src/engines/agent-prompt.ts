@@ -231,7 +231,11 @@ function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): st
     '每条 AC 必须对应至少一个真实测试用例，测试名称/标题中必须包含 AC 编号（例如 AC-01），不能只在代码注释中写 AC 编号；verifyCommand 的筛选表达式必须能匹配该测试名称。执行结果必须证明至少一个目标测试被发现并执行；零测试、零匹配或仅输出“成功”但没有目标断言的命令不得作为 AC 通过证据。',
     '每个本地 CSS/SCSS/Sass 导入都必须对应真实存在的文件（例如 src/main.tsx 中的 import \'./index.css\' 必须有 src/index.css）；缺失时创建有实际基础样式和设计 Token 的文件，若确实不需要该样式则删除对应 import。禁止留下悬空样式引用。',
     '修复 PROJECT_INTEGRITY 时必须逐条处理报告中的所有诊断，不得只修复第一条；跨文件问题要同时更新每个责任文件、依赖清单和锁文件，随后重新执行完整性检查、build 与 test。',
-    '网页交付必须验证真实交互而不只是静态渲染：至少覆盖主操作按钮、输入事件、状态变化、定时器启动/停止和页面初始化；交互型页面必须有 DOM/浏览器集成测试，真实触发 click/input 并断言页面状态变化，不能只测试脱离页面的业务状态机。若产品使用 type="module" 或模块 import，不得在 README 中声称双击 file:// 即可运行，必须提供 HTTP 静态服务器启动方式；若需求要求双击打开，则交付经典脚本或自包含 bundle，确保无需模块服务器也能执行。'
+    '网页交付必须验证真实交互而不只是静态渲染：至少覆盖主操作按钮、输入事件、状态变化、定时器启动/停止和页面初始化；交互型页面必须有 DOM/浏览器集成测试，真实触发 click/input 并断言页面状态变化，不能只测试脱离页面的业务状态机。若产品使用 type="module" 或模块 import，不得在 README 中声称双击 file:// 即可运行，必须提供 HTTP 静态服务器启动方式；若需求要求双击打开，则交付经典脚本或自包含 bundle，确保无需模块服务器也能执行。',
+    '浏览器原生 static_web/lightweight_app 若 buildTool=none，HTML 只能加载浏览器可执行的 .js/.mjs 脚本；严禁把 .ts/.tsx 直接写入 script src，也不得把 interface/type/as 等 TypeScript 语法写进浏览器原生 JS。若确需 TypeScript，必须先在确认蓝图中配置真实构建工具和编译入口，不能靠 README 要求浏览器自行编译。',
+    '网页入口不得只交付空的 #app/#root 容器：必须提供真实的页面结构或由入口脚本明确创建并挂载全部必要控件。入口、UI 选择器、按钮 ID、输入 ID、模块导入导出和状态枚举必须逐一与实现文件核对；所有具名 import 都必须在提供方真实导出，禁止从一个模块导入其不存在的 reducer/API。',
+    '状态机只能有一个权威实现与一套状态枚举；UI、adapter、timer 和测试必须导入同一状态常量与公开方法，不得分别维护 WAITING/AWAITING_NEXT/AWAITING_NEXT_ROUND 等同义状态，也不得通过 void 未定义标识符或死代码掩盖未实现分支。',
+    '完成编码后必须执行真实入口链验证：从 index.html 的 script src 出发逐级核对所有模块，执行项目指定 build/typecheck；浏览器原生 JS 至少执行 node --check，且启动 HTTP 静态服务器验证页面加载。若环境支持浏览器自动化，必须点击主操作并观察页面状态变化；若不支持，UI AC 标记 unverified，不得仅凭静态检查宣称通过。'
   ];
   if (isWeb && goalSpec.engineeringBlueprint) lines.push(
     '网页工程必须服从已确认蓝图中的产品类型与架构：static_web 使用 index.html + CSS + 原生 JS，默认无 package.json、无构建工具、无 React/Vue/TypeScript、无后端 API；lightweight_app 仅在依赖/组件复杂度确有需要时采用前端工程，默认优先浏览器本地存储；complex_web 使用 React/Vue 等完整前端工程，但后端仍默认为 none，除非需求明确需要远程服务；fullstack_app 才按需求采用前后端与数据库。不得仅因产品是网页就推导出 HTTP API。',
