@@ -81,6 +81,20 @@ async function run(): Promise<void> {
     assert.deepEqual(selectProjectRepairNodes(scaffoldOnlyOwners, missingRootFiles), [],
       'P1 scaffold ownership must not be mistaken for an authorized P2 repair task; unresolved root-file ownership must escalate instead of rerunning the gate');
 
+    const mixedStructureOwners = [
+      makeNode('P2.ROOT', ['package.json', 'index.html']),
+      makeNode('P2.CORE', ['src/core/**']),
+    ];
+    const mixedStructureDiagnostics = [
+      '[PROJECT_INTEGRITY] {"category":"manifest_missing","path":"package.json","message":"missing manifest"}',
+      '[PROJECT_INTEGRITY] {"category":"import_missing","path":"src/core/timer.js","relatedPath":"./core/timer","message":"missing local module"}',
+    ].join(String.fromCharCode(10));
+    assert.deepEqual(
+      selectProjectRepairNodes(mixedStructureOwners, mixedStructureDiagnostics).map(node => node.code).sort(),
+      ['P2.CORE', 'P2.ROOT'],
+      'a single P2.INT report must route the missing manifest to P2.ROOT and the broken local import to its src/core owner in the same repair iteration',
+    );
+
     const rootSetupOwners = [
       makeNode('P2.TEST.ROOT', ['**/*.setup.ts']),
       makeNode('P2.PKG.ROOT', ['package.json']),
