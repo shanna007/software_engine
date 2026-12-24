@@ -1031,8 +1031,9 @@ export function planCustomizableTwinGraph(input: {
   // bootstrap after all feature slices have been integrated, so P2.INT can route
   // missing package.json/index.html diagnostics without reopening P1 or borrowing
   // an unrelated feature module's file scope.
-  const rootIntegrationFiles = ['package.json', 'index.html', 'src/index.ts', 'src/main.ts', 'src/main.tsx']
-    .filter(path => scaffoldFiles.includes(path));
+  const rootIntegrationFiles = goalSpec.engineeringBlueprint?.files
+    .filter(file => file.required && ['package.json', 'index.html', 'src/index.ts', 'src/main.ts', 'src/main.tsx'].includes(file.path))
+    .map(file => file.path) ?? [];
   const rootIntegrationId = rootIntegrationFiles.length > 0 ? makeNodeId('p2root') : null;
   if (rootIntegrationId) {
     nodes.push({
