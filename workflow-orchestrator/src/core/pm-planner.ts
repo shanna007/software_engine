@@ -20,6 +20,14 @@ function makeNodeId(prefix: string): string {
   return `${prefix}-${randomUUID().slice(0, 8)}`;
 }
 
+const ROOT_INTEGRATION_PATHS = new Set([
+  'package.json', 'index.html', 'src/index.ts', 'src/main.ts', 'src/main.tsx',
+]);
+
+function isRootIntegrationFile(path: string): boolean {
+  return ROOT_INTEGRATION_PATHS.has(path);
+}
+
 function slugifyModule(value: string, fallbackIndex: number): string {
   const slug = value
     .toLowerCase()
@@ -121,7 +129,7 @@ export function buildStructuralPmSlices(input: {
   const usedScopes = new Set<string>();
   return plannedModules.map((mod, idx) => {
     const ownedBlueprintFiles = blueprint && mod.id
-      ? blueprint.files.filter(file => file.ownerModuleId === mod.id).map(file => file.path)
+      ? blueprint.files.filter(file => file.ownerModuleId === mod.id && !isRootIntegrationFile(file.path)).map(file => file.path)
       : [];
     const scope = blueprint
       ? ownedBlueprintFiles
@@ -1031,9 +1039,23 @@ export function planCustomizableTwinGraph(input: {
   // bootstrap after all feature slices have been integrated, so P2.INT can route
   // missing package.json/index.html diagnostics without reopening P1 or borrowing
   // an unrelated feature module's file scope.
-  const rootIntegrationFiles = goalSpec.engineeringBlueprint?.files
-    .filter(file => file.required && ['package.json', 'index.html', 'src/index.ts', 'src/main.ts', 'src/main.tsx'].includes(file.path))
+  const engineeringBlueprint = goalSpec.engineeringBlueprint;
+  const isWebProduct = Boolean(engineeringBlueprint &&
+    ['static_web', 'lightweight_app', 'complex_web', 'fullstack_app'].includes(engineeringBlueprint.productType));
+  const requiresPackageManifest = Boolean(engineeringBlueprint &&
+    (engineeringBlueprint.architecture.packageManager !== 'none' ||
+      engineeringBlueprint.architecture.buildTool !== 'none'));
+  const declaredRootFiles = engineeringBlueprint?.files
+    .filter(file => file.required && isRootIntegrationFile(file.path))
     .map(file => file.path) ?? [];
+  // Root infrastructure ownership is derived from the confirmed architecture,
+  // not left optional for an LLM-generated file list to omit. These files are
+  // excluded from feature slices above and owned only by P2.ROOT.
+  const rootIntegrationFiles = [...new Set([
+    ...declaredRootFiles,
+    ...(isWebProduct ? ['index.html'] : []),
+    ...(requiresPackageManifest ? ['package.json'] : []),
+  ])];
   const rootIntegrationId = rootIntegrationFiles.length > 0 ? makeNodeId('p2root') : null;
   if (rootIntegrationId) {
     nodes.push({
