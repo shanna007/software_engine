@@ -430,8 +430,9 @@ async function verifyExecutors(
       const detail = await terminalRun(runtime, workflow.workflow.id);
       assert.equal(detail.run.status, 'waiting_human');
       const attempts = coderAttempts(detail);
-      assert.equal(attempts.length, 3);
-      assert.deepEqual(attempts.map(a => a.attemptNumber), [1, 2, 3]);
+      assert.equal(attempts.length, 2,
+        'Identical failures with an unchanged worktree must stop before a third Agent attempt');
+      assert.deepEqual(attempts.map(a => a.attemptNumber), [1, 2]);
       assert.ok(attempts.every(a => a.status === 'failed' && a.exitCode !== 0));
       for (let index = 1; index < attempts.length; index++) {
         const previous = attempts[index - 1]!;
@@ -450,13 +451,14 @@ async function verifyExecutors(
       }
       const gate = detail.interventions.find(i => i.kind === 'human_gate' && i.status === 'open');
       assert.ok(gate);
-      assert.ok(gate.contextSnippet.includes(attempts[2]!.errorMessage));
+      assert.ok(gate.contextSnippet.includes(attempts[1]!.errorMessage));
+      assert.match(gate.contextSnippet, /失败指纹|工作区差异没有任何变化/);
       assert.equal(detail.nodes.find(n => n.kind === 'done')!.status, 'pending');
       await delay(150);
       const stillWaiting = await api<RunDetailSnapshot>(runtime, `/runs/${detail.run.id}`);
       assert.equal(stillWaiting.run.status, 'waiting_human', '三轮失败后不得自动放行');
-      assert.equal(coderAttempts(stillWaiting).length, 3);
-      console.log(`[PASS] agent-coder-bridge: ${mode} 三轮反馈后等待人工门禁`);
+      assert.equal(coderAttempts(stillWaiting).length, 2);
+      console.log(`[PASS] agent-coder-bridge: ${mode} 相同失败且无代码变化时停止重试并等待人工门禁`);
     });
   }
   await scenario({FIXTURE_FAIL_UNTIL: '2'}, async (runtime, workspaceId) => {
