@@ -30,6 +30,12 @@ try {
   } as unknown as GoalSpec;
   const diagnostics = inspectProjectStructure(root, goal);
   assert.deepEqual(diagnostics, [], 'static HTML/CSS/JS must not require package.json, Vite or module scripts');
+  const lightweightGoal = {
+    ...goal,
+    engineeringBlueprint: {...goal.engineeringBlueprint, productType:'lightweight_app'},
+  } as unknown as GoalSpec;
+  assert.deepEqual(inspectProjectStructure(root, lightweightGoal), [],
+    'browser-native lightweight apps must not be forced to add package.json or a bundler');
   const tokenGoal = {
     ...goal,
     engineeringBlueprint: {
@@ -101,12 +107,7 @@ try {
     'missing named type exports must fail the interface contract preflight');
 
 
-  const lightweightGoal = {
-    ...goal,
-    engineeringBlueprint: {...goal.engineeringBlueprint, productType:'lightweight_app'},
-  } as unknown as GoalSpec;
-  assert.deepEqual(inspectProjectStructure(root, lightweightGoal), [],
-    'browser-native lightweight apps must not be forced to add package.json or a bundler');
+
 
   const tsRoot = join(root, 'ts-project'); mkdirSync(tsRoot, {recursive: true});
   writeFileSync(join(tsRoot, 'index.html'), '<html><body></body></html>');

@@ -510,7 +510,7 @@
     },
     "workflow-orchestrator/verify/project-integrity-blueprint.verify.ts": {
       "reason": "覆盖 P7 蓝图完整性和工程诊断行为的回归验证。；P7 交付加固：拒绝无构建工具项目直接加载 TypeScript、空页面入口和不存在的具名模块导入，增加回归测试及入口/接口契约提示。",
-      "gitBlobSha": "a57e2eb08dad33996ae5b3aee792e5d3ec570953"
+      "gitBlobSha": "ffe30701e7534b889820dc9dca33851dfddc01bb"
     },
     "workflow-orchestrator/verify/npm-peer-dependency-repair.verify.ts": {
       "sha256": "598faff337c32be0e1f08d1a060d954deabb06276ba96d58ec9a8f6ea3c79d0f",
