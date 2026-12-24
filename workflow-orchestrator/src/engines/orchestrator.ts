@@ -539,8 +539,8 @@ export class WorkflowOrchestratorEngine {
       const allowedRootFiles = new Set(['package.json', 'index.html']);
       const rootFiles = new Set<string>();
       let unsupportedDiagnostic = false;
-      for (const line of diagnosticOutput.split('\\n')) {
-        const marker = line.match(/\\[PROJECT_INTEGRITY\\]\\s+(\\{.*\\})/);
+      for (const line of diagnosticOutput.split('\n')) {
+        const marker = line.match(/\[PROJECT_INTEGRITY\]\s+(\{.*\})/);
         if (!marker) continue;
         try {
           const diagnostic = JSON.parse(marker[1]!) as {category?: string; path?: string};
@@ -599,7 +599,7 @@ export class WorkflowOrchestratorEngine {
           attemptCount: 0, maxAttempts: 2, collapsed: false,
           positionX: existingRoot?.positionX ?? 64,
           positionY: checkpoint.positionY - 120, width: 248, height: 76,
-          outputSummary: `人工批准的根文件修复范围：${[...rootFiles].join(', ')}\\n${diagnosticOutput}`,
+          outputSummary: `人工批准的根文件修复范围：${[...rootFiles].join(', ')}\n${diagnosticOutput}`,
           restoreTargetCheckpointId: null, updatedAt: new Date().toISOString(),
         };
         const nextNodes = existingRoot
