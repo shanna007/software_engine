@@ -228,6 +228,7 @@ function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): st
     '必须提供 README.md，说明产品类型、实际技术栈、目录结构、运行/预览和验证方法；只有存在依赖管理或环境变量时才要求安装说明、.gitignore 与 .env.example。不得为纯静态网页虚构安装、构建或后端配置。',
     '提交前必须核对所有源码 import、CSS import、tsconfig compilerOptions.types、测试 setupFiles/setupFilesAfterEnv 与 package.json：每个外部包都必须声明在正确的 dependencies/devDependencies/peerDependencies 中；测试专用包（例如 @testing-library/jest-dom）应声明为 devDependency。package.json、现有锁文件（package-lock.json / pnpm-lock.yaml / yarn.lock）必须使用同一包管理器并保持一致；不得只补 import 或 tsconfig types 而遗漏依赖清单，也不得直接安装 latest。',
     '测试运行器、测试代码和 package.json scripts.test 必须使用同一套技术：若测试文件导入 node:test，test script 必须使用 node --test；若 test script 使用 vitest，测试必须从 vitest 导入 test/expect，不得混用 node:test 与 Vitest。AC verifyCommand 必须是项目真实可执行的命令，并使用当前测试运行器支持的筛选参数；不得用 Vitest 的 -t 参数调用 Node 原生测试，或反向混用。至少先运行完整 test script，再逐条运行 AC 命令，保存真实退出码与输出，只有退出码为 0 且目标断言确实被执行时才标记 passed。',
+    '每条 AC 必须对应至少一个真实测试用例，测试名称/标题中必须包含 AC 编号（例如 AC-01），不能只在代码注释中写 AC 编号；verifyCommand 的筛选表达式必须能匹配该测试名称。执行结果必须证明至少一个目标测试被发现并执行；零测试、零匹配或仅输出“成功”但没有目标断言的命令不得作为 AC 通过证据。',
     '每个本地 CSS/SCSS/Sass 导入都必须对应真实存在的文件（例如 src/main.tsx 中的 import \'./index.css\' 必须有 src/index.css）；缺失时创建有实际基础样式和设计 Token 的文件，若确实不需要该样式则删除对应 import。禁止留下悬空样式引用。',
     '修复 PROJECT_INTEGRITY 时必须逐条处理报告中的所有诊断，不得只修复第一条；跨文件问题要同时更新每个责任文件、依赖清单和锁文件，随后重新执行完整性检查、build 与 test。',
     '网页交付必须验证真实交互而不只是静态渲染：至少覆盖主操作按钮、输入事件、状态变化、定时器启动/停止和页面初始化；若产品使用 type="module" 或模块 import，不得在 README 中声称双击 file:// 即可运行，必须提供 HTTP 静态服务器启动方式；若需求要求双击打开，则交付经典脚本或自包含 bundle，确保无需模块服务器也能执行。'
