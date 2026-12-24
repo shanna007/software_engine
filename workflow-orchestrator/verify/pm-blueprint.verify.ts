@@ -50,7 +50,7 @@ const slices = buildStructuralPmSlices({goalSpec: goal, customization});
 assert.equal(slices.length, 3, 'worker concurrency cap must not merge confirmed design modules');
 assert.deepEqual(slices.map(s => s.moduleId), ['ui', 'timer', 'storage']);
 assert.deepEqual(slices.map(s => s.fileScope), [
-  ['index.html', 'css/style.css'], ['js/timer.js'], ['js/storage.js'],
+  ['css/style.css'], ['js/timer.js'], ['js/storage.js'],
 ]);
 assert.deepEqual(slices.map(s => s.requirementRefs), [['FR-01'], ['FR-02'], ['FR-03']]);
 assert.ok(slices.find(s => s.moduleId === 'timer')?.rationale.includes('timer-start'), 'provider task receives its explicit interface contract');
@@ -72,7 +72,7 @@ const phase2Join = graph.nodes.find(node => node.code === 'P2.JOIN');
 const phase2Checkpoint = graph.nodes.find(node => node.code === 'P2.CKPT');
 assert.ok(rootIntegrator, 'required root-level blueprint files must receive a dedicated Phase 2 integration owner');
 assert.deepEqual(rootIntegrator.fileScope, ['index.html'],
-  'P2.ROOT must own only required root files declared by the blueprint');
+  'P2.ROOT must exclusively own root files while feature slices own only their module files');
 assert.ok(graph.edges.some(edge => edge.sourceNodeId === phase2Join?.id && edge.targetNodeId === rootIntegrator.id),
   'root integration must run after all Phase 2 module and branch work has joined');
 assert.ok(graph.edges.some(edge => edge.sourceNodeId === rootIntegrator.id && edge.targetNodeId === phase2Checkpoint?.id),
@@ -80,7 +80,9 @@ assert.ok(graph.edges.some(edge => edge.sourceNodeId === rootIntegrator.id && ed
 
 const buildGoal = {...goal, engineeringBlueprint: {
   ...goal.engineeringBlueprint,
-  productType: 'react_web',
+  productType: 'complex_web',
+  architecture: {...goal.engineeringBlueprint!.architecture,
+    frontendFramework: 'react', buildTool: 'vite', packageManager: 'npm'},
   files: [...goal.engineeringBlueprint!.files,
     {path:'package.json', purpose:'package manifest', required:true, ownerModuleId:'root', action:'create'}],
 }} as unknown as GoalSpec;
@@ -91,6 +93,20 @@ const buildGraph = planCustomizableTwinGraph({
 assert.deepEqual(buildGraph.nodes.find(node => node.code === 'P2.ROOT')?.fileScope,
   ['index.html', 'package.json'],
   'P2.ROOT must own the blueprint-declared package manifest as well as the HTML entry');
+const implicitBuildGoal = {...buildGoal, engineeringBlueprint: {
+  ...buildGoal.engineeringBlueprint!,
+  files: buildGoal.engineeringBlueprint!.files.filter(file => !['index.html', 'package.json'].includes(file.path)),
+}} as unknown as GoalSpec;
+const implicitBuildGraph = planCustomizableTwinGraph({
+  scopeId: 'wf-p7-build-implicit', goalSpec: implicitBuildGoal, capabilities: [], healthProfiles: [],
+  permissionTier: 'supervised', verifyCommand: 'npm run build',
+});
+assert.deepEqual(implicitBuildGraph.nodes.find(node => node.code === 'P2.ROOT')?.fileScope,
+  ['index.html', 'package.json'],
+  'web architecture must synthesize explicit root ownership even when the LLM file list omits required infrastructure files');
+assert.ok(implicitBuildGraph.nodes.filter(node => node.code.startsWith('P2.T')).every(node =>
+  !node.fileScope.some(path => ['index.html', 'package.json'].includes(path))),
+  'feature module slices must never receive package.json or index.html ownership');
 assert.deepEqual(scaffold.fileScope, ['index.html', 'css/style.css', 'js/timer.js', 'js/storage.js'],
   'scaffold scope must contain only required files marked create in the blueprint');
 assert.ok(graph.edges.some(edge => edge.sourceNodeId === scaffold.id && edge.targetNodeId === scaffoldCheckpoint.id),
