@@ -482,7 +482,7 @@
     },
     "workflow-orchestrator/renderer/src/components/ProductPanel.tsx": {
       "reason": "产品预览 URL 使用统一 API 地址解析；AC 未通过时仍允许预览与 ZIP 下载，并明确显示验收状态。",
-      "gitBlobSha": "f4060a81db7979f9e4229f1ec4d20f01759c6316"
+      "gitBlobSha": "33275b223ef42a6e4e81ac92bf908fb2ffc8c084"
     },
     "workflow-orchestrator/src/adapters/agent-coder.ts": {
       "sha256": "62f6be97d5e40ec8f590fd5d203fe42aa7ba8eda5744bc4fccf87bffa6fcfd78",
@@ -530,7 +530,7 @@
     },
     "workflow-orchestrator/verify/product-delivery.verify.ts": {
       "reason": "覆盖预览 API 地址、Vitest/Node 原生测试命令推导、AC 安全筛选和无条件 ZIP 导出的回归验证。",
-      "gitBlobSha": "be060ddc4dc64150302918bcf31eaed0dd455330"
+      "gitBlobSha": "e63d904cbecf8403b85ab4fb6067e521ed78aea1"
     },
     "workflow-orchestrator/verify/project-integrity.verify.ts": {
       "reason": "覆盖 P7 工程结构诊断及责任人路由；隔离缺失依赖与入口修复断言。",
@@ -538,7 +538,7 @@
     },
     "workflow-orchestrator/src/engines/acceptance-policy.ts": {
       "reason": "AC 缺少独立命令时，按项目已声明测试运行器推导安全的测试名称筛选命令；零测试仍拒绝通过。",
-      "gitBlobSha": "89aa911e0725b12771f1ceafd3315373d81c0ab4"
+      "gitBlobSha": "d723f1e2d086b6ef724986872638f77b14c2e7aa"
     },
     "workflow-orchestrator/src/engines/failure-fingerprint.ts": {
       "reason": "新增稳定失败指纹，识别无代码变化的重复失败并限制无效重试。",
@@ -549,7 +549,7 @@
       "gitBlobSha": "b349c8bdbf49107ca2f4f5ca6799d32d5af26faf"
     },
     "workflow-orchestrator/src/shared/product-preview-url.ts": {
-      "gitBlobSha": "3e33bd99fc126738c93b786d290f4c6df3ca88d7",
+      "gitBlobSha": "6220866925759d9d9d2a74cc2449b6829f38bb8c",
       "reason": "抽取纯 TypeScript 产品预览 URL 构造函数，确保新标签页预览复用 API origin、启动查询参数和会话 token。"
     }
   }
