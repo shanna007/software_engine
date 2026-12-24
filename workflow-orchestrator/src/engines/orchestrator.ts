@@ -540,13 +540,13 @@ export class WorkflowOrchestratorEngine {
       let unsupportedDiagnostic = false;
       let diagnosticCount = 0;
       const safeProjectPath = (value: string): string | null => {
-        const normalized = normalize(value).replaceAll('\\\\', '/');
+        const normalized = normalize(value).replaceAll('\\', '/');
         if (!normalized || normalized.startsWith('/') || normalized === '..' || normalized.startsWith('../') ||
             normalized.split('/').some(part => part === '..')) return null;
-        return normalized.replace(/^\\.\\//, '');
+        return normalized.replace(/^\.\//, '');
       };
-      for (const line of diagnosticOutput.split('\\n')) {
-        const marker = line.match(/\\[PROJECT_INTEGRITY\\]\\s+(\\{.*\\})/);
+      for (const line of diagnosticOutput.split('\n')) {
+        const marker = line.match(/\[PROJECT_INTEGRITY\]\s+(\{.*\})/);
         if (!marker) continue;
         try {
           const diagnostic = JSON.parse(marker[1]!) as {category?: string; path?: string; relatedPath?: string};
