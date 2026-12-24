@@ -118,8 +118,8 @@ try {
   assert.deepEqual(selectProjectRepairNodes([ownerA, ownerB, integrator], multiFileDiagnostics).map(node => node.id), ['a', 'b'],
     'diagnostics for separately owned files must route only to their explicit owners');
   const unclassifiedDiagnostic = '[PROJECT_INTEGRITY] {"category":"config_invalid","path":"unknown-config.json","message":"unknown"}';
-  assert.deepEqual(selectProjectRepairNodes([ownerA, ownerB, integrator], unclassifiedDiagnostic).map(node => node.id), ['c'],
-    'an unmatched diagnostic must route to one integration owner, never every worker');
+  assert.deepEqual(selectProjectRepairNodes([ownerA, ownerB, integrator], unclassifiedDiagnostic), [],
+    'an unmatched diagnostic without explicit file-scope ownership must stop for escalation, not infer permission from an integration title');
 
 } finally {
   rmSync(root, {recursive: true, force: true});
