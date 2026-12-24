@@ -591,7 +591,7 @@ export class WorkflowOrchestratorEngine {
             outputContract: '修复后的根工程清单与 HTML 入口', fileScope: [...new Set([...(rootExisting?.fileScope ?? []), ...rootFiles])],
             gateCommand: null, branchCondition: null, status: 'pending', attemptCount: 0, maxAttempts: 2, collapsed: false,
             positionX: rootExisting?.positionX ?? 64, positionY: checkpoint.positionY - 120, width: 248, height: 76,
-            outputSummary: '人工批准的根文件修复范围：' + [...rootFiles].join(', ') + '\\n' + diagnosticOutput,
+            outputSummary: '人工批准的根文件修复范围：' + [...rootFiles].join(', ') + '\n' + diagnosticOutput,
             restoreTargetCheckpointId: null, updatedAt: now});
         }
         if (importFiles.size > 0) {
@@ -625,7 +625,7 @@ export class WorkflowOrchestratorEngine {
         this.store.recountRunProgress(run.id);
         this.store.appendAudit({workflowId: run.workflowId, runId: run.id, category: 'checkpoint', author: 'RecoveryController', title: '人工批准已转化为精确文件修复任务', detail: '已排入 ' + repairNodes.map(node => node.code + ': ' + node.fileScope.join(', ')).join('；') + '；根文件与普通源码使用不同责任任务，P2.CKPT/P2.INT 及后续验证重新排队。'});
       }
-    }    } else if (item.nodeId) {
+    } else if (item.nodeId) {
       if (action === 'approve' || action === 'override') {
         const coderGate = item.kind === 'human_gate' &&
           (item.question === AGENT_PREFLIGHT_QUESTION ||
