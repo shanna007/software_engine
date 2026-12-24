@@ -108,8 +108,8 @@ try {
   const repairNode = (id: string, code: string, title: string, role: string, fileScope: string[]) =>
     ({id, code, title, assignedRole: role, planningRationale: '', executorKind: 'agent-coder',
       status: 'succeeded', fileScope} as unknown as import('../src/shared/types.ts').GraphNode);
-  const ownerA = repairNode('a', 'P2.A', '前端模块', 'frontend', ['src/a.ts']);
-  const ownerB = repairNode('b', 'P2.B', '后端模块', 'backend', ['src/b.ts']);
+  const ownerA = repairNode('a', 'P2.A', '前端模块', 'frontend', ['src/a.ts', 'src/missing-a']);
+  const ownerB = repairNode('b', 'P2.B', '后端模块', 'backend', ['src/b.ts', 'src/missing-b']);
   const integrator = repairNode('c', 'P2.INTG', '项目集成', 'integrator', ['README.md']);
   const multiFileDiagnostics = [
     '[PROJECT_INTEGRITY] {"category":"import_missing","path":"src/a.ts","relatedPath":"./missing-a"}',
