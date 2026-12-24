@@ -128,7 +128,7 @@ function productPreviewUrl(runId: string): string {
       : 'http://127.0.0.1:4190');
   const token = bridge?.sessionToken || boot?.token ||
     new URLSearchParams(window.location.search).get('token') || '';
-  return `${base.replace(/\\/+$/, '')}/api/products/${encodeURIComponent(runId)}/preview?token=${encodeURIComponent(token)}`;
+  return `${base.replace(/\/+$/, '')}/api/products/${encodeURIComponent(runId)}/preview?token=${encodeURIComponent(token)}`;
 }
 
 function Failure({message, retry}: {message: string; retry?: () => void}) {
