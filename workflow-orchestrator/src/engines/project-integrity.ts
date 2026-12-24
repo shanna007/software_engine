@@ -439,68 +439,89 @@ export function selectProjectRepairNodes(
   diagnosticOutput: string,
 ): GraphNode[] {
   const paths = new Set<string>();
+  // Each group represents one ownership obligation. A local import diagnostic,
+  // for example, requires both its importer and its resolved provider path to
+  // have owners. If any obligation is uncovered, do not partially retry: the
+  // remaining diagnostic would simply fail again after the known owner runs.
+  const requiredPathGroups: string[][] = [];
+  const addRequiredGroup = (items: readonly string[]) => {
+    const normalized = [...new Set(items.filter(Boolean))];
+    if (normalized.length > 0) {
+      requiredPathGroups.push(normalized);
+      for (const item of normalized) paths.add(item);
+    }
+  };
+
   for (const line of diagnosticOutput.split('\n')) {
     const marker = line.match(/\[PROJECT_INTEGRITY\]\s+(\{.*\})/);
     if (marker) {
       try {
-        const item = JSON.parse(marker[1]!) as {category?: string; path?: string; relatedPath?: string; candidatePaths?: string[]};
-        if (item.path) paths.add(item.path);
-        for (const candidate of item.candidatePaths ?? []) paths.add(candidate);
+        const item = JSON.parse(marker[1]!) as {
+          category?: string; path?: string; relatedPath?: string; candidatePaths?: string[];
+        };
+        if (item.path) addRequiredGroup([item.path]);
+        if (item.candidatePaths?.length) addRequiredGroup(item.candidatePaths);
         if (item.category === 'dependency_missing') {
-          // The importer is not the only owner: the package manifest must be
-          // edited by its own module so the declared dependency can be added.
-          paths.add('package.json');
+          // Dependency declaration is a separate ownership obligation from
+          // the source importer; it must be assigned to a package-manifest owner.
+          addRequiredGroup(['package.json']);
         }
         if (item.relatedPath && (item.relatedPath.startsWith('.') || item.relatedPath.includes('/'))) {
-          paths.add(item.relatedPath);
           if (item.path && item.relatedPath.startsWith('.')) {
             const resolvedImport = normalize(join(dirname(item.path), item.relatedPath)).replaceAll('\\', '/');
-            paths.add(resolvedImport);
+            addRequiredGroup([resolvedImport]);
+          } else {
+            addRequiredGroup([item.relatedPath.replace(/^\\/+/, '')]);
           }
         }
       } catch { /* ignore malformed diagnostic lines */ }
     }
-    for (const match of line.matchAll(/(?:^|[\s("'\/])((?:src|app|pages|components|tests?|test|__tests__)\/[\w./-]+\.(?:tsx?|jsx?|css|scss|sass|html|json))(?::\d+(?::\d+)?|\()/gim)) {
-      paths.add(match[1]!);
+
+    for (const match of line.matchAll(/(?:^|[\\s("'\\/])((?:src|app|pages|components|tests?|test|__tests__)\\/[\\w./-]+\\.(?:tsx?|jsx?|css|scss|sass|html|json))(?::\\d+(?::\\d+)?|\\()/gim)) {
+      addRequiredGroup([match[1]!]);
     }
-    const diagnosticPath = /((?:src|app|pages|components|tests?|test|__tests__)\/[\w./-]+\.(?:tsx?|jsx?|css|scss|sass|html|json))(?::\d+(?::\d+)?|\()/i.exec(line)?.[1];
-    if (diagnosticPath) paths.add(diagnosticPath);
+    const diagnosticPath = /((?:src|app|pages|components|tests?|test|__tests__)\\/[\\w./-]+\\.(?:tsx?|jsx?|css|scss|sass|html|json))(?::\\d+(?::\\d+)?|\\()/i.exec(line)?.[1];
     if (diagnosticPath) {
       const missingModule = /Cannot find module ['"]([^'"]+)['"]/i.exec(line)?.[1];
-      const exportModule = /Module\s+['"](?:"([^"]+)"|'([^']+)')['"]\s+(?:has no exported member|declares\b)/i.exec(line);
+      const exportModule = /Module\\s+['"](?:"([^"]+)"|'([^']+)')['"]\\s+(?:has no exported member|declares\\b)/i.exec(line);
       const specifier = missingModule ?? exportModule?.[1] ?? exportModule?.[2];
-      if (specifier) addReferencedModulePaths(paths, diagnosticPath, specifier);
+      if (specifier) {
+        const referencedPaths = new Set<string>();
+        addReferencedModulePaths(referencedPaths, diagnosticPath, specifier);
+        addRequiredGroup([...referencedPaths]);
+      }
     }
-    const rootFile = /\b(index\.html|package\.json|tsconfig\.json|vite\.config\.[cm]?[jt]s|vitest\.config\.[cm]?[jt]s)(?::|\()/i.exec(line)?.[1];
-    if (rootFile) paths.add(rootFile);
+    const rootFile = /\\b(index\\.html|package\\.json|tsconfig\\.json|vite\\.config\\.[cm]?[jt]s|vitest\\.config\\.[cm]?[jt]s)(?::|\\()/i.exec(line)?.[1];
+    if (rootFile) addRequiredGroup([rootFile]);
     const viteImport = /Failed to resolve import ["']([^"']+)["'] from ["']([^"']+)["']/i.exec(line);
-    if (viteImport?.[2]) paths.add(viteImport[2]);
+    if (viteImport?.[2]) {
+      addRequiredGroup([viteImport[2]]);
+      if (viteImport[1]?.startsWith('.')) {
+        addRequiredGroup([normalize(join(dirname(viteImport[2]), viteImport[1])).replaceAll('\\', '/')]);
+      }
+    }
   }
+
   const candidates = nodes.filter(node =>
     node.code.startsWith('P2.') &&
     (node.executorKind === 'agent' || node.executorKind === 'agent-coder') &&
     node.status === 'succeeded' && node.fileScope.length > 0,
   );
+  const hasOwner = (group: readonly string[]) => candidates.some(node =>
+    node.fileScope.some(scope => group.some(path => scopeMatches(scope, path))),
+  );
+  if (requiredPathGroups.some(group => !hasOwner(group))) {
+    // A partial repair would leave at least one diagnostic unchanged and cause
+    // the same P2.INT failure again. Require an explicit Phase 2 file owner.
+    return [];
+  }
+
   const scored = candidates.map(node => {
     const matching = node.fileScope.filter(scope => [...paths].some(path => scopeMatches(scope, path)));
     return {node, score: matching.reduce((best, scope) => Math.max(best, scope.length), 0)};
   }).filter(item => item.score > 0).sort((a, b) => b.score - a.score);
-  if (scored.length > 0) {
-    // Only explicitly matched owners are fanned out. Blueprint validation is
-    // responsible for unique ownership; de-duplicate nodes defensively.
-    return [...new Map(scored.map(item => [item.node.id, item.node])).values()];
-  }
-  const fallback = candidates.filter(node => node.fileScope.some(scope =>
-    ['package.json', 'index.html', 'src/main.ts', 'src/main.tsx'].includes(scope)));
-  if (fallback.length > 0) return [fallback[0]!];
-  const integration = candidates.filter(node => /integrat|scaffold|脚手架|集成/i.test(
-    [node.title, node.assignedRole, node.planningRationale].join(' ')));
-  // Never broadcast an unclassified diagnostic to every Phase 2 worker. A
-  // single integration owner is the safe fallback; no match means the caller
-  // must retain the gate failure/escalate rather than create a repair storm.
-  return integration.length > 0 ? [integration[0]!] : [];
+  return [...new Map(scored.map(item => [item.node.id, item.node])).values()];
 }
-
 /** Backward-compatible single-owner selector for callers that need one node. */
 export function selectProjectRepairNode(
   nodes: readonly GraphNode[], diagnosticOutput: string,
