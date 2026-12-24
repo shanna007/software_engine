@@ -461,7 +461,7 @@ export function selectProjectRepairNodes(
         if (item.path) addRequiredGroup([item.path]);
         if (item.candidatePaths?.length) addRequiredGroup(item.candidatePaths);
         if (item.category === 'dependency_missing') addRequiredGroup(['package.json']);
-        if (item.relatedPath && (item.relatedPath.startsWith('.') || item.relatedPath.includes('/'))) {
+        if (item.relatedPath && (item.relatedPath.startsWith('.') || item.relatedPath.startsWith('/') || item.relatedPath.startsWith('@/') || item.relatedPath.startsWith('~/'))) {
           if (item.path && item.relatedPath.startsWith('.')) {
             const resolvedImport = normalize(join(dirname(item.path), item.relatedPath)).replaceAll('\\', '/');
             addRequiredGroup([resolvedImport]);
