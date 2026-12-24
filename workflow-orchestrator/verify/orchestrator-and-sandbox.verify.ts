@@ -287,12 +287,13 @@ async function run(): Promise<void> {
     }));
     writeFileSync(join(npmProject, 'package-lock.json'), JSON.stringify({name: 'npm-gate-project', version: '1.0.0', lockfileVersion: 3, packages: {}}));
     const npmCommands: string[] = [];
+    let bootstrapCiAttempts = 0;
     const bootstrapRunner = {
       resolveExecutable: () => 'npm',
       run: async () => {throw new Error('unused');},
       runCommandString: async (commandLine: string) => {
         npmCommands.push(commandLine);
-        if (commandLine === 'npm ci --include=dev --no-audit --no-fund') {
+        if (commandLine === 'npm ci --include=dev --no-audit --no-fund' && ++bootstrapCiAttempts === 1) {
           return {
             exitCode: 1,
             stdout: '',
@@ -324,8 +325,9 @@ async function run(): Promise<void> {
     assert.deepEqual(npmCommands, [
       'npm ci --include=dev --no-audit --no-fund',
       'npm install --include=dev --no-audit --no-fund',
+      'npm ci --include=dev --no-audit --no-fund',
       'npm run build && npm test',
-    ], 'An npm EUSAGE lockfile-sync failure must recover with npm install before running the gate');
+    ], 'An npm EUSAGE lockfile-sync failure must update the lockfile, prove clean npm ci, then run the gate');
     assert.ok(npmGateResult.output?.includes('检测到 package.json 与 package-lock.json 不同步'),
       'The gate output must explain why npm install fallback was used');
 
@@ -343,6 +345,7 @@ async function run(): Promise<void> {
       name: 'npm-repair-project', version: '1.0.0', lockfileVersion: 3, packages: {},
     }));
     const repairCommands: string[] = [];
+    let repairCiAttempts = 0;
     const repairRunner = {
       resolveExecutable: () => 'npm',
       run: async () => {throw new Error('unused');},
@@ -357,7 +360,7 @@ async function run(): Promise<void> {
             durationMs: 5,
           };
         }
-        if (commandLine === 'npm ci --include=dev --no-audit --no-fund') {
+        if (commandLine === 'npm ci --include=dev --no-audit --no-fund' && ++repairCiAttempts === 1) {
           return {
             exitCode: 1,
             stdout: '',
@@ -380,12 +383,13 @@ async function run(): Promise<void> {
       'npm run build && npm test',
       'npm ci --include=dev --no-audit --no-fund',
       'npm install --include=dev --no-audit --no-fund',
+      'npm ci --include=dev --no-audit --no-fund',
       'npm run build && npm test',
-    ], 'The TS2688 repair path must fall back from npm ci to npm install for EUSAGE');
+    ], 'The TS2688 repair path must restore the lockfile, prove clean npm ci, then rerun the gate');
     assert.ok(repairResult.output?.includes('缺失依赖修复已降级执行 npm install'));
 
-    // An integrity mismatch from a configured mirror must clean npm's cache,
-    // then retry against the official registry without trusting the stale lockfile.
+    // Integrity failures are environmental/package-source failures. Never bypass
+    // lockfile integrity by clearing caches, changing registries, or disabling the lockfile.
     const integrityProject = join(tempRoot, 'npm-integrity-project');
     mkdirSync(join(integrityProject, 'src'), {recursive: true});
     mkdirSync(join(integrityProject, 'node_modules'), {recursive: true});
@@ -439,17 +443,15 @@ async function run(): Promise<void> {
       worktreePath: integrityProject,
       verifyCommand: 'npm run build && npm test',
     } as WorkflowRunRecord, {gateCommand: null});
-    assert.equal(integrityResult.passed, true);
+    assert.equal(integrityResult.passed, false,
+      'An EINTEGRITY failure must remain failed rather than bypass package integrity checks');
     assert.deepEqual(integrityCommands, [
       'npm run build && npm test',
       'npm ci --include=dev --no-audit --no-fund',
       'npm install --include=dev --no-audit --no-fund',
-      'npm cache clean --force',
-      'npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --include=dev --no-audit --no-fund',
-      'npm run build && npm test',
-    ], 'An npm EINTEGRITY failure must retry using a clean cache and the official registry');
-    assert.ok(integrityResult.output?.includes('npm 包完整性校验失败'));
-    assert.ok(integrityResult.output?.includes('registry.npmjs.org'));
+    ], 'An npm EINTEGRITY failure must stop without cache clearing, registry switching, or lockfile bypass');
+    assert.ok(integrityResult.errorMessage.includes('前置依赖安装失败') ||
+      integrityResult.errorMessage.includes('缺失依赖修复失败'));
 
     // TypeScript export and malformed tsconfig failures must surface actionable diagnostics.
     const tsDiagnosticProject = join(tempRoot, 'npm-ts-diagnostic-project');
