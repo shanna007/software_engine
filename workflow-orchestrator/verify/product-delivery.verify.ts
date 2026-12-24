@@ -3,7 +3,7 @@ import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {ProductManager} from '../src/engines/product-manager.ts';
-import {resolveAcceptanceVerificationCommand} from '../src/engines/acceptance-policy.ts';
+import {hasNoTestExecutionEvidence, resolveAcceptanceVerificationCommand} from '../src/engines/acceptance-policy.ts';
 import {buildAgentTaskPrompt} from '../src/engines/agent-prompt.ts';
 import {ensureProjectScaffoldScopes, projectVerificationCommand} from '../src/engines/planner.ts';
 import type {GoalSpec, GraphNode} from '../src/shared/types.ts';
@@ -14,6 +14,12 @@ async function run(): Promise<void> {
     'blank AC verification commands must remain unverified');
   assert.equal(resolveAcceptanceVerificationCommand({}), null,
     'a linked module gate must never be substituted for a missing AC-owned command');
+  assert.equal(hasNoTestExecutionEvidence('# tests 0\n# pass 0'), true,
+    'a zero-test Node TAP run must not count as a passed AC');
+  assert.equal(hasNoTestExecutionEvidence('No test files found'), true,
+    'a test runner that discovers no files must not count as a passed AC');
+  assert.equal(hasNoTestExecutionEvidence('# tests 14\n# pass 14'), false,
+    'a test run with executed cases may be evaluated by its real exit code');
   const root = mkdtempSync(join(tmpdir(), 'product-delivery-verify-'));
   try {
     const worktree = join(root, 'workspace');
