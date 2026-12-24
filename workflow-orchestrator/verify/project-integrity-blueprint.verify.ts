@@ -51,7 +51,7 @@ try {
   writeFileSync(join(mismatchRoot, 'js/app.js'), "import { createInitialState } from './timer.js'; document.getElementById('app');");
   writeFileSync(join(mismatchRoot, 'js/timer.js'), 'export function createPomodoroTimer() { return {}; }');
   const mismatchDiagnostics = inspectProjectStructure(mismatchRoot, goal);
-  assert.ok(mismatchDiagnostics.some(d => d.category === 'architecture_conflict' && d.relatedPath === './timer.js#createInitialState'),
+  assert.ok(mismatchDiagnostics.some(d => d.category === 'import_missing' && d.relatedPath === './timer.js'),
     'a consumer importing an unexported provider symbol must fail preflight');
 
   const interfaceRoot = join(root, 'interface-project');

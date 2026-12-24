@@ -409,15 +409,15 @@ export function inspectProjectStructure(
       if (!specifier.startsWith('.') && !specifier.startsWith('/') &&
           !specifier.startsWith('@/') && !specifier.startsWith('~/')) continue;
       const providerPath = resolveLocalImport(root, file, specifier);
-      if (!providerPath || !/\\.(?:ts|tsx|js|jsx|mjs|cjs)$/.test(providerPath)) continue;
+      if (!providerPath || !/\.(?:ts|tsx|js|jsx|mjs|cjs)$/.test(providerPath)) continue;
       const providerSource = readFileSync(providerPath, 'utf8');
       for (const item of (match[1] ?? '').split(',')) {
-        const imported = item.trim().replace(/^type\\s+/, '').split(/\\s+as\\s+/i)[0]?.trim();
+        const imported = item.trim().replace(/^type\s+/, '').split(/\s+as\s+/i)[0]?.trim();
         if (!imported || imported === 'type' || imported === '*') continue;
-        if (!hasNamedExport(providerSource, imported) && !/export\\s+\\*\\s+from/.test(providerSource)) {
+        if (!hasNamedExport(providerSource, imported) && !/export\s+\*\s+from/.test(providerSource)) {
           addDiagnostic(diagnostics, {
-            category: 'architecture_conflict', path: file,
-            relatedPath: `${specifier}#${imported}`,
+            category: 'import_missing', path: file,
+            relatedPath: specifier,
             message: `模块 ${file} 从 ${specifier} 导入 ${imported}，但提供方没有该具名导出。请统一唯一接口契约，禁止导入未定义符号或创建平行状态机 API。`,
           });
         }
