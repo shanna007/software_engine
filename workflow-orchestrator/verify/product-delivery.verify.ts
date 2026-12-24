@@ -21,6 +21,10 @@ async function run(): Promise<void> {
     const {mkdirSync} = await import('node:fs');
     mkdirSync(worktree, {recursive: true});
     writeFileSync(join(worktree, 'index.html'), '<!doctype html><html><body><div id="root"></div></body></html>');
+    mkdirSync(join(worktree, 'node_modules', 'fixture-package'), {recursive: true});
+    writeFileSync(join(worktree, 'node_modules', 'fixture-package', 'index.js'), 'throw new Error("must not ship node_modules");');
+    mkdirSync(join(worktree, '.git'), {recursive: true});
+    writeFileSync(join(worktree, '.git', 'config'), '[core]\\nrepositoryformatversion = 0\\n');
     mkdirSync(join(worktree, 'dist', 'assets'), {recursive: true});
     writeFileSync(join(worktree, 'dist', 'index.html'),
       '<!doctype html><html><head><link rel="stylesheet" href="/assets/app.css"></head><body><div id="root"></div><script type="module" src="/assets/app.js"></script></body></html>');
@@ -47,6 +51,11 @@ async function run(): Promise<void> {
     assert.equal(manifest.acResults[0]?.status, 'unverified',
       'an AC must not pass before its explicit AC verification has run');
     assert.equal(manifest.previewPath, 'dist/index.html', 'the production build entry should be preferred over the source HTML entry');
+    const snapshotPaths = manager.getTree('run-test').tree.flatMap(function flatten(nodes): string[] {
+      return nodes.flatMap(node => node.kind === 'file' ? [node.path] : flatten(node.children ?? []));
+    });
+    assert.ok(!snapshotPaths.some(path => path.startsWith('node_modules/') || path.startsWith('.git/')),
+      'product snapshots and ZIP exports must exclude workspace dependencies and Git internals');
     const noAcGoalSpec = {...goalSpec, acceptanceCriteria: []} as unknown as GoalSpec;
     const noAcManifest = await manager.snapshotRunProduct({workflowId: 'wf-test', workflowTitle: '网页端番茄钟',
       runId: 'run-no-ac', versionNumber: 1, worktreePath: worktree, nodes: [], attempts: [], goalSpec: noAcGoalSpec});
