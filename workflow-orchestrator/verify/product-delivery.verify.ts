@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {ProductManager} from '../src/engines/product-manager.ts';
 import {hasNoTestExecutionEvidence, resolveAcceptanceVerificationCommand} from '../src/engines/acceptance-policy.ts';
 import {buildAgentTaskPrompt} from '../src/engines/agent-prompt.ts';
-import {buildProductPreviewUrl} from '../renderer/src/utils/product-preview-url.ts';
+import {buildProductPreviewUrl} from '../src/shared/product-preview-url.ts';
 import {ensureProjectScaffoldScopes, projectVerificationCommand} from '../src/engines/planner.ts';
 import type {GoalSpec, GraphNode} from '../src/shared/types.ts';
 

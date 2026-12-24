@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
-import {buildProductPreviewUrl} from '../utils/product-preview-url';
+import {buildProductPreviewUrl} from '../../../src/shared/product-preview-url';
 
 export interface ProductPanelTaskSummary {
   nodeId: string;
