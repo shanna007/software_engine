@@ -70,6 +70,17 @@ async function run(): Promise<void> {
       ['P2.CSS', 'P2.PKG', 'P2.TEST', 'P2.UI'],
       'one integrity report must route importers, missing local files, and the package manifest to all responsible owners in one repair iteration');
 
+    const scaffoldOnlyOwners = [
+      makeNode('P1.SCAFFOLD', ['package.json', 'index.html']),
+      makeNode('P2.UI', ['src/**']),
+    ];
+    const missingRootFiles = [
+      '[PROJECT_INTEGRITY] {"category":"manifest_missing","path":"package.json","message":"missing manifest"}',
+      '[PROJECT_INTEGRITY] {"category":"entry_undefined","path":"index.html","message":"module entry has no src"}',
+    ].join(String.fromCharCode(10));
+    assert.deepEqual(selectProjectRepairNodes(scaffoldOnlyOwners, missingRootFiles), [],
+      'P1 scaffold ownership must not be mistaken for an authorized P2 repair task; unresolved root-file ownership must escalate instead of rerunning the gate');
+
     const rootSetupOwners = [
       makeNode('P2.TEST.ROOT', ['**/*.setup.ts']),
       makeNode('P2.PKG.ROOT', ['package.json']),
