@@ -3,10 +3,10 @@ import {createFailureFingerprint, isNoOpFailureRetry} from '../src/engines/failu
 
 const first = [
   'src/core/controller.ts(11,45): error TS2305: Module "../shared/contract" has no exported member \'StartResult\'.',
-  'src/api/timer.ts(32,8): error TS5097: An import path can only end with a '.ts' extension.',
+  `src/api/timer.ts(32,8): error TS5097: An import path can only end with a '.ts' extension.`,
 ].join('\\n');
 const reorderedAndShifted = [
-  'src/api/timer.ts(48,8): error TS5097: An import path can only end with a '.ts' extension.',
+  `src/api/timer.ts(48,8): error TS5097: An import path can only end with a '.ts' extension.`,
   'src/core/controller.ts(19,45): error TS2305: Module "../shared/contract" has no exported member \'StartResult\'.',
 ].join('\\n');
 
