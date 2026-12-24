@@ -27,7 +27,7 @@ async function run(): Promise<void> {
     writeFileSync(join(worktree, 'dist', 'assets', 'app.js'), 'document.body.dataset.previewLoaded = "true"; import("/assets/lazy.js");');
     writeFileSync(join(worktree, 'dist', 'assets', 'app.css'), 'body { color: #123456; background-image: url(/assets/font.woff2); }');
     writeFileSync(join(worktree, 'package.json'), JSON.stringify({scripts: {dev: 'vite', build: 'tsc -b && vite build', test: 'vitest run'}}));
-    const goalSpec = {title: '网页端番茄钟', goal: '构建一个可运行的浏览器端番茄钟', rawMarkdown: '# 已确认需求\n\n实现基础番茄钟。',
+    const goalSpec = {title: 'React 网页端番茄钟', goal: '使用 React、Vite 和 TypeScript 构建一个可运行的浏览器端番茄钟', rawMarkdown: '# 已确认需求\n\n使用 React + Vite + TypeScript 实现基础番茄钟。',
       constraints: [], acceptanceCriteria: [{id: 'AC-01', code: 'AC-01', label: '番茄钟可以启动',
         verifyCommand: 'npm test -- -t AC-01', verified: false}], requirements: []} as unknown as GoalSpec;
     assert.equal(projectVerificationCommand(goalSpec, 'echo Verification gate passed'), 'echo Verification gate passed',
