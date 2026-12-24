@@ -55,6 +55,5 @@ export function resolveAcceptanceVerificationCommand(
  * A zero exit code alone is not sufficient evidence for an AC.
  */
 export function hasNoTestExecutionEvidence(output: string): boolean {
-  const text = output.toLowerCase();
   return /#\s*tests\s+0\b|no\s+test\s+files?\s+found|no\s+tests?\s+(?:found|matched|executed)|0\s+tests?\s+(?:passed|executed|matched)|tests?\s*:\s*0\s+(?:passed|total)/i.test(output);
 }

@@ -19,5 +19,7 @@ export function buildProductPreviewUrl(
     options.rendererOrigin ||
     'http://127.0.0.1:4190';
   const token = options.sessionToken || params.get('token') || '';
-  return `${base.replace(/\\/+$/, '')}/api/products/${encodeURIComponent(runId)}/preview?token=${encodeURIComponent(token)}`;
+  let normalizedBase = base;
+  while (normalizedBase.endsWith('/')) normalizedBase = normalizedBase.slice(0, -1);
+  return `${normalizedBase}/api/products/${encodeURIComponent(runId)}/preview?token=${encodeURIComponent(token)}`;
 }
