@@ -30,8 +30,8 @@ async function run(): Promise<void> {
     const goalSpec = {title: '网页端番茄钟', goal: '构建一个可运行的浏览器端番茄钟', rawMarkdown: '# 已确认需求\n\n实现基础番茄钟。',
       constraints: [], acceptanceCriteria: [{id: 'AC-01', code: 'AC-01', label: '番茄钟可以启动',
         verifyCommand: 'npm test -- -t AC-01', verified: false}], requirements: []} as unknown as GoalSpec;
-    assert.equal(projectVerificationCommand(goalSpec, 'echo Verification gate passed'), 'npm run build && npm test',
-      'web projects must pass a real build and test gate, not the workspace echo placeholder');
+    assert.equal(projectVerificationCommand(goalSpec, 'echo Verification gate passed'), 'echo Verification gate passed',
+      'without an engineering blueprint, a web keyword must not invent npm build/test commands');
     const scoped = ensureProjectScaffoldScopes(goalSpec, {slices: [{executorKind: 'agent', assignedRole: 'worker',
       fileScope: ['src/components/**'], rationale: 'Implement the feature'}]} as never);
     const scaffoldScope = scoped.slices[0]!.fileScope;
