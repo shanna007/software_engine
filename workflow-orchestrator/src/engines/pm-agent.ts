@@ -196,7 +196,7 @@ export class PmAgentDecomposer {
           : `拆解设计规格 "${input.goalSpec.title}"，生成 2..${baseline.customization.maxParallelWorkers} 个并行软件工程任务切片。`,
         `目标：${input.goalSpec.goal}`,
         `模块：${(input.goalSpec.modules ?? []).map(m => `${m.id ?? m.name} / ${m.name} (${m.artifacts.join(',')})`).join('; ') || '根据功能需求生成'}`,
-        blueprint ? `蓝图文件所有权：${blueprint.files.map(f => `${f.path} -> ${f.ownerModuleId}`).join('; ')}` : '',
+        blueprint ? `蓝图文件所有权（根工程文件由 P2.ROOT 独立负责）：${blueprint.files.map(f => `${f.path} -> ${rootInfrastructurePaths.has(f.path) ? 'P2.ROOT' : f.ownerModuleId}`).join('; ')}` : '',
         `需求：${input.goalSpec.requirements.map(r => `${r.code}: ${r.title}`).join('; ')}`,
         dddText,
         skillsText ? `可复用技能：\n${skillsText}` : '',
@@ -287,7 +287,8 @@ export function validateStrictPmOutput(value: unknown, goal: GoalSpec, max: numb
       if (seenModules.has(moduleId)) fail(`slices[${index}].moduleId 重复`);
       seenModules.add(moduleId);
       if (s['layer'] !== module.layer) fail(`模块 ${moduleId} 的任务层级必须与设计一致`);
-      const owned = blueprint.files.filter(file => file.ownerModuleId === moduleId).map(file => file.path).sort();
+      const rootInfrastructurePaths = new Set(['package.json', 'index.html', 'src/index.ts', 'src/main.ts', 'src/main.tsx']);
+      const owned = blueprint.files.filter(file => file.ownerModuleId === moduleId && !rootInfrastructurePaths.has(file.path)).map(file => file.path).sort();
       const actual = [...(s['fileScope'] as string[])].sort();
       if (!owned.length || JSON.stringify(actual) !== JSON.stringify(owned)) fail(`模块 ${moduleId} 的 fileScope 必须且只能包含全部所属蓝图文件：${owned.join(', ')}`);
       if (module.relatedFrCodes.some(code => !(s['requirementRefs'] as string[]).includes(code))) fail(`模块 ${moduleId} 的关联需求必须全部由同一切片覆盖`);
@@ -300,7 +301,7 @@ export function validateStrictPmOutput(value: unknown, goal: GoalSpec, max: numb
   if (blueprint && seenModules.size !== modules.length) fail('工程蓝图中的每个模块必须且只能对应一个任务切片');
   for (const [index, module] of modules.entries()) {
     if (blueprint) {
-      if (!slices.some(s => s.moduleId === module.id && module.artifacts.every(file => s.fileScope.includes(file) && module.relatedFrCodes.every(r => s.requirementRefs.includes(r))))) fail(`modules[${index}] 的文件与关联 FR 未被所属切片完整覆盖`);
+      if (!slices.some(s => s.moduleId === module.id && module.artifacts.filter(file => !rootInfrastructurePaths.has(file)).every(file => s.fileScope.includes(file) && module.relatedFrCodes.every(r => s.requirementRefs.includes(r))))) fail(`modules[${index}] 的文件与关联 FR 未被所属切片完整覆盖`);
     } else if (module.artifacts.some(file => !slices.some(s => s.fileScope.includes(file) && module.relatedFrCodes.every(r => s.requirementRefs.includes(r))))) fail(`modules[${index}] 的文件与关联 FR 未被同一切片覆盖`);
   }
   return slices;
