@@ -47,6 +47,12 @@ async function run(): Promise<void> {
     assert.equal(manifest.acResults[0]?.status, 'unverified',
       'an AC must not pass before its explicit AC verification has run');
     assert.equal(manifest.previewPath, 'dist/index.html', 'the production build entry should be preferred over the source HTML entry');
+    const noAcGoalSpec = {...goalSpec, acceptanceCriteria: []} as unknown as GoalSpec;
+    const noAcManifest = await manager.snapshotRunProduct({workflowId: 'wf-test', workflowTitle: '网页端番茄钟',
+      runId: 'run-no-ac', versionNumber: 1, worktreePath: worktree, nodes: [], attempts: [], goalSpec: noAcGoalSpec});
+    assert.equal(noAcManifest.acResults.length, 0);
+    assert.ok(manager.buildZip('run-no-ac').buffer.length > 0,
+      'ZIP export must remain available even when the requirements contain no AC');
     const previewHtml = manager.readSiteFile('run-test', '');
     const previewHtmlText = previewHtml?.content.toString('utf8') ?? '';
     assert.ok(previewHtmlText.includes('__bpq-preview-banner'));
