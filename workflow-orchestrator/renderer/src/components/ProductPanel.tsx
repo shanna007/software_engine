@@ -115,22 +115,34 @@ function errorMessage(error: unknown, file = false): string {
   return file ? '无法读取文件，请重试，或下载 ZIP 后查看。' : '产物加载失败，请检查连接后重试。';
 }
 
-/** 预览站点 URL：鉴权 token 放在查询参数中，配合新标签页打开。 */
-function productPreviewUrl(runId: string): string {
-  // Keep preview on the same authenticated preload API endpoint used by apiFetch; the renderer origin may only be a Vite SPA fallback.
-  // __ORCH_BOOT__ is used by the browser-hosted build; the renderer origin is
-  // only a last resort because Vite's dev server may serve the SPA for /api/*.
-  const bridge = window.workflowOrchestrator;
-  const boot = window.__ORCH_BOOT__;
-  const base = bridge?.apiBaseUrl || boot?.apiBaseUrl ||
-    (window.location.protocol.startsWith('http')
-      ? window.location.origin
-      : 'http://127.0.0.1:4190');
-  const token = bridge?.sessionToken || boot?.token ||
-    new URLSearchParams(window.location.search).get('token') || '';
+/** Build an authenticated product-site URL using the same API origin as apiFetch. */
+export function buildProductPreviewUrl(runId: string, options: {
+  readonly apiBaseUrl?: string | null;
+  readonly sessionToken?: string | null;
+  readonly search?: string;
+  readonly rendererOrigin?: string;
+}): string {
+  const params = new URLSearchParams(options.search ?? '');
+  const base = options.apiBaseUrl?.trim() ||
+    params.get('apiBaseUrl')?.trim() ||
+    options.rendererOrigin ||
+    'http://127.0.0.1:4190';
+  const token = options.sessionToken || params.get('token') || '';
   return `${base.replace(/\/+$/, '')}/api/products/${encodeURIComponent(runId)}/preview?token=${encodeURIComponent(token)}`;
 }
 
+function productPreviewUrl(runId: string): string {
+  const bridge = window.workflowOrchestrator;
+  const boot = window.__ORCH_BOOT__;
+  return buildProductPreviewUrl(runId, {
+    apiBaseUrl: bridge?.apiBaseUrl || boot?.apiBaseUrl,
+    sessionToken: bridge?.sessionToken || boot?.token,
+    search: window.location.search,
+    rendererOrigin: window.location.protocol.startsWith('http')
+      ? window.location.origin
+      : undefined,
+  });
+}
 function Failure({message, retry}: {message: string; retry?: () => void}) {
   return <div role="alert" style={{...styles.box, display: 'grid', gap: 10}}>
     <p style={{margin: 0, color: 'var(--red)'}}>{message}</p>
@@ -420,7 +432,7 @@ function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFil
           title={!manifest.previewPath
             ? '此运行未生成浏览器可运行入口（快照时产物中没有 HTML 或 TS/JS 入口）。'
             : !acceptancePassed
-              ? '可以先打开预览检查产品；下载 ZIP 仍需全部 AC 逐条通过。'
+              ? 'AC 尚未全部通过也可以下载 ZIP；验收状态会随当前版本一并保留。'
               : '在新标签页打开产物预览页，页面顶部展示逐条 AC 状态横幅。'}
           onClick={() => window.open(productPreviewUrl(runId), '_blank', 'noopener')}
         >打开预览</button>}

@@ -367,7 +367,7 @@ export class WorkflowOrchestratorEngine {
       const linked = nodes.filter(node => node.id === ac.evidenceNodeId ||
         node.requirementRefs.includes(ac.id) || node.requirementRefs.includes(ac.code) ||
         (!!requirement && (node.requirementRefs.includes(requirement.id) || node.requirementRefs.includes(requirement.code))));
-      const command = resolveAcceptanceVerificationCommand(ac);
+      const command = resolveAcceptanceVerificationCommand(ac, run.worktreePath);
       const base = {id: ac.id, criterion: ac.label, nodeCode: linked.map(node => node.code).join(', ') || undefined, gateCommand: command || undefined};
       if (!command) {
         results.push({...base, status: 'unverified', evidence: '没有为该验收标准配置独立可执行的 verifyCommand，不能将其计为通过。请在需求/测试任务中补充对应 AC 测试命令。'});

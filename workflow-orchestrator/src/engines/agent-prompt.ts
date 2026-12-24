@@ -231,7 +231,7 @@ function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): st
     '每条 AC 必须对应至少一个真实测试用例，测试名称/标题中必须包含 AC 编号（例如 AC-01），不能只在代码注释中写 AC 编号；verifyCommand 的筛选表达式必须能匹配该测试名称。执行结果必须证明至少一个目标测试被发现并执行；零测试、零匹配或仅输出“成功”但没有目标断言的命令不得作为 AC 通过证据。',
     '每个本地 CSS/SCSS/Sass 导入都必须对应真实存在的文件（例如 src/main.tsx 中的 import \'./index.css\' 必须有 src/index.css）；缺失时创建有实际基础样式和设计 Token 的文件，若确实不需要该样式则删除对应 import。禁止留下悬空样式引用。',
     '修复 PROJECT_INTEGRITY 时必须逐条处理报告中的所有诊断，不得只修复第一条；跨文件问题要同时更新每个责任文件、依赖清单和锁文件，随后重新执行完整性检查、build 与 test。',
-    '网页交付必须验证真实交互而不只是静态渲染：至少覆盖主操作按钮、输入事件、状态变化、定时器启动/停止和页面初始化；若产品使用 type="module" 或模块 import，不得在 README 中声称双击 file:// 即可运行，必须提供 HTTP 静态服务器启动方式；若需求要求双击打开，则交付经典脚本或自包含 bundle，确保无需模块服务器也能执行。'
+    '网页交付必须验证真实交互而不只是静态渲染：至少覆盖主操作按钮、输入事件、状态变化、定时器启动/停止和页面初始化；交互型页面必须有 DOM/浏览器集成测试，真实触发 click/input 并断言页面状态变化，不能只测试脱离页面的业务状态机。若产品使用 type="module" 或模块 import，不得在 README 中声称双击 file:// 即可运行，必须提供 HTTP 静态服务器启动方式；若需求要求双击打开，则交付经典脚本或自包含 bundle，确保无需模块服务器也能执行。'
   ];
   if (isWeb && goalSpec.engineeringBlueprint) lines.push(
     '网页工程必须服从已确认蓝图中的产品类型与架构：static_web 使用 index.html + CSS + 原生 JS，默认无 package.json、无构建工具、无 React/Vue/TypeScript、无后端 API；lightweight_app 仅在依赖/组件复杂度确有需要时采用前端工程，默认优先浏览器本地存储；complex_web 使用 React/Vue 等完整前端工程，但后端仍默认为 none，除非需求明确需要远程服务；fullstack_app 才按需求采用前后端与数据库。不得仅因产品是网页就推导出 HTTP API。',

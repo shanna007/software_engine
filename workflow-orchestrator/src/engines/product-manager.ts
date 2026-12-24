@@ -11,6 +11,7 @@ import {dirname, extname, isAbsolute, join, posix as pathPosix, relative, resolv
 import {deflateRawSync} from 'node:zlib';
 import {OrchestratorError} from '../shared/errors.ts';
 import type {GoalSpec, GraphNode, NodeAttemptRecord} from '../shared/types.ts';
+import {resolveAcceptanceVerificationCommand} from './acceptance-policy.ts';
 
 export interface ProductTaskSummary {
   nodeId: string;
@@ -219,7 +220,7 @@ function buildAcResults(input: SnapshotProductInput, nodes: GraphNode[]): Produc
       criterion: ac.label,
       status,
       nodeCode: linked.length ? linked.map(node => node.code).join(', ') : undefined,
-      gateCommand: ac.verifyCommand || commands.join('\n') || undefined,
+      gateCommand: resolveAcceptanceVerificationCommand(ac, input.worktreePath) || commands.join('\n') || undefined,
       evidence: evidence || undefined,
     };
   });
