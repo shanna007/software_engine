@@ -46,7 +46,7 @@ async function run(): Promise<void> {
     const output = formatProjectIntegrityDiagnostics(diagnostics);
     const nodes = [
       makeNode('P2.LOGIC', ['src/core/**']),
-      makeNode('P2.UI', ['index.html', 'src/**', 'src/main.tsx', 'src/App.tsx', 'src/App.css']),
+      makeNode('P2.UI', ['index.html', 'styles.css', 'src/**', 'src/main.tsx', 'src/App.tsx', 'src/App.css']),
     ];
     assert.equal(selectProjectRepairNode(nodes, output)?.code, 'P2.UI',
       'the repair router must choose the Phase 2 slice whose file scope owns the broken import');
@@ -89,6 +89,12 @@ async function run(): Promise<void> {
       '[PROJECT_INTEGRITY] {"category":"manifest_missing","path":"package.json","message":"missing manifest"}',
       '[PROJECT_INTEGRITY] {"category":"import_missing","path":"src/core/timer.js","relatedPath":"./core/timer","message":"missing local module"}',
     ].join(String.fromCharCode(10));
+    const entryUndefinedDiagnostic = '[PROJECT_INTEGRITY] {"category":"entry_undefined","path":"index.html","message":"module entry has no src"}';
+    assert.deepEqual(
+      selectProjectRepairNodes(mixedStructureOwners, entryUndefinedDiagnostic).map(node => node.code),
+      ['P2.ROOT'],
+      'an undefined HTML module entry must route exclusively to the explicit root integration owner',
+    );
     assert.deepEqual(
       selectProjectRepairNodes(mixedStructureOwners, mixedStructureDiagnostics).map(node => node.code).sort(),
       ['P2.CORE', 'P2.ROOT'],
