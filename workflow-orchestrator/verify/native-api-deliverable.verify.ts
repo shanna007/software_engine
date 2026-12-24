@@ -15,12 +15,18 @@ async function run(): Promise<void> {
   const root = mkdtempSync(join(tmpdir(), 'orch-deliverable-'));
   const requests: Request[] = [];
   let respond: (body: Request) => Message = () => ({content: '模型实际交付文本'});
+  let forcedHttpStatus = 200;
   const server = createServer(async (req, res) => {
     const chunks: Buffer[] = [];
     for await (const chunk of req) chunks.push(Buffer.from(chunk));
     const body = JSON.parse(Buffer.concat(chunks).toString()) as Request;
     requests.push(body);
     res.setHeader('Content-Type', 'application/json');
+    if (forcedHttpStatus === 402) {
+      res.statusCode = 402;
+      res.end(JSON.stringify({error: {message: 'Insufficient Balance', code: 'insufficient_balance_error', request_id: 'fixture-request-402'}}));
+      return;
+    }
     res.end(JSON.stringify({
       choices: [{message: {role: 'assistant', ...respond(body)}}],
       usage: {prompt_tokens: 2, completion_tokens: 3},
@@ -50,6 +56,13 @@ async function run(): Promise<void> {
     });
     const invoke = (overrides: Partial<CapabilityInvocationRequest> = {}) =>
       runNativeApiCapability({...req, ...overrides}, runtime.worktrees, lookup);
+    forcedHttpStatus = 402;
+    let balanceResult = await invoke();
+    assert.equal(balanceResult.outcome, 'env_fault');
+    assert.match(balanceResult.errorMessage, /HTTP 402/);
+    assert.match(balanceResult.errorMessage, /insufficient_balance_error|Insufficient Balance/);
+    assert.match(balanceResult.errorMessage, /fixture-request-402/);
+    forcedHttpStatus = 200;
     const target = 'docs/p2.test.deliverable.md';
 
     // 三轮纯文本后保留原文，且明确记录适配器行为。
@@ -160,7 +173,7 @@ async function run(): Promise<void> {
     };
     const bootstrap = await api<BootstrapSnapshot>('/bootstrap');
     const preset = bootstrap.designSpecPresets[0]!;
-    let mode: 'text' | 'retry' | 'empty' = 'text';
+    let mode: 'text' | 'retry' | 'empty' | 'balance' = 'text';
     respond = body => {
       const system = String(body.messages[0]?.content ?? '');
       if (system.includes('只读评估者')) {
@@ -172,8 +185,9 @@ async function run(): Promise<void> {
       }
       return {content: '夹具模型仅输出文本交付，不调用工具。'};
     };
-    for (const scenario of ['text', 'retry', 'empty'] as const) {
+    for (const scenario of ['text', 'retry', 'empty', 'balance'] as const) {
       mode = scenario;
+      forcedHttpStatus = scenario === 'balance' ? 402 : 200;
       requests.length = 0;
       const wf = await api<WorkflowDetailSnapshot>('/workflows/import-requirements', {
         workspaceId: bootstrap.workspaces[0]!.id, title: `交付保底-${scenario}`,
@@ -186,15 +200,35 @@ async function run(): Promise<void> {
       await api(`/workflows/${wf.workflow.id}/confirm-version`, {});
       let detail = await api<RunDetailSnapshot>('/runs', {workflowId: wf.workflow.id});
       const deadline = Date.now() + 30_000;
-      while (!['succeeded', 'failed'].includes(detail.run.status) && Date.now() < deadline) {
+      while (!['succeeded', 'failed', 'waiting_human'].includes(detail.run.status) && Date.now() < deadline) {
         await new Promise(resolve => setTimeout(resolve, 50));
         detail = await api<RunDetailSnapshot>(`/runs/${detail.run.id}`);
       }
-      assert.equal(detail.run.status, scenario === 'empty' ? 'failed' : 'succeeded');
+      assert.equal(detail.run.status, scenario === 'empty' ? 'failed' : scenario === 'balance' ? 'waiting_human' : 'succeeded');
       const taskNodes = detail.nodes.filter((n: {kind: string; status: string}) =>
         n.kind === 'task' && n.status !== 'skipped');
+      if (scenario === 'balance') {
+        const waitingNode = detail.nodes.find((n: {status: string; code: string}) => n.status === 'waiting_human');
+        assert.ok(waitingNode, 'HTTP 402 must park the failed node for human recovery');
+        const intervention = detail.interventions.find(item => item.status === 'open' &&
+          item.question.includes('模型服务暂不可用'));
+        assert.ok(intervention, 'HTTP 402 must create a manual retry intervention');
+        const reworkCountBefore = detail.run.reworkCount;
+        forcedHttpStatus = 200;
+        await api(`/interventions/${intervention.id}/resolve`, {
+          resolution: '已补充模型服务余额，允许重新执行当前节点。', action: 'approve',
+        });
+        const retryDeadline = Date.now() + 30_000;
+        do {
+          await new Promise(resolve => setTimeout(resolve, 50));
+          detail = await api<RunDetailSnapshot>(`/runs/${detail.run.id}`);
+        } while (!['succeeded', 'failed'].includes(detail.run.status) && Date.now() < retryDeadline);
+        assert.equal(detail.run.status, 'succeeded', 'manual retry after provider recovery must resume the workflow');
+        assert.equal(detail.run.reworkCount, reworkCountBefore,
+          'provider recovery must not consume the project rework budget');
+      }
       assert.ok(taskNodes.length > 0);
-      if (scenario !== 'empty') {
+      if (scenario !== 'empty' && scenario !== 'balance') {
         for (const node of taskNodes) {
           assert.equal(node.status, 'succeeded');
           assert.match(node.outputSummary, /已由适配器确定性落盘保底/);
@@ -209,7 +243,7 @@ async function run(): Promise<void> {
       const retryMessages = runtime.store.db.prepare(
         "SELECT content FROM session_messages WHERE content LIKE '%自动重试 1/1%' AND role = 'user'",
       ).all();
-      if (scenario === 'text') assert.equal(retryMessages.length, 0);
+      if (scenario === 'text' || scenario === 'balance') assert.equal(retryMessages.length, 0);
       else assert.ok(retryMessages.length > 0);
       if (scenario === 'empty') {
         // 每个被执行的节点最多两次调用，每次三个空回合。
@@ -223,8 +257,9 @@ async function run(): Promise<void> {
         for (const calls of callsByNode.values()) assert.equal(calls, 6);
       }
       console.log(`[PASS] 独立第二部分 ${scenario}: ${detail.run.id} ${detail.run.status}`);
+      forcedHttpStatus = 200;
     }
-    console.log('[PASS] native-api-deliverable: 纯文本保底、reasoning、工具纠错、范围、只读、离线、整图和有界重试');
+    console.log('[PASS] native-api-deliverable: 纯文本保底、reasoning、工具纠错、范围、只读、离线、整图、余额故障人工恢复');
   } finally {
     await runtime.stop();
     await new Promise<void>((resolve, reject) => server.close(err => err ? reject(err) : resolve()));
