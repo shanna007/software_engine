@@ -1085,6 +1085,45 @@ export class WorkflowOrchestratorEngine {
         const repairTargets = diagnosticOutput
           ? selectProjectRepairNodes(currentNodes, diagnosticOutput)
           : [];
+
+        // A deterministic P2.INT report must never fall through to the generic
+        // checkpoint loop when no Phase 2 owner is authorized for the diagnosed
+        // files. That would replay the same control-plane check without changing
+        // the workspace (for example, package.json/index.html owned only by P1).
+        // The restore operation has already preserved the pre-restore HEAD in
+        // rewound.rescueRef, so park the run for an explicit ownership decision.
+        if (integrityFailure && diagnosticOutput && repairTargets.length === 0) {
+          const reason = [
+            'P2.INT 检测到结构问题，但当前阶段没有任何已完成且文件范围匹配的 P2 编码责任任务。',
+            '为避免重复执行相同预检，已停止自动回退/重试。',
+            '请检查蓝图文件 owner 与 P2 fileScope；不得让普通业务模块越权修改 package.json、index.html 或其他未授权文件。',
+            `诊断：\\n${diagnosticOutput}`,
+            `已保全恢复引用：${rewound.rescueRef}`,
+          ].join('\\n');
+          this.finishNodeFailure(
+            runId, run.workflowId, node, attemptId, startedAt, 1, reason, null,
+          );
+          this.store.createIntervention({
+            runId,
+            nodeId: node.id,
+            kind: 'escalation',
+            question: 'P2.INT 结构诊断没有匹配的 P2 文件责任人，是否先修正蓝图文件所有权？',
+            contextSnippet: reason,
+            options: ['确认责任范围并继续', '停止本次运行'],
+            recommendedIndex: 0,
+          });
+          this.store.updateRun(runId, {status: 'waiting_human'});
+          this.store.appendAudit({
+            workflowId: run.workflowId,
+            runId,
+            category: 'checkpoint',
+            author: 'RecoveryController',
+            title: 'P2.INT 无匹配责任人，已停止无效重试',
+            detail: reason,
+          });
+          return;
+        }
+
         const loopEdge = edges.find(
           e => e.sourceNodeId === node.id && e.kind === 'loop',
         );
