@@ -62,6 +62,9 @@ async function run(): Promise<void> {
     assert.match(balanceResult.errorMessage, /HTTP 402/);
     assert.match(balanceResult.errorMessage, /insufficient_balance_error|Insufficient Balance/);
     assert.match(balanceResult.errorMessage, /fixture-request-402/);
+    // The 402 probe is an independent scenario; do not count it in the
+    // subsequent three-turn text-fallback assertion.
+    requests.length = 0;
     forcedHttpStatus = 200;
     const target = 'docs/p2.test.deliverable.md';
 
