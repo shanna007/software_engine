@@ -151,8 +151,9 @@ try {
       verifyCommand:'npm test -- --test-name-pattern=AC-123456'}],
   } as unknown as GoalSpec;
   const missingAcTest = inspectProjectStructure(acRoot, acGoal);
-  assert.ok(missingAcTest.some(d => d.category === 'architecture_conflict' && d.relatedPath === 'AC-123456'),
-    'an AC with an npm test command must have a test case whose title contains the AC code');
+  assert.ok(missingAcTest.some(d => d.category === 'architecture_conflict' &&
+    d.relatedPath === 'AC-123456' && d.path === 'tests/AC-123456.test.ts'),
+    'a missing AC test must produce a concrete path that can be routed to the test owner');
   writeFileSync(join(acRoot, 'tests/app.test.js'),
     "import test from 'node:test'; test('AC-123456 starts the timer', () => {});");
   assert.ok(!inspectProjectStructure(acRoot, acGoal).some(d =>
