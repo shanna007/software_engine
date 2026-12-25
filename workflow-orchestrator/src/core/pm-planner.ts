@@ -1057,7 +1057,7 @@ export function planCustomizableTwinGraph(input: {
       engineeringBlueprint.architecture.packageManager !== 'none' ||
       engineeringBlueprint.architecture.buildTool !== 'none'));
   const declaredRootFiles = engineeringBlueprint?.files
-    .filter(file => file.required && isRootIntegrationFile(file.path))
+    .filter(file => isRootIntegrationFile(file.path))
     .map(file => file.path) ?? [];
   // Root infrastructure ownership is derived from the confirmed architecture,
   // not left optional for an LLM-generated file list to omit. These files are
