@@ -578,12 +578,17 @@ export class WorkflowOrchestratorEngine {
           } else unsupportedDiagnostic = true;
         } catch { unsupportedDiagnostic = true; }
       }
+      // A DOM contract repair owns index.html together with the runtime selector; avoid overlapping root-task ownership.
+      if (appContractFiles.size > 0) {
+        rootFiles.delete('index.html');
+        appContractFiles.add('index.html');
+      }
       const nodes = this.store.listGraphNodes(run.id);
       const edges = this.store.listGraphEdges(run.id);
       const joinNode = nodes.find(node => node.code === 'P2.JOIN');
       const checkpoint = nodes.find(node => node.code === 'P2.CKPT');
       const restoreNode = nodes.find(node => node.id === item.nodeId);
-      if (unsupportedDiagnostic || diagnosticCount === 0 || (rootFiles.size === 0 && importFiles.size === 0 && testFiles.size === 0 && appContractFiles.size === 0 && appContractFiles.size === 0) || !joinNode || !checkpoint || !restoreNode) {
+      if (unsupportedDiagnostic || diagnosticCount === 0 || (rootFiles.size === 0 && importFiles.size === 0 && testFiles.size === 0 && appContractFiles.size === 0) || !joinNode || !checkpoint || !restoreNode) {
         this.store.updateNodeState(item.nodeId!, {status: 'failed', outputSummary: '批准未执行：诊断包含不支持的文件类型、越界路径或缺少 P2 汇聚/检查点；未授予任何额外写权限。请修正蓝图后重新生成工作流。'});
         this.store.updateRun(run.id, {status: 'failed', finishedAt: new Date().toISOString()});
         this.store.appendAudit({workflowId: run.workflowId, runId: run.id, category: 'checkpoint', author: 'RecoveryController', title: '批准范围校验失败，安全停止', detail: '仅允许 package.json/index.html、AC 测试文件、可安全解析的本地 import_missing，以及 src/app/pages/components 下明确的 DOM/入口契约诊断；拒绝越界路径或未知诊断。'});
