@@ -158,6 +158,89 @@ function inspectTypeScriptConfig(root: string, declared: ReadonlySet<string>, di
   }
 }
 
+function inspectDomIdContracts(
+  root: string,
+  html: string,
+  files: readonly string[],
+  diagnostics: ProjectIntegrityDiagnostic[],
+): void {
+  const htmlIds = [...html.matchAll(/\bid\s*=\s*(['"])([^'"]+)\1/gi)].map(match => match[2] ?? '');
+  const declaredIds = new Set(htmlIds);
+  for (const file of files) {
+    if (!/\.(?:ts|tsx|js|jsx|mjs|cjs)$/i.test(file) ||
+        /(?:^|\/)(?:tests?|__tests__)(?:\/|$)|\.(?:test|spec)\./i.test(file)) continue;
+    const source = readFileSync(join(root, file), 'utf8');
+    for (const match of source.matchAll(/(?:\bid\s*=\s*|\bid\s*:\s*|\.id\s*=\s*|setAttribute\s*\(\s*['"]id['"]\s*,\s*)['"]([A-Za-z][\w:.-]*)['"]/g)) {
+      if (match[1]) declaredIds.add(match[1]);
+    }
+  }
+
+  const duplicateIds = htmlIds.filter((id, index) => htmlIds.indexOf(id) !== index);
+  for (const id of new Set(duplicateIds)) addDiagnostic(diagnostics, {
+    category: 'architecture_conflict',
+    path: 'index.html',
+    relatedPath: id,
+    message: 'HTML 中存在重复 DOM id="' + id + '"。同一页面的控件 ID 必须唯一，否则运行时可能绑定到错误控件。',
+  });
+
+  for (const file of files) {
+    if (!/\.(?:ts|tsx|js|jsx|mjs|cjs)$/i.test(file) ||
+        /(?:^|\/)(?:tests?|__tests__)(?:\/|$)|\.(?:test|spec)\./i.test(file)) continue;
+    const source = readFileSync(join(root, file), 'utf8');
+    const references = [
+      ...[...source.matchAll(/\bgetElementById\s*\(\s*['"]([^'"]+)['"]\s*\)/g)].map(match => match[1] ?? ''),
+      ...[...source.matchAll(/\bquerySelector(?:All)?\s*\(\s*['"]#([A-Za-z][\w:.-]*)['"]\s*\)/g)].map(match => match[1] ?? ''),
+    ];
+    for (const id of new Set(references)) {
+      if (!declaredIds.has(id)) addDiagnostic(diagnostics, {
+        category: 'architecture_conflict',
+        path: file,
+        relatedPath: id,
+        message: '模块 ' + file + ' 查询 DOM #' + id +
+          '，但 index.html 和可静态识别的动态 DOM 创建代码均未声明该 ID。请统一页面与运行时入口的 DOM 契约，避免 bootstrap 因空选择器提前退出。',
+      });
+    }
+  }
+}
+
+function inspectAcceptanceTestCoverage(
+  root: string,
+  goalSpec: GoalSpec | undefined,
+  manifest: {scripts?: Record<string, unknown>},
+  hasPackage: boolean,
+  files: readonly string[],
+  diagnostics: ProjectIntegrityDiagnostic[],
+): void {
+  const criteria = goalSpec?.acceptanceCriteria.filter(item => item.verifyCommand?.trim()) ?? [];
+  if (criteria.length === 0) return;
+  const testFiles = files.filter(file =>
+    /(?:^|\/)(?:tests?|__tests__)(?:\/|$)|\.(?:test|spec)\.(?:[cm]?[jt]sx?)$/i.test(file),
+  );
+  const testSources = testFiles.map(file => ({file, source: readFileSync(join(root, file), 'utf8')}));
+  for (const criterion of criteria) {
+    const command = criterion.verifyCommand ?? '';
+    if (/\bnpm\s+test\b/.test(command) &&
+        (!hasPackage || typeof manifest.scripts?.test !== 'string' || !manifest.scripts.test.trim())) {
+      addDiagnostic(diagnostics, {
+        category: 'config_invalid',
+        path: 'package.json',
+        relatedPath: 'scripts.test',
+        message: criterion.code + ' 指定了 npm test 验收命令，但 package.json 未提供可执行的 scripts.test。请让验证命令与真实测试运行器保持一致。',
+      });
+    }
+    const hasNamedTest = testSources.some(({source}) =>
+      [...source.matchAll(/\b(?:test|it)\s*\(\s*(['"])(.*?)\1/g)]
+        .some(match => (match[2] ?? '').includes(criterion.code)),
+    );
+    if (!hasNamedTest) addDiagnostic(diagnostics, {
+      category: 'architecture_conflict',
+      path: testFiles[0] ?? 'tests',
+      relatedPath: criterion.code,
+      message: criterion.code + ' 没有对应的真实测试用例标题。每条 AC 必须出现在 test()/it() 的测试名称中，且 verifyCommand 必须能筛选并执行该用例；不能以零测试或仅有实现代码作为通过证据。',
+    });
+  }
+}
+
 function addDiagnostic(
   diagnostics: ProjectIntegrityDiagnostic[],
   item: ProjectIntegrityDiagnostic,
@@ -382,6 +465,8 @@ export function inspectProjectStructure(
   }
 
   const files = listSourceFiles(root);
+  if (existsSync(htmlPath)) inspectDomIdContracts(root, readFileSync(htmlPath, 'utf8'), files, diagnostics);
+  inspectAcceptanceTestCoverage(root, goalSpec, manifest, hasPackage, files, diagnostics);
   if (blueprint?.designSystem.colorTokens.length) {
     const styles = files.filter(file => /\.(?:css|scss|sass)$/i.test(file))
       .map(file => readFileSync(join(root, file), 'utf8'));
