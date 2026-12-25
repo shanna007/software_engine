@@ -119,34 +119,7 @@ export function buildStructuralPmSlices(input: {
   // modules to satisfy the parallel-worker limit: concurrency is a scheduler
   // concern, while task count and file ownership are part of the design contract.
   const blueprint = goalSpec.engineeringBlueprint;
-  const webProduct = Boolean(blueprint &&
-    ['static_web', 'lightweight_app', 'complex_web', 'fullstack_app'].includes(blueprint.productType));
-  const rootIntegrationPaths = new Set<string>([
-    ...(blueprint && (blueprint.architecture.packageManager !== 'none' || blueprint.architecture.buildTool !== 'none')
-      ? ['package.json'] : []),
-    ...(webProduct ? ['index.html'] : []),
-    ...(blueprint?.files.filter(file => isRootIntegrationFile(file.path)).map(file => file.path) ?? []),
-  ]);
-  const integrationOwnedPaths = new Set(blueprint?.files
-    .filter(file => isRootIntegrationFile(file.path) &&
-      modules.some(mod => mod.id === file.ownerModuleId && mod.layer === 'integration'))
-    .map(file => file.path) ?? []);
-  const unownedRootIntegrationPaths = [...rootIntegrationPaths]
-    .filter(path => !integrationOwnedPaths.has(path));
-  const syntheticRootIntegrationId = '__p7_root_integration__';
-  const syntheticRootIntegration: DesignSpecModule | null = blueprint && unownedRootIntegrationPaths.length > 0
-    ? {
-        id: syntheticRootIntegrationId,
-        name: '工程入口与构建配置集成',
-        layer: 'integration',
-        summary: '专门负责工程清单、页面入口、构建配置及应用启动入口。不得承接普通业务逻辑。',
-        artifacts: unownedRootIntegrationPaths,
-        relatedFrCodes: goalSpec.requirements.map(requirement => requirement.code).slice(0, 8),
-      }
-    : null;
-  const plannedModules = blueprint
-    ? [...modules, ...(syntheticRootIntegration ? [syntheticRootIntegration] : [])]
-    : compactModulesToCap(modules, capLimit);
+  const plannedModules = blueprint ? [...modules] : compactModulesToCap(modules, capLimit);
   const termsHint =
     domainTerms && domainTerms.length > 0
       ? `遵循领域驱动设计规范术语（${domainTerms
@@ -158,10 +131,8 @@ export function buildStructuralPmSlices(input: {
   const usedScopes = new Set<string>();
   return plannedModules.map((mod, idx) => {
     const ownedBlueprintFiles = blueprint && mod.id
-      ? mod.id === syntheticRootIntegrationId
-        ? [...mod.artifacts]
-        : blueprint.files.filter(file => file.ownerModuleId === mod.id &&
-          (!isRootIntegrationFile(file.path) || mod.layer === 'integration')).map(file => file.path)
+      ? blueprint.files.filter(file => file.ownerModuleId === mod.id &&
+        (!isRootIntegrationFile(file.path) || mod.layer === 'integration')).map(file => file.path)
       : [];
     const scope = blueprint
       ? ownedBlueprintFiles
