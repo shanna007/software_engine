@@ -219,6 +219,43 @@ function inspectAcceptanceTestCoverage(
   const testSources = testFiles.map(file => ({file, source: readFileSync(join(root, file), 'utf8')}));
   for (const criterion of criteria) {
     const command = criterion.verifyCommand ?? '';
+    const testScript = typeof manifest.scripts?.test === 'string' ? manifest.scripts.test : '';
+    if (/\bnpm\s+test\b/.test(command) && /\bnode\s+--test\b/.test(testScript) &&
+        /(?:^|\s)-t(?:\s|=)/.test(command)) {
+      addDiagnostic(diagnostics, {
+        category: 'config_invalid',
+        path: 'package.json',
+        relatedPath: 'scripts.test',
+        message: criterion.code + ' 使用 Node 原生测试运行器，但 verifyCommand 使用了 Vitest/Jest 风格的 -t 参数。Node --test 应使用 --test-name-pattern，命令筛选语法必须与实际运行器一致。',
+      });
+    }
+    if (/\bnpm\s+test\b/.test(command) && /\bvitest\b/.test(testScript) &&
+        /--test-name-pattern/.test(command)) {
+      addDiagnostic(diagnostics, {
+        category: 'config_invalid',
+        path: 'package.json',
+        relatedPath: 'scripts.test',
+        message: criterion.code + ' 使用 Vitest 测试运行器，却传入 Node 原生 --test-name-pattern 参数。请使用 Vitest 支持的 -t/--testNamePattern 筛选语法。',
+      });
+    }
+    if (/\bnode\s+--test\b/.test(testScript) &&
+        testSources.some(({source}) => /from\s+['"]vitest['"]/.test(source))) {
+      addDiagnostic(diagnostics, {
+        category: 'config_invalid',
+        path: testFiles[0] ?? 'tests',
+        relatedPath: 'scripts.test',
+        message: 'package.json 使用 node --test，但测试文件导入了 Vitest API；测试代码与测试运行器不一致。',
+      });
+    }
+    if (/\bvitest\b/.test(testScript) &&
+        testSources.some(({source}) => /from\s+['"]node:test['"]/.test(source))) {
+      addDiagnostic(diagnostics, {
+        category: 'config_invalid',
+        path: testFiles[0] ?? 'tests',
+        relatedPath: 'scripts.test',
+        message: 'package.json 使用 Vitest，但测试文件导入了 node:test API；测试代码与测试运行器不一致。',
+      });
+    }
     if (/\bnpm\s+test\b/.test(command) &&
         (!hasPackage || typeof manifest.scripts?.test !== 'string' || !manifest.scripts.test.trim())) {
       addDiagnostic(diagnostics, {
