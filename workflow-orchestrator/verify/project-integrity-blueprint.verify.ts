@@ -129,6 +129,16 @@ try {
     d.path === 'js/app.js' && d.relatedPath === 'focus-minutes'),
     'runtime selectors absent from the HTML/created DOM contract must fail preflight');
 
+  const tsDomRoot = join(root, 'typescript-dom-mismatch');
+  mkdirSync(join(tsDomRoot, 'src'), {recursive: true});
+  writeFileSync(join(tsDomRoot, 'index.html'),
+    '<html><body><div id="root"></div><script type="module" src="./src/index.ts"></script></body></html>');
+  writeFileSync(join(tsDomRoot, 'src/index.ts'), "document.querySelector('#app');");
+  const tsDomDiagnostics = inspectProjectStructure(tsDomRoot, goal);
+  assert.ok(tsDomDiagnostics.some(d => d.category === 'architecture_conflict' &&
+    d.path === 'src/index.ts' && d.relatedPath === 'app'),
+    'a TypeScript application entry referencing an undeclared DOM mount must produce a routable app-contract diagnostic');
+
   const acRoot = join(root, 'ac-coverage');
   mkdirSync(join(acRoot, 'js'), {recursive: true});
   mkdirSync(join(acRoot, 'tests'), {recursive: true});
