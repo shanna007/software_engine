@@ -502,7 +502,7 @@
     },
     "workflow-orchestrator/src/engines/project-integrity.ts": {
       "reason": "P7 工程完整性诊断、入口/依赖/模块导入检查和精确责任人路由。；P7 交付加固：拒绝无构建工具项目直接加载 TypeScript、空页面入口和不存在的具名模块导入，增加回归测试及入口/接口契约提示。",
-      "gitBlobSha": "351088571e048e46e9d49ac81834c1bd9942d11c"
+      "gitBlobSha": "1e4fec41fed5df1f86dcfb3bd321ee06ad5b6e88"
     },
     "workflow-orchestrator/src/engines/npm-peer-dependency-repair.ts": {
       "sha256": "bb97e255be2c975822a1a1567fec396f55ead53aaab038c2eb502c227a7ba617",
