@@ -242,7 +242,7 @@ function inspectAcceptanceTestCoverage(
         testSources.some(({source}) => /from\s+['"]vitest['"]/.test(source))) {
       addDiagnostic(diagnostics, {
         category: 'config_invalid',
-        path: testFiles[0] ?? 'tests',
+        path: testFiles[0] ?? ('tests/' + criterion.code + '.test.ts'),
         relatedPath: 'scripts.test',
         message: 'package.json 使用 node --test，但测试文件导入了 Vitest API；测试代码与测试运行器不一致。',
       });
