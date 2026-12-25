@@ -532,7 +532,8 @@ export class WorkflowOrchestratorEngine {
           : `返工上限由 ${run.maxReworkIterations} 增至 ${run.maxReworkIterations + 1}；已重新排队 ${failedGates.map(node => node.code).join(', ') || '失败门禁'}。`,
       });
     } else if (item.kind === 'escalation' &&
-        item.question.startsWith('P2.INT 结构诊断没有匹配的 P2 文件责任人') &&
+        (item.question.startsWith('P2.INT 检测到未分配的工程文件责任') ||
+          item.question.startsWith('P2.INT 结构诊断没有匹配的 P2 文件责任人')) &&
         (action === 'approve' || action === 'override')) {
       // Approval authorizes narrowly-scoped repair workers for every diagnosed
       // file group. Root infrastructure and ordinary source files remain
