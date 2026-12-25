@@ -489,8 +489,8 @@
       "reason": "真实编码执行桥：新增 headless 编码执行器、并发限制、超时取消和健康探测。"
     },
     "workflow-orchestrator/src/engines/agent-prompt.ts": {
-      "reason": "强化产品工程交付契约、测试运行器一致性、AC 测试名称筛选、浏览器交互验证和 file URL 运行说明。；P7 交付加固：拒绝无构建工具项目直接加载 TypeScript、空页面入口和不存在的具名模块导入，增加回归测试及入口/接口契约提示。",
-      "gitBlobSha": "0679ea254688a7168979c4331bb13c863f7fd73d"
+      "reason": "强化产品工程交付契约、测试运行器一致性、AC 测试名称筛选、浏览器交互验证和 file URL 运行说明。；P7 交付加固：拒绝无构建工具项目直接加载 TypeScript、空页面入口和不存在的具名模块导入；新增 DOM ID 精确一致性、重复 ID、对象引擎方法实现和逐条 AC 测试追踪预检。",
+      "gitBlobSha": "172d80f888d55284d5ea8e2683fd8b507fe7423c"
     },
     "workflow-orchestrator/src/engines/product-manager.ts": {
       "reason": "产品快照中展示按项目真实测试脚本推导的 AC 验收命令；ZIP 导出与验收状态解耦。",
@@ -502,7 +502,7 @@
     },
     "workflow-orchestrator/src/engines/project-integrity.ts": {
       "reason": "P7 工程完整性诊断、入口/依赖/模块导入检查和精确责任人路由。；P7 交付加固：拒绝无构建工具项目直接加载 TypeScript、空页面入口和不存在的具名模块导入，增加回归测试及入口/接口契约提示。",
-      "gitBlobSha": "fccd90a686aca5fd1c82e8410741062ec9e97b83"
+      "gitBlobSha": "264fc6b5941c05eaaa1689ee218aac6e80ceaf4d"
     },
     "workflow-orchestrator/src/engines/npm-peer-dependency-repair.ts": {
       "sha256": "bb97e255be2c975822a1a1567fec396f55ead53aaab038c2eb502c227a7ba617",
@@ -510,7 +510,7 @@
     },
     "workflow-orchestrator/verify/project-integrity-blueprint.verify.ts": {
       "reason": "覆盖 P7 蓝图完整性和工程诊断行为的回归验证。；P7 交付加固：拒绝无构建工具项目直接加载 TypeScript、空页面入口和不存在的具名模块导入，增加回归测试及入口/接口契约提示。",
-      "gitBlobSha": "ffe30701e7534b889820dc9dca33851dfddc01bb"
+      "gitBlobSha": "7a0c59e1079dfeffcce37cc67719993ec9a8ff3c"
     },
     "workflow-orchestrator/verify/npm-peer-dependency-repair.verify.ts": {
       "sha256": "598faff337c32be0e1f08d1a060d954deabb06276ba96d58ec9a8f6ea3c79d0f",
