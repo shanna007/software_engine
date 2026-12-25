@@ -193,7 +193,11 @@ export class HamaPipeline {
       issues: history.issues.map(issue => {
         const selected = targetedRework &&
           (targetedRework.data.issueIds.length === 0 || targetedRework.data.issueIds.includes(issue.id));
-        return selected && !issue.humanDecision ? {...issue, state: 'open', cycleRound: 0, pendingDecisionBy: null} : issue;
+        // A targeted rework explicitly reopens the selected issue even when an
+        // earlier human decision resolved its previous revision. The old decision
+        // remains immutable in the decision log; it must not suppress new evidence.
+        return selected ? {...issue, state: 'open', cycleRound: 0, pendingDecisionBy: null,
+          humanDecision: undefined, convergence: undefined} : issue;
       }),
     } : {
       appliedReworkId: '',

@@ -102,6 +102,8 @@ export interface WorkflowCustomization {
 }
 
 export interface DesignSpecModule {
+  /** Stable module identity carried from the confirmed design revision. */
+  readonly id?: string;
   readonly name: string;
   readonly layer:
     'contract' | 'backend' | 'frontend' | 'data' | 'security' | 'integration';
@@ -111,6 +113,8 @@ export interface DesignSpecModule {
 }
 
 export interface PmDecompositionSlice {
+  /** Confirmed design module identity; absent only for legacy/fallback slices. */
+  readonly moduleId?: string;
   readonly code: string;
   readonly title: string;
   readonly phase: 'P1' | 'P2' | 'P3';
@@ -137,6 +141,36 @@ export interface PmDecompositionReport {
   readonly createdAt: string;
 }
 
+export interface ProductEngineeringBlueprint {
+  readonly productType: 'static_web' | 'lightweight_app' | 'complex_web' | 'fullstack_app' | 'cli_tool' | 'library' | 'automation' | 'desktop_app' | 'mobile_app' | 'unknown';
+  readonly complexity: 'simple' | 'moderate' | 'complex';
+  readonly rationale: string;
+  readonly architecture: {
+    readonly frontendFramework: 'none' | 'vanilla_html_css_js' | 'react' | 'vue' | 'svelte';
+    readonly backendFramework: 'none' | 'node' | 'python' | 'java' | 'go' | 'dotnet' | 'rust' | 'other';
+    readonly database: 'none' | 'sqlite' | 'postgresql' | 'mysql' | 'mongodb' | 'other';
+    readonly buildTool: 'none' | 'vite' | 'webpack' | 'other';
+    readonly packageManager: 'none' | 'npm' | 'pnpm' | 'yarn' | 'other';
+    readonly runtime: 'browser' | 'node' | 'python' | 'desktop' | 'mobile' | 'mixed';
+    readonly startCommand: string; readonly buildCommand: string; readonly testCommand: string;
+  };
+  readonly files: readonly {readonly path: string; readonly purpose: string; readonly required: boolean;
+    readonly ownerModuleId: string; readonly action: 'create' | 'modify' | 'reuse'}[];
+  /** Explicit module-to-module contracts; absent only on legacy frozen workflows. */
+  readonly interfaces?: readonly {readonly id: string; readonly name: string; readonly providerModuleId: string;
+    readonly consumerModuleIds: readonly string[]; readonly kind: 'function' | 'type' | 'cli' | 'http' | 'file' | 'event';
+    readonly sourceFile: string; readonly input: string; readonly result: string; readonly failure: string;
+    readonly sideEffects: string}[];
+  readonly namingConventions?: {readonly fileNaming: string; readonly functionNaming: string; readonly typeNaming: string;
+    readonly componentNaming: string; readonly cssClassNaming: string; readonly cssTokenNaming: string;
+    readonly apiPathNaming: string; readonly jsonFieldNaming: string};
+  readonly designSystem: {readonly visualDirection: string; readonly colorTokens: readonly string[];
+    readonly typography: readonly string[]; readonly spacing: readonly string[]; readonly layout: string;
+    readonly components: readonly string[]; readonly interactionStates: readonly string[];
+    readonly responsiveRules: readonly string[]; readonly accessibility: readonly string[]};
+  readonly rules: {readonly must: readonly string[]; readonly mustNot: readonly string[]};
+}
+
 export interface GoalSpec {
   readonly id: string;
   readonly workflowId: string;
@@ -154,6 +188,8 @@ export interface GoalSpec {
   readonly constraints: readonly string[];
   readonly domainRules: readonly string[];
   readonly modules?: readonly DesignSpecModule[];
+  /** Confirmed structured engineering baseline; absent on legacy workflows. */
+  readonly engineeringBlueprint?: ProductEngineeringBlueprint;
   readonly requirements: readonly GoalRequirement[];
   readonly acceptanceCriteria: readonly AcceptanceCriterion[];
   readonly assumptions: readonly GoalAssumption[];

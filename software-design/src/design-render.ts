@@ -20,6 +20,7 @@ export function renderDesign(body: DesignBody, input: DesignInputDraft) {
       return `AC-${String(i + 1).padStart(2, '0')} ${codes.get(a.requirementId)} [${a.id}] Given ${a.given}; When ${a.when}; Then ${a.then}; 验证 ${check?.method}; 证据 ${check?.expectedEvidence}`;
     }))}`,
     `## 假设\n${list(body.assumptions.map(a => `${a.id}: ${a.text}；核验 ${a.verification}`))}`,
+    ...(body.engineeringBlueprint ? [`## 工程蓝图摘要\n产品类型 ${body.engineeringBlueprint.productType}；复杂度 ${body.engineeringBlueprint.complexity}；前端 ${body.engineeringBlueprint.architecture.frontendFramework}；后端 ${body.engineeringBlueprint.architecture.backendFramework}；构建 ${body.engineeringBlueprint.architecture.buildTool}`] : []),
   ].join('\n\n') + '\n';
   const reviewMarkdown = [pmMarkdown,
     `## 来源记录\n${list([`基线 ${input.baselineRef.id} / ${input.baselineRef.projectId} / v${input.baselineRef.revision} / ${input.baselineRef.sha256}`,
@@ -27,6 +28,7 @@ export function renderDesign(body: DesignBody, input: DesignInputDraft) {
     ...(['modules', 'interfaces', 'quality', 'decisions', 'assumptions', 'trace', 'unresolved'] as const).map(key =>
       `## ${key}\n\n\`\`\`json\n${JSON.stringify(body[key], null, 2)}\n\`\`\``),
     ...(body.designChecks?.length ? [`## 设计补充检查（独立于 HAMA 原始 AC）\n\n\`\`\`json\n${JSON.stringify(body.designChecks, null, 2)}\n\`\`\``] : []),
+    ...(body.engineeringBlueprint ? [`## Product Engineering Blueprint\n\n\`\`\`json\n${JSON.stringify(body.engineeringBlueprint, null, 2)}\n\`\`\``] : []),
   ].join('\n\n');
   return {pmMarkdown, reviewMarkdown};
 }

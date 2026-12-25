@@ -94,7 +94,7 @@ export function designResponse(baseline: ApprovedRequirementsBaseline, workspace
       input: counter ? 'countFile(path: string): Promise<number>，路径必须指向 UTF-8 文件'
         : ledger ? 'postJournal({requestId,date,currency,debits,credits,exchangeRateSnapshot})，金额使用十进制字符串'
           : 'POST /registrations 或 DELETE /registrations/{id}；携带有效校园身份及活动编号',
-      result: counter ? '返回非负整数；CLI 将其写入 stdout 并追加换行'
+      result: counter ? 'Promise<number> 非负行数'
         : ledger ? '返回分录编号、换算后本币金额和汇率快照；USD 100.00 × 7.2000 = CNY 720.00' : '返回有效报名和剩余名额或取消状态',
       failure, sideEffects: counter ? '只读取指定文件，不修改输入文件' : ledger ? '仅成功事务保存整组分录和汇率快照' : '成功报名占用一个名额，成功取消释放名额'}],
     constraints: [...baseline.prd.sections.constraints, ...requirements.flatMap(r => r.constraints)],
@@ -110,5 +110,47 @@ export function designResponse(baseline: ApprovedRequirementsBaseline, workspace
       owner: '接口负责人', requirementIds: primary, blocking: false}] : [],
     designChecks: [{id: 'DC-operation-failure', source: {kind: 'interface', id: 'operation'}, rationale: '核对设计新增的跨模块失败契约',
       requirementIds: primary, moduleIds: owners(primary[0]!), method: `向入口注入失败并核对调用方可见行为：${failure}`, expectedEvidence: failure}],
+    engineeringBlueprint: {
+      productType: campus ? 'fullstack_app' : ledger ? 'automation' : 'cli_tool',
+      complexity: 'simple', rationale: campus ? '移动优先的静态校园活动报名页面。' : ledger ? '无图形界面的 Node 记账服务。' : '本地 Node 命令行文件统计工具。',
+      architecture: campus
+        ? {frontendFramework: 'react', backendFramework: 'node', database: 'sqlite', buildTool: 'vite',
+            packageManager: 'npm', runtime: 'mixed', startCommand: 'npm run dev', buildCommand: 'npm run build', testCommand: 'npm test'}
+        : {frontendFramework: 'none', backendFramework: 'node', database: ledger ? 'sqlite' : 'none', buildTool: 'none',
+            packageManager: 'npm', runtime: 'node', startCommand: ledger ? 'npm start' : 'node src/cli.ts',
+            buildCommand: 'npm run build', testCommand: 'npm test'},
+      interfaces: [{
+        id: 'operation',
+        name: campus ? '/api/registrations' : counter ? 'countFile' : 'postJournal',
+        providerModuleId: 'core',
+        consumerModuleIds: ['entry'],
+        kind: campus ? 'http' : 'function',
+        sourceFile: campus ? 'src/registration.ts' : counter ? 'src/count.ts' : 'src/ledger.ts',
+        input: counter ? 'countFile(path: string): Promise<number>，路径必须指向 UTF-8 文件'
+          : ledger ? 'postJournal({requestId,date,currency,debits,credits,exchangeRateSnapshot})，金额使用十进制字符串'
+            : 'POST /registrations 或 DELETE /registrations/{id}；携带有效校园身份及活动编号',
+        result: counter ? 'Promise<number> 非负行数'
+          : ledger ? '返回分录编号、换算后本币金额和汇率快照；USD 100.00 × 7.2000 = CNY 720.00'
+            : '返回有效报名和剩余名额或取消状态',
+        failure,
+        sideEffects: counter ? '只读取指定文件，不修改输入文件'
+          : ledger ? '仅成功事务保存整组分录和汇率快照'
+            : '成功报名占用一个名额，成功取消释放名额',
+      }],
+      namingConventions: {fileNaming:'kebab-case', functionNaming:'camelCase', typeNaming:'PascalCase',
+        componentNaming:'PascalCase', cssClassNaming:'kebab-case', cssTokenNaming:'--kebab-case',
+        apiPathNaming:'/api + kebab-case', jsonFieldNaming:'camelCase'},
+      files: modules.flatMap(module => module.files.map(file => ({
+        path: file.path, purpose: module.responsibility, required: true, ownerModuleId: module.id, action: file.action,
+      }))),
+      designSystem: {
+        visualDirection: campus ? '移动优先的校园活动报名界面' : ledger ? '服务端记账 API，无图形界面' : '终端命令行工具，无图形界面',
+        colorTokens: [], typography: [], spacing: [],
+        layout: campus ? '360 CSS 像素窄屏优先，宽屏自适应' : '无图形界面，使用明确的输入输出与错误流',
+        components: [], interactionStates: [], responsiveRules: campus ? ['窄屏无横向滚动'] : [],
+        accessibility: campus ? ['表单字段提供可访问名称'] : [],
+      },
+      rules: {must: ['保持需求、模块与文件职责可追踪'], mustNot: ['不得新增未声明的工程文件']},
+    },
   };
 }

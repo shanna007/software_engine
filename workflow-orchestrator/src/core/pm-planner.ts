@@ -20,6 +20,16 @@ function makeNodeId(prefix: string): string {
   return `${prefix}-${randomUUID().slice(0, 8)}`;
 }
 
+const ROOT_INTEGRATION_PATHS = new Set([
+  'package.json', 'package-lock.json', 'npm-shrinkwrap.json', 'index.html',
+  'tsconfig.json', 'tsconfig.base.json', 'vite.config.ts', 'vite.config.js',
+  'vitest.config.ts', 'vitest.config.js', 'src/index.ts', 'src/main.ts', 'src/main.tsx',
+]);
+
+function isRootIntegrationFile(path: string): boolean {
+  return ROOT_INTEGRATION_PATHS.has(path);
+}
+
 function slugifyModule(value: string, fallbackIndex: number): string {
   const slug = value
     .toLowerCase()
@@ -105,7 +115,11 @@ export function buildStructuralPmSlices(input: {
       ? goalSpec.modules
       : synthesizeFallbackModules(goalSpec);
 
-  const mergedModules = compactModulesToCap(modules, capLimit);
+  // A blueprint assigns every file to one stable module owner. Never merge these
+  // modules to satisfy the parallel-worker limit: concurrency is a scheduler
+  // concern, while task count and file ownership are part of the design contract.
+  const blueprint = goalSpec.engineeringBlueprint;
+  const plannedModules = blueprint ? [...modules] : compactModulesToCap(modules, capLimit);
   const termsHint =
     domainTerms && domainTerms.length > 0
       ? `遵循领域驱动设计规范术语（${domainTerms
@@ -115,17 +129,23 @@ export function buildStructuralPmSlices(input: {
       : '保持模块接口强类型约束，并隔离模块边界。';
 
   const usedScopes = new Set<string>();
-  return mergedModules.map((mod, idx) => {
-    const scope = deduplicateScope(
-      mod.artifacts,
-      `src/${slugifyModule(mod.name, idx + 1)}/**`,
-      usedScopes,
-    );
+  return plannedModules.map((mod, idx) => {
+    const ownedBlueprintFiles = blueprint && mod.id
+      ? blueprint.files.filter(file => file.ownerModuleId === mod.id &&
+        (!isRootIntegrationFile(file.path) || mod.layer === 'integration')).map(file => file.path)
+      : [];
+    const scope = blueprint
+      ? ownedBlueprintFiles
+      : deduplicateScope(
+          mod.artifacts,
+          `src/${slugifyModule(mod.name, idx + 1)}/**`,
+          usedScopes,
+        );
     const reqRefs =
       mod.relatedFrCodes.length > 0
         ? mod.relatedFrCodes
         : goalSpec.requirements
-            .filter((_, rIdx) => rIdx % mergedModules.length === idx)
+            .filter((_, rIdx) => rIdx % plannedModules.length === idx)
             .map(r => r.code);
     const finalRefs =
       reqRefs.length > 0
@@ -134,6 +154,7 @@ export function buildStructuralPmSlices(input: {
 
     const isSecurity = mod.layer === 'security';
     return {
+      ...(mod.id ? {moduleId: mod.id} : {}),
       code: `P2.T${idx + 1}`,
       title: mod.name.slice(0, 46),
       phase: 'P2',
@@ -143,7 +164,16 @@ export function buildStructuralPmSlices(input: {
       assignedRole: isSecurity ? 'evaluator' : 'worker',
       executorKind: 'agent',
       fileScope: scope,
-      rationale: `${mod.summary} [分层=${mod.layer}，范围=${scope.join(', ')}]. ${termsHint}`,
+      rationale: [
+        mod.summary,
+        `设计模块：${mod.id ?? mod.name}；分层=${mod.layer}；文件所有权=${scope.join(', ') || '无文件'}。`,
+        blueprint ? `产品架构：${blueprint.productType}/${blueprint.complexity}；技术栈：${JSON.stringify(blueprint.architecture)}。` : '',
+        blueprint ? `设计系统：${blueprint.designSystem.visualDirection}；布局：${blueprint.designSystem.layout}；组件：${blueprint.designSystem.components.join('、')}；交互状态：${blueprint.designSystem.interactionStates.join('、')}。` : '',
+        blueprint ? `本模块关联的正式接口契约：${JSON.stringify((blueprint.interfaces ?? []).filter(contract => contract.providerModuleId === (mod.id ?? '') || contract.consumerModuleIds.includes(mod.id ?? '')))}` : '',
+        blueprint?.namingConventions ? `全局命名规范（禁止自行变更）：${JSON.stringify(blueprint.namingConventions)}` : '',
+        blueprint ? `全局规则：必须 ${blueprint.rules.must.join('；')}；禁止 ${blueprint.rules.mustNot.join('；')}。` : '',
+        `[分层=${mod.layer}，范围=${scope.join(', ')}]. ${termsHint}`,
+      ].filter(Boolean).join(' '),
     };
   });
 }
@@ -298,9 +328,12 @@ export function planCustomizableTwinGraph(input: {
 
   const p1Top = 20;
   const p1Width = 840;
-  const p1Height = 174;
-  const p1CkptY = p1Top + p1Height + 54; // 248
-  const p2Top = p1CkptY + 68 + 72; // 388
+  const scaffoldFiles = goalSpec.engineeringBlueprint?.files
+    .filter(file => file.required && file.action === 'create')
+    .map(file => file.path) ?? [];
+  const p1Height = scaffoldFiles.length > 0 ? 264 : 174;
+  const p1CkptY = p1Top + p1Height + 54;
+  const p2Top = p1CkptY + 68 + 72;
   const p2Width = Math.max(840, 24 + slices.length * 272);
   const p2Height = 424;
   const p2CkptY = p2Top + p2Height + 50; // 862
@@ -565,6 +598,58 @@ export function planCustomizableTwinGraph(input: {
       conditionExpr: null,
     });
     phase1ExitId = p1GateId;
+  }
+
+  // A confirmed blueprint gets a deterministic scaffold task before the first
+  // module worker is forked. It runs after contract approval and is committed by
+  // P1.CKPT, so every parallel module starts from the same runnable skeleton.
+  if (scaffoldFiles.length > 0) {
+    const scaffoldId = makeNodeId('p1scaffold');
+    nodes.push({
+      id: scaffoldId,
+      scopeId,
+      code: 'P1.SCAFFOLD',
+      parentWbsId: p1ContainerId,
+      containerNodeId: p1ContainerId,
+      phaseId: p1ContainerId,
+      phaseTitle: '阶段 1 · 设计规格与契约计划',
+      depth: 1,
+      kind: 'task',
+      executorKind: 'agent',
+      capabilityId: workerCap,
+      assignedRole: 'worker',
+      assignedModel: null,
+      title: '按工程蓝图初始化最小骨架',
+      description: '严格按已确认 Product Engineering Blueprint 创建 required=true 且 action=create 的文件及必要目录；只建立最小可运行骨架，不实现业务功能、不增加蓝图外文件或依赖。',
+      planningRationale: '先确定入口、配置和目录结构，再创建 P1.CKPT；所有并行模块从同一脚手架基线分叉，避免各 Agent 重复生成或采用不同工程模板。',
+      requirementRefs: allReqCodes,
+      inputContract: '已验证的共享契约与 Product Engineering Blueprint',
+      outputContract: '与蓝图一致的最小工程骨架、文件清单及初始化结果',
+      fileScope: scaffoldFiles,
+      gateCommand: null,
+      branchCondition: null,
+      status: 'pending',
+      attemptCount: 0,
+      maxAttempts: 2,
+      collapsed: false,
+      positionX: 336,
+      positionY: p1Top + 154,
+      width: 212,
+      height: 72,
+      outputSummary: '',
+      restoreTargetCheckpointId: null,
+      updatedAt: now,
+    });
+    edges.push({
+      id: makeNodeId('edge'),
+      scopeId,
+      sourceNodeId: phase1ExitId,
+      targetNodeId: scaffoldId,
+      kind: 'dep',
+      label: 'scaffold',
+      conditionExpr: null,
+    });
+    phase1ExitId = scaffoldId;
   }
 
   // Explicit Inter-Phase Checkpoint 1 (between Phase 1 & Phase 2)
@@ -952,6 +1037,75 @@ export function planCustomizableTwinGraph(input: {
     });
   }
 
+  // Root-level engineering integration is a Phase 2 responsibility, distinct
+  // from P1 scaffold creation. It owns reconciliation of the manifest and HTML
+  // bootstrap after all feature slices have been integrated, so P2.INT can route
+  // missing package.json/index.html diagnostics without reopening P1 or borrowing
+  // an unrelated feature module's file scope.
+  const engineeringBlueprint = goalSpec.engineeringBlueprint;
+  const isWebProduct = Boolean(engineeringBlueprint &&
+    ['static_web', 'lightweight_app', 'complex_web', 'fullstack_app'].includes(engineeringBlueprint.productType));
+  const isStaticNativeWeb = Boolean(engineeringBlueprint &&
+    ['static_web', 'lightweight_app'].includes(engineeringBlueprint.productType) &&
+    ['none', 'vanilla_html_css_js'].includes(engineeringBlueprint.architecture.frontendFramework) &&
+    engineeringBlueprint.architecture.backendFramework === 'none' &&
+    engineeringBlueprint.architecture.database === 'none' &&
+    engineeringBlueprint.architecture.buildTool === 'none' &&
+    engineeringBlueprint.architecture.packageManager === 'none');
+  const requiresPackageManifest = Boolean(engineeringBlueprint &&
+    ((isWebProduct && !isStaticNativeWeb) ||
+      engineeringBlueprint.architecture.packageManager !== 'none' ||
+      engineeringBlueprint.architecture.buildTool !== 'none'));
+  const declaredRootFiles = engineeringBlueprint?.files
+    .filter(file => isRootIntegrationFile(file.path))
+    .map(file => file.path) ?? [];
+  // Root infrastructure ownership is derived from the confirmed architecture,
+  // not left optional for an LLM-generated file list to omit. These files are
+  // excluded from feature slices above and owned only by P2.ROOT.
+  const rootIntegrationFiles = [...new Set([
+    ...declaredRootFiles,
+    ...(isWebProduct ? ['index.html'] : []),
+    ...(requiresPackageManifest ? ['package.json'] : []),
+  ])];
+  const rootIntegrationId = rootIntegrationFiles.length > 0 ? makeNodeId('p2root') : null;
+  if (rootIntegrationId) {
+    nodes.push({
+      id: rootIntegrationId,
+      scopeId,
+      code: 'P2.ROOT',
+      parentWbsId: p2ContainerId,
+      containerNodeId: p2ContainerId,
+      phaseId: p2ContainerId,
+      phaseTitle: '阶段 2 · 工程根文件集成',
+      depth: 1,
+      kind: 'task',
+      executorKind: 'agent',
+      capabilityId: workerCap,
+      assignedRole: 'worker',
+      assignedModel: null,
+      title: '工程清单与启动入口集成',
+      description: '核对并修复已确认蓝图要求的根目录工程清单、HTML 启动入口及应用 bootstrap；不得更换技术栈，不得新增蓝图外依赖。',
+      planningRationale: 'P1.SCAFFOLD 负责首次创建；P2.ROOT 负责模块集成后的根文件一致性修复，作为 package.json/index.html 等结构诊断的明确返工责任人。',
+      requirementRefs: allReqCodes,
+      inputContract: 'P2.JOIN 汇聚后的模块集成快照与已确认 Product Engineering Blueprint',
+      outputContract: '符合蓝图的根目录工程清单、HTML 入口及 bootstrap',
+      fileScope: rootIntegrationFiles,
+      gateCommand: null,
+      branchCondition: null,
+      status: 'pending',
+      attemptCount: 0,
+      maxAttempts: 2,
+      collapsed: false,
+      positionX: 64,
+      positionY: p2CkptY - 130,
+      width: 248,
+      height: 76,
+      outputSummary: '',
+      restoreTargetCheckpointId: null,
+      updatedAt: now,
+    });
+  }
+
   // Explicit Inter-Phase Checkpoint 2 (between Phase 2 & Phase 3)
   nodes.push({
     id: p2CkptId,
@@ -995,11 +1149,22 @@ export function planCustomizableTwinGraph(input: {
     id: makeNodeId('edge'),
     scopeId,
     sourceNodeId: p2JoinId,
-    targetNodeId: p2CkptId,
+    targetNodeId: rootIntegrationId ?? p2CkptId,
     kind: 'dep',
-    label: 'checkpoint',
+    label: rootIntegrationId ? 'root-integration' : 'checkpoint',
     conditionExpr: null,
   });
+  if (rootIntegrationId) {
+    edges.push({
+      id: makeNodeId('edge'),
+      scopeId,
+      sourceNodeId: rootIntegrationId,
+      targetNodeId: p2CkptId,
+      kind: 'dep',
+      label: 'checkpoint',
+      conditionExpr: null,
+    });
+  }
 
   // Project integration preflight is a deterministic, fail-closed gate between
   // the Phase 2 integration checkpoint and the ordinary build/test gate.

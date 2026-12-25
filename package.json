@@ -20,6 +20,10 @@
     "verify:reference": "node scripts/verify-reference.mjs",
     "verify:parity": "node scripts/verify-parity.mjs",
     "package:release": "npm --prefix workflow-orchestrator run package:release",
-    "verify:gates": "npm --prefix workflow-orchestrator run verify:gates"
+    "verify:gates": "npm --prefix workflow-orchestrator run verify:gates",
+    "presetup": "node scripts/check-node-version.mjs",
+    "pretypecheck": "node scripts/check-node-version.mjs",
+    "preverify:gates": "node scripts/check-node-version.mjs",
+    "pretest": "node scripts/check-node-version.mjs"
   }
 }

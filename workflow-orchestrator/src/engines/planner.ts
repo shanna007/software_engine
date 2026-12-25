@@ -33,10 +33,15 @@ import {PmAgentDecomposer} from './pm-agent.ts';
 
 function projectScaffoldFileScopes(goalSpec: GoalSpec): string[] {
   const context = [goalSpec.title, goalSpec.goal, goalSpec.rawMarkdown, ...goalSpec.constraints].join(' ').toLowerCase();
-  if (/网页|网站|web端|web app|website|browser|浏览器|前端|react|vue|typescript|vite/.test(context)) {
+  // Only an explicitly requested framework/toolchain may trigger a framework scaffold.
+  // "Website" or "browser" alone is not evidence for npm, React, Vite or TypeScript.
+  if (/\breact\b|\bvue\b|\bsvelte\b|\bvite\b|typescript|前端工程|组件化前端/.test(context)) {
     return ['package.json', 'package-lock.json', 'index.html', 'vite.config.ts', 'tsconfig.json',
-      'vitest.config.ts', '.gitignore', '.env.example', 'README.md', 'src/main.ts', 'src/main.tsx',
+      'vitest.config.ts', '.gitignore', 'README.md', 'src/main.ts', 'src/main.tsx',
       'src/App.tsx', 'src/App.css', 'src/index.css', 'tests/**', 'test/**', '__tests__/**'];
+  }
+  if (/网页|网站|web端|web app|website|browser|浏览器|前端|静态网页/.test(context)) {
+    return ['index.html', 'README.md'];
   }
   if (/python|fastapi|django|flask/.test(context)) {
     return ['pyproject.toml', 'requirements.txt', 'main.py', 'app.py', '.gitignore', '.env.example', 'README.md', 'tests/**'];
@@ -53,8 +58,20 @@ function projectScaffoldFileScopes(goalSpec: GoalSpec): string[] {
 }
 
 export function projectVerificationCommand(goalSpec: GoalSpec, fallback: string): string {
+  const blueprint = goalSpec.engineeringBlueprint;
+  if (blueprint) {
+    const commands = [blueprint.architecture.buildCommand.trim(), blueprint.architecture.testCommand.trim()]
+      .filter(Boolean);
+    // A browser-only product without a build/test toolchain still gets a deterministic
+    // whitespace/conflict check; browser ACs remain independently unverified until exercised.
+    return commands.length > 0 ? [...new Set(commands)].join(' && ') : 'git diff --check';
+  }
   const context = [goalSpec.title, goalSpec.goal, goalSpec.rawMarkdown, ...goalSpec.constraints].join(' ').toLowerCase();
-  if (/网页|网站|web端|web app|website|browser|浏览器|前端|react|vue|vite/.test(context)) return 'npm run build && npm test';
+  // Never infer npm scripts from "web"/"browser" keywords. Without a blueprint,
+  // only use an explicitly supplied workspace verification command for web products.
+  if (/网页|网站|web端|web app|website|browser|浏览器|前端/.test(context)) {
+    return fallback?.trim() || 'git diff --check';
+  }
   if (/python|fastapi|django|flask/.test(context)) return 'python -m pytest';
   if (/golang|go 语言/.test(context)) return 'go test ./...';
   if (/java|spring boot|maven/.test(context)) return 'mvn test';
@@ -64,6 +81,9 @@ export function projectVerificationCommand(goalSpec: GoalSpec, fallback: string)
   return fallback;
 }
 export function ensureProjectScaffoldScopes(goalSpec: GoalSpec, report: PmDecompositionReport): PmDecompositionReport {
+  // A confirmed engineering blueprint is the authoritative, closed file-ownership contract.
+  // Do not append heuristic scaffold globs that are absent from that blueprint.
+  if (goalSpec.engineeringBlueprint) return report;
   const required = projectScaffoldFileScopes(goalSpec);
   if (required.length === 0 || report.slices.length === 0) return report;
   const targetIndex = Math.max(0, report.slices.findIndex(slice => slice.executorKind === 'agent' && slice.assignedRole !== 'evaluator'));

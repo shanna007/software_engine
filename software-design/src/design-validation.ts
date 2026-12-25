@@ -15,6 +15,161 @@ export function validateDesign(body: DesignBody, input: DesignInputDraft): Desig
   const existing = new Set(input.workspace.existingPaths);
   const evidence = new Set(designEvidenceIds(input));
   const unique = (ids: string[], path: string) => {if (new Set(ids).size !== ids.length) add(path, 'duplicate', '编号或引用重复');};
+  if (body.engineeringBlueprint) {
+    const blueprint = body.engineeringBlueprint;
+    unique(blueprint.files.map(f => f.path), 'engineeringBlueprint.files.path');
+    blueprint.designSystem.colorTokens.forEach((token, i) => {
+      if (!/^--[a-z][a-z0-9-]*\s*:\s*\S+/i.test(token)) {
+        add(`engineeringBlueprint.designSystem.colorTokens[${i}]`, 'invalid_color_token',
+          '颜色 Token 必须采用 CSS 自定义属性声明格式，例如 --color-primary: #e76f51，便于各 Agent 共享并由工程检查验证');
+      }
+    });
+    for (const [i, file] of blueprint.files.entries()) {
+      const owner = modules.get(file.ownerModuleId);
+      if (!owner) add(`engineeringBlueprint.files[${i}].ownerModuleId`, 'unknown_file_owner', `文件 ${file.path} 指向不存在的模块 ${file.ownerModuleId}`);
+      else if (!owner.files.some(f => f.path === file.path && f.action === file.action)) add(`engineeringBlueprint.files[${i}]`, 'file_contract_mismatch', `文件 ${file.path} 的蓝图归属/动作必须与模块 ${file.ownerModuleId} 的文件清单一致`);
+    }
+    for (const module of body.modules) for (const file of module.files) {
+      if (!blueprint.files.some(f => f.path === file.path && f.ownerModuleId === module.id && f.action === file.action)) add('engineeringBlueprint.files', 'file_contract_missing', `模块 ${module.id} 的文件 ${file.path} 未进入统一工程蓝图`);
+    }
+    if (blueprint.productType === 'static_web') {
+      const a = blueprint.architecture;
+      if (a.backendFramework !== 'none' || a.database !== 'none' || a.buildTool !== 'none' || a.packageManager !== 'none' ||
+          !['vanilla_html_css_js', 'none'].includes(a.frontendFramework)) {
+        add('engineeringBlueprint.architecture', 'static_web_overengineered', 'static_web 必须采用无后端、无数据库、无构建工具、无包管理器的原生前端架构；若确有复杂工程需求，应重新分类为 lightweight_app 或 complex_web');
+      }
+      if (!blueprint.files.some(f => f.path === 'index.html')) add('engineeringBlueprint.files', 'static_entry_missing', '静态网页蓝图必须包含 index.html');
+    }
+    if (!blueprint.interfaces || !blueprint.namingConventions) {
+      add('engineeringBlueprint', 'incomplete_engineering_contract',
+        '新设计必须显式提供 interfaces 与 namingConventions；旧版已确认快照可继续读取，但不得作为新设计确认稿。');
+    }
+    if (blueprint.interfaces) {
+      unique(blueprint.interfaces.map(item => item.id), 'engineeringBlueprint.interfaces.id');
+      const declaredInterfaces = new Map(body.interfaces.map(item => [item.id, item]));
+      for (const [i, item] of blueprint.interfaces.entries()) {
+        const path = `engineeringBlueprint.interfaces[${i}]`;
+        const provider = modules.get(item.providerModuleId);
+        if (!provider) add(`${path}.providerModuleId`, 'unknown_interface_provider', `接口 ${item.id} 的提供模块 ${item.providerModuleId} 不存在`);
+        else if (!provider.files.some(file => file.path === item.sourceFile)) {
+          add(`${path}.sourceFile`, 'interface_source_not_owned',
+            `接口 ${item.id} 的实现文件 ${item.sourceFile} 必须属于提供模块 ${item.providerModuleId} 的文件清单`);
+        }
+        if (!blueprint.files.some(file => file.path === item.sourceFile && file.ownerModuleId === item.providerModuleId)) {
+          add(`${path}.sourceFile`, 'interface_source_missing_from_blueprint',
+            `接口 ${item.id} 的实现文件必须进入工程蓝图并由提供模块唯一拥有`);
+        }
+        unique(item.consumerModuleIds, `${path}.consumerModuleIds`);
+        for (const consumerId of item.consumerModuleIds) if (consumerId !== 'external' && !modules.has(consumerId)) {
+          add(`${path}.consumerModuleIds`, 'unknown_module', `接口 ${item.id} 的消费模块 ${consumerId} 不存在`);
+        }
+        if (item.kind === 'function' && !/^[a-z][A-Za-z0-9]*$/.test(item.name)) {
+          add(`${path}.name`, 'invalid_function_name', '函数接口导出名称必须使用 camelCase，例如 loadTaskList');
+        }
+        if (item.kind === 'http' && !/^\/api(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/.test(item.name)) {
+          add(`${path}.name`, 'invalid_api_path', 'HTTP API 路径必须使用 /api + kebab-case，例如 /api/task-items');
+        }
+        if (item.kind === 'type' && !/^[A-Z][A-Za-z0-9]*$/.test(item.name)) {
+          add(`${path}.name`, 'invalid_type_name', '类型接口名称必须使用 PascalCase，例如 TaskRecord');
+        }
+        if (item.kind === 'function' && !/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(item.name)) {
+          add(`${path}.name`, 'invalid_export_symbol', '函数接口必须提供合法 JavaScript/TypeScript 导出标识符');
+        }
+        if (item.kind === 'http' && blueprint.productType === 'fullstack_app' &&
+            provider && !['backend', 'integration'].includes(provider.layer)) {
+          add(`${path}.providerModuleId`, 'http_provider_layer_mismatch',
+            '全栈 HTTP API 必须由 backend 或 integration 模块提供，不能由纯 UI 模块冒充服务端接口');
+        }
+        const sourceContract = declaredInterfaces.get(item.id);
+        if (!sourceContract) add(path, 'interface_body_mismatch', `接口 ${item.id} 未在顶层 interfaces 中定义`);
+        else {
+          const expectedConsumers = [...sourceContract.consumers].sort();
+          const actualConsumers = [...item.consumerModuleIds].sort();
+          if (sourceContract.provider !== item.providerModuleId ||
+              sourceContract.kind !== item.kind ||
+              JSON.stringify(expectedConsumers) !== JSON.stringify(actualConsumers) ||
+              sourceContract.input !== item.input || sourceContract.result !== item.result ||
+              sourceContract.failure !== item.failure || sourceContract.sideEffects !== item.sideEffects) {
+            add(path, 'interface_body_mismatch', `接口 ${item.id} 与顶层 interfaces 契约不一致；provider、consumers、kind、input、result、failure、sideEffects 必须完全一致`);
+          }
+        }
+      }
+      for (const item of body.interfaces) if (!blueprint.interfaces.some(contract => contract.id === item.id)) {
+        add('engineeringBlueprint.interfaces', 'interface_contract_missing', `顶层接口 ${item.id} 未进入工程蓝图的正式接口清单`);
+      }
+    }
+    if (blueprint.namingConventions) {
+      const expected = {
+        fileNaming: 'kebab-case', functionNaming: 'camelCase', typeNaming: 'PascalCase',
+        componentNaming: 'PascalCase', cssClassNaming: 'kebab-case', cssTokenNaming: '--kebab-case',
+        apiPathNaming: '/api + kebab-case', jsonFieldNaming: 'camelCase',
+      };
+      for (const [key, value] of Object.entries(expected)) {
+        if (blueprint.namingConventions[key as keyof typeof expected] !== value) {
+          add(`engineeringBlueprint.namingConventions.${key}`, 'naming_convention_mismatch',
+            `${key} 必须统一为 ${value}，不允许各 Agent 自行选择命名风格`);
+        }
+      }
+    }
+    if (blueprint.productType === 'static_web') {
+      const a = blueprint.architecture;
+      if (!['none', 'vanilla_html_css_js'].includes(a.frontendFramework) ||
+          a.backendFramework !== 'none' || a.database !== 'none' ||
+          a.buildTool !== 'none' || a.packageManager !== 'none' || a.runtime !== 'browser') {
+        add('engineeringBlueprint.architecture', 'static_web_architecture_conflict',
+          'static_web 必须使用浏览器原生 HTML/CSS/JS；不得引入框架、构建工具、包管理器、后端或数据库');
+      }
+    }
+    if (blueprint.productType === 'complex_web' &&
+        (blueprint.architecture.backendFramework !== 'none' || blueprint.architecture.database !== 'none')) {
+      add('engineeringBlueprint.architecture', 'complex_web_backend_conflict',
+        'complex_web 表示复杂前端应用；如果确实需要自建后端和数据库，应改为 fullstack_app');
+    }
+    const nativeFrontend = ['none', 'vanilla_html_css_js'].includes(blueprint.architecture.frontendFramework);
+    if (nativeFrontend) {
+      for (const file of blueprint.files) {
+        const owner = modules.get(file.ownerModuleId);
+        if (owner?.layer === 'frontend' && /\\.(?:ts|tsx|jsx|vue|svelte)$/i.test(file.path)) {
+          add('engineeringBlueprint.files', 'frontend_framework_file_mismatch',
+            `原生 HTML/CSS/JS 前端模块 ${owner.id} 不应生成 ${file.path}；请统一产品类型、前端框架和文件扩展名，不能一边声明 vanilla 一边生成 TSX/React 入口。`);
+        }
+      }
+    }
+    if (blueprint.productType === 'lightweight_app') {
+      const a = blueprint.architecture;
+      if (a.backendFramework !== 'none' || a.database !== 'none' || a.runtime !== 'browser') {
+        add('engineeringBlueprint.architecture', 'lightweight_app_overengineered',
+          'lightweight_app 默认是浏览器端轻量交互应用，不应引入后端或数据库；LocalStorage/IndexedDB 不属于后端数据库服务');
+      }
+      if (['react', 'vue', 'svelte'].includes(a.frontendFramework) &&
+          (a.buildTool === 'none' || a.packageManager === 'none')) {
+        add('engineeringBlueprint.architecture', 'lightweight_framework_toolchain_missing',
+          '选择 React/Vue/Svelte 时必须同时明确构建工具与包管理器；若不需要工具链，请选择原生前端架构');
+      }
+    }
+    if (blueprint.productType === 'complex_web') {
+      const a = blueprint.architecture;
+      if (!['react', 'vue', 'svelte'].includes(a.frontendFramework) ||
+          a.buildTool === 'none' || a.packageManager === 'none') {
+        add('engineeringBlueprint.architecture', 'complex_web_toolchain_missing',
+          'complex_web 必须明确 React/Vue/Svelte、构建工具和包管理器；后端与数据库仍可为 none');
+      }
+    }
+    if (blueprint.productType === 'fullstack_app') {
+      const a = blueprint.architecture;
+      if (a.backendFramework === 'none' || a.database === 'none' ||
+          !['vanilla_html_css_js', 'react', 'vue', 'svelte'].includes(a.frontendFramework)) {
+        add('engineeringBlueprint.architecture', 'fullstack_stack_incomplete',
+          'fullstack_app 必须明确浏览器前端（原生或框架均可）、后端框架和数据库；不能仅因为网页需要数据就漏掉服务端与数据层设计');
+      }
+      if (!blueprint.interfaces?.some(item => item.kind === 'http')) {
+        add('engineeringBlueprint.interfaces', 'fullstack_http_contract_missing',
+          'fullstack_app 必须至少定义一条 HTTP API 契约，包含路径/名称、请求、响应、失败语义和副作用');
+      }
+    }
+    if (blueprint.productType === 'fullstack_app' && blueprint.architecture.backendFramework === 'none') add('engineeringBlueprint.architecture.backendFramework', 'fullstack_backend_missing', '全栈产品必须明确后端技术栈');
+    if (blueprint.productType === 'cli_tool' && blueprint.architecture.frontendFramework !== 'none') add('engineeringBlueprint.architecture.frontendFramework', 'cli_frontend_unexpected', 'CLI 工具不应无需求地引入前端框架');
+  }
   const reqRefs = (ids: string[], path: string) => ids.forEach(id => {if (!requirements.has(id)) add(path, 'unknown_requirement', `未知原始需求 ${id}`);});
   const modRefs = (ids: string[], path: string) => ids.forEach(id => {if (!modules.has(id)) add(path, 'unknown_module', `未知模块 ${id}`);});
   unique(body.modules.map(m => m.id), 'modules.id');

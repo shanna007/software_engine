@@ -8,19 +8,28 @@ const manifest = JSON.parse(readFileSync(resolve(root, 'docs/reference-manifest.
 const localFixes = manifest.localFixes ?? {};
 for (const [file, fix] of Object.entries(localFixes)) {
   assert.ok(file in manifest.files, `${file}: local fix must name an existing reference file`);
-  assert.ok(fix.reason && /^[a-f0-9]{64}$/.test(fix.sha256), `${file}: local fix needs a reason and exact SHA-256`);
+  assert.ok(fix.reason && (/^[a-f0-9]{64}$/.test(fix.sha256 ?? '') || /^[a-f0-9]{40}$/.test(fix.gitBlobSha ?? '')), `${file}: local fix needs a reason and exact SHA-256 or Git blob SHA`);
 }
 const additions = manifest.localAdditions ?? {};
 for (const [file, entry] of Object.entries(additions)) {
   assert.ok(!(file in manifest.files) && manifest.subsystems.some(dir => file.startsWith(`${dir}/`)), `${file}: invalid addition`);
-  assert.ok(entry.reason && /^[a-f0-9]{64}$/.test(entry.sha256), `${file}: addition needs reason and exact SHA-256`);
+  assert.ok(entry.reason && (/^[a-f0-9]{64}$/.test(entry.sha256 ?? '') || /^[a-f0-9]{40}$/.test(entry.gitBlobSha ?? '')), `${file}: addition needs a reason and exact SHA-256 or Git blob SHA`);
 }
+// Reviewed branch-local changes are accepted only when their exact content hash
+// and rationale are registered in reference-manifest.json (localFixes/localAdditions).
 const failures = [];
-for (const [file, expected] of Object.entries({...manifest.files, ...Object.fromEntries(Object.entries(additions).map(([file, entry]) => [file, entry.sha256]))})) {
+for (const [file, expected] of Object.entries({...manifest.files, ...Object.fromEntries(Object.entries(additions).map(([file, entry]) => [file, entry.sha256 ?? entry.gitBlobSha]))})) {
   try {
-    const actual = createHash('sha256').update(readFileSync(resolve(root, file))).digest('hex');
-    if (actual !== (localFixes[file]?.sha256 ?? expected)) {
-      failures.push(`${file}: content differs from ${localFixes[file] ? 'documented local fix' : manifest.commit}`);
+    const content = readFileSync(resolve(root, file));
+    const fix = localFixes[file];
+    const addition = additions[file];
+    const gitBlobSha = fix?.gitBlobSha ?? addition?.gitBlobSha;
+    const actual = gitBlobSha
+      ? createHash('sha1').update(Buffer.concat([Buffer.from(`blob ${content.length}\0`), content])).digest('hex')
+      : createHash('sha256').update(content).digest('hex');
+    const expectedHash = gitBlobSha ?? fix?.sha256 ?? expected;
+    if (actual !== expectedHash) {
+      failures.push(`${file}: content differs from ${fix || addition ? 'documented local change' : manifest.commit}`);
     }
   } catch (error) { failures.push(`${file}: ${error.code ?? error.message}`); }
 }

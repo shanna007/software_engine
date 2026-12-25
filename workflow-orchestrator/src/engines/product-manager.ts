@@ -11,6 +11,7 @@ import {dirname, extname, isAbsolute, join, posix as pathPosix, relative, resolv
 import {deflateRawSync} from 'node:zlib';
 import {OrchestratorError} from '../shared/errors.ts';
 import type {GoalSpec, GraphNode, NodeAttemptRecord} from '../shared/types.ts';
+import {resolveAcceptanceVerificationCommand} from './acceptance-policy.ts';
 
 export interface ProductTaskSummary {
   nodeId: string;
@@ -198,8 +199,10 @@ function buildAcResults(input: SnapshotProductInput, nodes: GraphNode[]): Produc
       if (node.status === 'failed' || attempt?.status === 'failed' ||
         attempt?.gatePassed === false) {
         status = 'failed';
-      } else if (node.status === 'succeeded' && attempt?.status === 'succeeded' &&
-        attempt.gatePassed === true) {
+      } else if (ac.verifyCommand?.trim() && node.gateCommand?.trim() === ac.verifyCommand.trim() &&
+        node.status === 'succeeded' && attempt?.status === 'succeeded' && attempt.gatePassed === true) {
+        // A generic module gate is not proof for every linked AC. Only an exact,
+        // AC-owned command can seed a passing result before the explicit verify action.
         status = 'passed';
       }
       return {node, attempt, status};
@@ -217,7 +220,7 @@ function buildAcResults(input: SnapshotProductInput, nodes: GraphNode[]): Produc
       criterion: ac.label,
       status,
       nodeCode: linked.length ? linked.map(node => node.code).join(', ') : undefined,
-      gateCommand: ac.verifyCommand || commands.join('\n') || undefined,
+      gateCommand: resolveAcceptanceVerificationCommand(ac, input.worktreePath) || commands.join('\n') || undefined,
       evidence: evidence || undefined,
     };
   });
@@ -551,6 +554,19 @@ export class ProductManager {
     const directory = this.findRunProductDir(runId);
     if (!directory) throw new OrchestratorError('NOT_FOUND', '未找到该运行的产物记录', 404);
     const manifest = this.getManifest(runId);
+    const expectedIds = manifest.acResults.map(item => item.id);
+    const receivedIds = acResults.map(item => item.id);
+    if (new Set(receivedIds).size !== receivedIds.length ||
+        expectedIds.length !== receivedIds.length ||
+        expectedIds.some(id => !receivedIds.includes(id))) {
+      throw new OrchestratorError('VALIDATION_ERROR',
+        '验收结果必须与产品清单中的 AC 一一对应，不能遗漏、重复或新增验收项。', 400);
+    }
+    if (acResults.some(item => item.status === 'passed' &&
+        (!item.gateCommand?.trim() || !item.evidence?.trim()))) {
+      throw new OrchestratorError('VALIDATION_ERROR',
+        'AC 只有在提供独立验收命令和非空执行证据后才能标记为通过。', 400);
+    }
     const filesDir = this.getFilesDir(runId);
     const updated = {...manifest, acResults, generatedAt: new Date().toISOString()};
     const previewPath = await this.buildPreviewPage(filesDir, updated);
@@ -741,17 +757,9 @@ export class ProductManager {
   }
 
   buildZip(runId: string): {filename: string; buffer: Buffer} {
-    const manifest = this.getManifest(runId);
-    const notPassed = manifest.acResults.filter(item => item.status !== 'passed');
-    if (manifest.acResults.length === 0 || notPassed.length > 0) {
-      throw new OrchestratorError(
-        'CONFLICT',
-        manifest.acResults.length === 0
-          ? '产品暂不可下载：当前需求没有定义 AC，无法完成逐条验收。'
-          : `产品暂不可下载：${notPassed.length}/${manifest.acResults.length} 条 AC 尚未全部通过，请完成逐条验收后再下载 ZIP。`,
-        409,
-      );
-    }
+    // ZIP is an export of the current generated snapshot, not an acceptance
+    // certificate. Keep AC status visible in the manifest/UI, but never block
+    // users from downloading an unverified or failed working version.
     const root = this.getFilesDir(runId);
     const files = collectFiles(makeTree(root));
     const localParts: Buffer[] = [];

@@ -148,7 +148,7 @@ test('HTTP PM input preserves original IDs, priority projection, cross-module NF
     assert.deepEqual(compatible.modules!.map(m => m.relatedFrCodes), confirmed.body.modules.map(m => m.requirementIds));
     confirmed.body.modules.forEach((m, i) => {
       const mapped = compatible.modules![i]!;
-      assert.equal(mapped.name, m.name); assert.equal(mapped.layer, m.layer);
+      assert.equal(mapped.id, m.id); assert.equal(mapped.name, m.name); assert.equal(mapped.layer, m.layer);
       assert.deepEqual(mapped.artifacts, m.files.map(f => f.path));
       assert.ok(mapped.relatedFrCodes.includes('NFR-bounded-memory'));
       for (const api of confirmed.body.interfaces.filter(c => c.provider === m.id || c.consumers.includes(m.id))) {

@@ -9,7 +9,7 @@ import {hasForwardCycle} from '../src/core/twin-graph.ts';
 import {computeCapabilityHealthProfile} from '../src/core/telemetry.ts';
 import type {NodeAttemptRecord} from '../src/shared/types.ts';
 import {CognitiveConsolidator} from '../src/engines/dreaming.ts';
-import {WorkflowPlannerEngine} from '../src/engines/planner.ts';
+import {WorkflowPlannerEngine, projectVerificationCommand} from '../src/engines/planner.ts';
 import {OrchestratorStore} from '../src/store/database.ts';
 
 function run(): void {
@@ -17,6 +17,21 @@ function run(): void {
   const store = new OrchestratorStore(join(tempRoot, 'planner.sqlite'));
 
   try {
+    const staticWebSpec = {
+      title: '静态网页番茄钟', goal: '纯 HTML/CSS/JS 浏览器应用', rawMarkdown: '',
+      constraints: [], engineeringBlueprint: {
+        architecture: {buildCommand: '', testCommand: ''},
+      },
+    } as unknown as Parameters<typeof projectVerificationCommand>[0];
+    assert.equal(projectVerificationCommand(staticWebSpec, 'npm run build && npm test'), 'git diff --check',
+      'static browser products must not inherit npm build/test commands from the workspace');
+    const reactWebSpec = {
+      ...staticWebSpec,
+      engineeringBlueprint: {architecture: {buildCommand: 'npm run build', testCommand: 'npm test'}},
+    } as unknown as Parameters<typeof projectVerificationCommand>[0];
+    assert.equal(projectVerificationCommand(reactWebSpec, 'echo ignored'), 'npm run build && npm test',
+      'blueprint build/test commands must be authoritative');
+
     const ws = store.createWorkspace({
       name: 'Verify Repo',
       rootPath: join(tempRoot, 'repo'),

@@ -617,9 +617,15 @@ test('P4 convergence controller stops after two stagnant rounds and records a re
     blockers: ['无关键阻塞'], stagnantRounds: first.stagnantRounds},
     candidate: '基础番茄钟：开始、暂停、结束', blockers: ['无关键阻塞'], round: 2,
     maxRounds: 5, state: 'discussing'});
-  assert.equal(second.decision, 'needs_human');
-  assert.equal(second.reason, 'no_substantive_progress');
-  assert.equal(second.stagnantRounds, 2);
+  assert.equal(second.decision, 'continue');
+  assert.equal(second.stagnantRounds, 1);
+  const third = assessConvergence({previous: {candidate: '基础番茄钟：开始、暂停、结束',
+    blockers: ['无关键阻塞'], stagnantRounds: second.stagnantRounds},
+    candidate: '基础番茄钟：开始、暂停、结束', blockers: ['无关键阻塞'], round: 3,
+    maxRounds: 5, state: 'discussing'});
+  assert.equal(third.decision, 'needs_human');
+  assert.equal(third.reason, 'no_substantive_progress');
+  assert.equal(third.stagnantRounds, 2);
 });
 
 test('P4 convergence controller converges on a resolved core goal and escalates explicit blockers', async () => {

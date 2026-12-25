@@ -11,11 +11,13 @@
 
 import {randomUUID} from 'node:crypto';
 import {existsSync, mkdirSync, readFileSync} from 'node:fs';
-import {dirname, join} from 'node:path';
+import {dirname, join, normalize} from 'node:path';
 import {executeAgentCoder, getAgentCoderConfig, RunConcurrencyLimiter} from '../adapters/agent-coder.ts';
-import {buildAgentTaskPrompt} from './agent-prompt.ts';
-import {selectProjectRepairNode} from './project-integrity.ts';
+import {buildAgentTaskPrompt, collectPreviousFailureReason} from './agent-prompt.ts';
+import {selectProjectRepairNodes} from './project-integrity.ts';
+import {createFailureFingerprint, isNoOpFailureRetry} from './failure-fingerprint.ts';
 import {ProductManager, type ProductAcResult} from './product-manager.ts';
+import {hasNoTestExecutionEvidence, resolveAcceptanceVerificationCommand} from './acceptance-policy.ts';
 import {buildRehydrationCapsule} from '../core/cognitive.ts';
 import {renderUbiquitousLanguageSection} from '../core/ddd.ts';
 import {
@@ -365,15 +367,19 @@ export class WorkflowOrchestratorEngine {
       const linked = nodes.filter(node => node.id === ac.evidenceNodeId ||
         node.requirementRefs.includes(ac.id) || node.requirementRefs.includes(ac.code) ||
         (!!requirement && (node.requirementRefs.includes(requirement.id) || node.requirementRefs.includes(requirement.code))));
-      const command = ac.verifyCommand?.trim() || linked.find(node => node.gateCommand?.trim())?.gateCommand?.trim();
+      const command = resolveAcceptanceVerificationCommand(ac, run.worktreePath);
       const base = {id: ac.id, criterion: ac.label, nodeCode: linked.map(node => node.code).join(', ') || undefined, gateCommand: command || undefined};
       if (!command) {
         results.push({...base, status: 'unverified', evidence: '没有为该验收标准配置独立可执行的 verifyCommand，不能将其计为通过。请在需求/测试任务中补充对应 AC 测试命令。'});
         continue;
       }
       const outcome = await this.certifier.runShellGate(run, {gateCommand: command});
-      results.push({...base, status: outcome.passed ? 'passed' : 'failed',
-        evidence: `${outcome.summary}${outcome.output ? `\n${outcome.output.slice(0, 1200)}` : ''}`});
+      const executionEvidence = [outcome.summary, outcome.output].filter(Boolean).join('\n');
+      const noTestsExecuted = hasNoTestExecutionEvidence(executionEvidence);
+      results.push({...base, status: outcome.passed && outcome.exitCode === 0 && !noTestsExecuted ? 'passed' : 'failed',
+        evidence: ['验收命令：' + command, '退出码：' + outcome.exitCode, outcome.summary,
+          noTestsExecuted ? '验收命令未执行任何测试用例，拒绝标记通过。' : '',
+          outcome.output?.slice(0, 1200)].filter(Boolean).join('\n')});
     }
     return this.productManager.updateAcceptanceResults(runId, results);
   }
@@ -488,23 +494,25 @@ export class WorkflowOrchestratorEngine {
       const environmentFailure = /前置依赖安装失败|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|network timeout|registry.*unavailable/i.test(gateOutput);
       const diagnosticOutput = integrityFailure?.outputSummary ??
         (!environmentFailure ? gateOutput : '');
-      const repairTarget = diagnosticOutput
-        ? selectProjectRepairNode(nodes, diagnosticOutput)
-        : undefined;
+      const repairTargets = diagnosticOutput
+        ? selectProjectRepairNodes(nodes, diagnosticOutput)
+        : [];
       const failedGates = nodes.filter(node =>
         node.kind === 'gate_shell' && node.status === 'failed',
       );
       this.store.updateRun(run.id, {
         maxReworkIterations: run.maxReworkIterations + 1,
       });
-      const retryNodeIds = repairTarget
-        ? computeRewindSet(nodes, this.store.listGraphEdges(run.id), repairTarget.id)
+      const edges = this.store.listGraphEdges(run.id);
+      const retryNodeIds = repairTargets.length > 0
+        ? new Set(repairTargets.flatMap(target =>
+          [...computeRewindSet(nodes, edges, target.id)]))
         : new Set(failedGates.map(node => node.id));
       for (const retryNodeId of retryNodeIds) {
         this.store.updateNodeState(retryNodeId, {
           status: 'pending',
-          outputSummary: repairTarget
-            ? `人工授权定向返工：${repairTarget.code}`
+          outputSummary: repairTargets.length > 0
+            ? `人工授权多文件定向返工（${repairTargets.map(target => target.code).join(', ')}）：\n${diagnosticOutput}`
             : '人工授权一次额外门禁重试。',
         });
       }
@@ -518,11 +526,161 @@ export class WorkflowOrchestratorEngine {
         runId: run.id,
         category: 'checkpoint',
         author: 'Operator',
-        title: repairTarget ? '人工授权一次额外定向代码返工' : '人工授权一次额外门禁重试',
-        detail: repairTarget
-          ? `返工上限由 ${run.maxReworkIterations} 增至 ${run.maxReworkIterations + 1}；责任任务 ${repairTarget.code} 已重新排队，并保留无关阶段交付物。`
+        title: repairTargets.length > 0 ? '人工授权一次多文件定向代码返工' : '人工授权一次额外门禁重试',
+        detail: repairTargets.length > 0
+          ? `返工上限由 ${run.maxReworkIterations} 增至 ${run.maxReworkIterations + 1}；责任任务 ${repairTargets.map(target => target.code).join(', ')} 已重新排队，并保留无关阶段交付物。`
           : `返工上限由 ${run.maxReworkIterations} 增至 ${run.maxReworkIterations + 1}；已重新排队 ${failedGates.map(node => node.code).join(', ') || '失败门禁'}。`,
       });
+    } else if (item.kind === 'escalation' &&
+        (item.question.startsWith('P2.INT 检测到未分配的工程文件责任') ||
+          item.question.startsWith('P2.INT 结构诊断没有匹配的 P2 文件责任人')) &&
+        (action === 'approve' || action === 'override')) {
+      // Approval authorizes narrowly-scoped repair workers for every diagnosed
+      // file group. Root infrastructure and ordinary source files remain
+      // separate tasks; approval never broadens an existing business module.
+      const diagnosticOutput = item.contextSnippet ?? '';
+      const rootFiles = new Set<string>();
+      const importFiles = new Set<string>();
+      const testFiles = new Set<string>();
+      const appContractFiles = new Set<string>();
+      let unsupportedDiagnostic = false;
+      let diagnosticCount = 0;
+      const safeProjectPath = (value: string): string | null => {
+        const normalized = normalize(value).replaceAll('\\', '/');
+        if (!normalized || normalized.startsWith('/') || normalized === '..' || normalized.startsWith('../') ||
+            normalized.split('/').some(part => part === '..')) return null;
+        return normalized.replace(/^\.\//, '');
+      };
+      for (const line of diagnosticOutput.split('\n')) {
+        const marker = line.match(/\[PROJECT_INTEGRITY\]\s+(\{.*\})/);
+        if (!marker) continue;
+        try {
+          const diagnostic = JSON.parse(marker[1]!) as {category?: string; path?: string; relatedPath?: string};
+          diagnosticCount += 1;
+          const diagnosticPath = diagnostic.path ? safeProjectPath(diagnostic.path) : null;
+          const isTestPath = (value: string) =>
+            /^(?:tests?|__tests__)\//.test(value) || /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(value);
+          if (!diagnosticPath) unsupportedDiagnostic = true;
+          else if (['manifest_missing', 'manifest_invalid'].includes(diagnostic.category ?? '') && diagnosticPath === 'package.json') rootFiles.add('package.json');
+          else if (diagnostic.category === 'config_invalid' && diagnosticPath === 'package.json') rootFiles.add('package.json');
+          else if (['entry_undefined', 'entry_missing'].includes(diagnostic.category ?? '') && diagnosticPath === 'index.html') rootFiles.add('index.html');
+          else if (diagnostic.category === 'dependency_missing') rootFiles.add('package.json');
+          else if (isTestPath(diagnosticPath) && ['architecture_conflict', 'config_invalid', 'entry_missing'].includes(diagnostic.category ?? '')) testFiles.add(diagnosticPath);
+          else if (diagnostic.category === 'architecture_conflict' && /^(?:src|app|pages|components)\//.test(diagnosticPath)) {
+            appContractFiles.add(diagnosticPath);
+            // A DOM contract spans the runtime selector and the HTML declaration.
+            if (diagnostic.relatedPath && /^[A-Za-z][\w:.-]*$/.test(diagnostic.relatedPath)) appContractFiles.add('index.html');
+          }
+          else if (diagnostic.category === 'import_missing' && diagnostic.relatedPath?.startsWith('.')) {
+            const importer = diagnosticPath;
+            const provider = safeProjectPath(normalize(join(dirname(diagnosticPath), diagnostic.relatedPath)));
+            if (!provider) unsupportedDiagnostic = true;
+            else { importFiles.add(importer); importFiles.add(provider); }
+          } else unsupportedDiagnostic = true;
+        } catch { unsupportedDiagnostic = true; }
+      }
+      // A DOM contract repair owns index.html together with the runtime selector; avoid overlapping root-task ownership.
+      if (appContractFiles.size > 0) {
+        rootFiles.delete('index.html');
+        appContractFiles.add('index.html');
+      }
+      const nodes = this.store.listGraphNodes(run.id);
+      const edges = this.store.listGraphEdges(run.id);
+      const joinNode = nodes.find(node => node.code === 'P2.JOIN');
+      const checkpoint = nodes.find(node => node.code === 'P2.CKPT');
+      const restoreNode = nodes.find(node => node.id === item.nodeId);
+      if (unsupportedDiagnostic || diagnosticCount === 0 || (rootFiles.size === 0 && importFiles.size === 0 && testFiles.size === 0 && appContractFiles.size === 0) || !joinNode || !checkpoint || !restoreNode) {
+        this.store.updateNodeState(item.nodeId!, {status: 'failed', outputSummary: '批准未执行：诊断包含不支持的文件类型、越界路径或缺少 P2 汇聚/检查点；未授予任何额外写权限。请修正蓝图后重新生成工作流。'});
+        this.store.updateRun(run.id, {status: 'failed', finishedAt: new Date().toISOString()});
+        this.store.appendAudit({workflowId: run.workflowId, runId: run.id, category: 'checkpoint', author: 'RecoveryController', title: '批准范围校验失败，安全停止', detail: '仅允许 package.json/index.html、AC 测试文件、可安全解析的本地 import_missing，以及 src/app/pages/components 下明确的 DOM/入口契约诊断；拒绝越界路径或未知诊断。'});
+      } else {
+        const p2Container = nodes.find(node => node.code === 'P2');
+        const worker = nodes.find(node => node.code.startsWith('P2.T') && (node.executorKind === 'agent' || node.executorKind === 'agent-coder'));
+        const rootExisting = nodes.find(node => node.code === 'P2.ROOT');
+        const importExisting = nodes.find(node => node.code === 'P2.INT.REPAIR');
+        const testExisting = nodes.find(node => node.code === 'P2.TEST.REPAIR');
+        const appExisting = nodes.find(node => node.code === 'P2.APP.REPAIR');
+        const repairNodes: GraphNode[] = [];
+        const now = new Date().toISOString();
+        if (rootFiles.size > 0) {
+          const rootId = rootExisting?.id ?? 'p2root-repair-' + randomUUID().slice(0, 8);
+          repairNodes.push({id: rootId, scopeId: run.id, code: 'P2.ROOT', parentWbsId: p2Container?.id ?? null,
+            containerNodeId: p2Container?.id ?? joinNode.containerNodeId, phaseId: p2Container?.phaseId ?? joinNode.phaseId,
+            phaseTitle: joinNode.phaseTitle, depth: 1, kind: 'task', executorKind: 'agent',
+            capabilityId: worker?.capabilityId ?? 'native-api', assignedRole: 'worker', assignedModel: worker?.assignedModel ?? null,
+            title: '工程根文件责任修复',
+            description: '仅修复经人工批准的 package.json / index.html 结构诊断；遵循已确认技术栈，不得修改业务模块或蓝图外文件。',
+            planningRationale: '人工批准后创建独立根文件责任任务，权限仅覆盖本次诊断命中的根文件。',
+            requirementRefs: joinNode.requirementRefs, inputContract: 'P2.INT 原始结构诊断与已确认工程蓝图',
+            outputContract: '修复后的根工程清单与 HTML 入口', fileScope: [...rootFiles],
+            gateCommand: null, branchCondition: null, status: 'pending', attemptCount: 0, maxAttempts: 2, collapsed: false,
+            positionX: rootExisting?.positionX ?? 64, positionY: checkpoint.positionY - 120, width: 248, height: 76,
+            outputSummary: '人工批准的根文件修复范围：' + [...rootFiles].join(', ') + '\n' + diagnosticOutput,
+            restoreTargetCheckpointId: null, updatedAt: now});
+        }
+        if (importFiles.size > 0) {
+          const importId = importExisting?.id ?? 'p2import-repair-' + randomUUID().slice(0, 8);
+          repairNodes.push({id: importId, scopeId: run.id, code: 'P2.INT.REPAIR', parentWbsId: p2Container?.id ?? null,
+            containerNodeId: p2Container?.id ?? joinNode.containerNodeId, phaseId: p2Container?.phaseId ?? joinNode.phaseId,
+            phaseTitle: joinNode.phaseTitle, depth: 1, kind: 'task', executorKind: 'agent',
+            capabilityId: worker?.capabilityId ?? 'native-api', assignedRole: 'worker', assignedModel: worker?.assignedModel ?? null,
+            title: '本地模块导入与文件责任修复',
+            description: '仅修复经人工批准的本地模块导入缺失；fileScope 精确包含诊断中的导入方与解析后的目标文件，不得修改其他文件。',
+            planningRationale: '当前蓝图没有完整覆盖导入方/提供方，人工批准后创建一次性、精确路径的修复责任任务。',
+            requirementRefs: joinNode.requirementRefs, inputContract: 'P2.INT import_missing 诊断及本地相对路径解析结果',
+            outputContract: '修复导入引用或补齐对应目标模块', fileScope: [...new Set([...(importExisting?.fileScope ?? []), ...importFiles])],
+            gateCommand: null, branchCondition: null, status: 'pending', attemptCount: 0, maxAttempts: 2, collapsed: false,
+            positionX: importExisting?.positionX ?? 340, positionY: checkpoint.positionY - 120, width: 280, height: 76,
+            outputSummary: '人工批准的本地导入修复范围：' + [...importFiles].join(', ') + '\\n' + diagnosticOutput,
+            restoreTargetCheckpointId: null, updatedAt: now});
+        }
+        if (testFiles.size > 0) {
+          const testId = testExisting?.id ?? 'p2test-repair-' + randomUUID().slice(0, 8);
+          repairNodes.push({id: testId, scopeId: run.id, code: 'P2.TEST.REPAIR', parentWbsId: p2Container?.id ?? null,
+            containerNodeId: p2Container?.id ?? joinNode.containerNodeId, phaseId: p2Container?.phaseId ?? joinNode.phaseId,
+            phaseTitle: joinNode.phaseTitle, depth: 1, kind: 'task', executorKind: 'agent',
+            capabilityId: worker?.capabilityId ?? 'native-api', assignedRole: 'worker', assignedModel: worker?.assignedModel ?? null,
+            title: 'AC 测试责任修复',
+            description: '仅修复人工批准的 tests/**、test/**、__tests__/** 或 *.test.* / *.spec.* 文件。每条 AC 必须有真实 test()/it() 用例标题并可由 verifyCommand 筛选执行；不得修改业务实现、package.json 或蓝图外文件。',
+            planningRationale: 'AC 测试缺失或测试结构不匹配时，使用独立测试责任任务，避免将测试文件写权限授予普通业务模块。',
+            requirementRefs: joinNode.requirementRefs, inputContract: 'P2.INT AC 测试结构诊断与已确认 AC 清单',
+            outputContract: '每条 AC 对应可筛选、可执行的真实测试用例', fileScope: [...testFiles],
+            gateCommand: null, branchCondition: null, status: 'pending', attemptCount: 0, maxAttempts: 2, collapsed: false,
+            positionX: testExisting?.positionX ?? 640, positionY: checkpoint.positionY - 120, width: 280, height: 76,
+            outputSummary: '人工批准的 AC 测试文件修复范围：' + [...testFiles].join(', ') + '\n' + diagnosticOutput,
+            restoreTargetCheckpointId: null, updatedAt: now});
+        }
+        if (appContractFiles.size > 0) {
+          const appId = appExisting?.id ?? 'p2app-repair-' + randomUUID().slice(0, 8);
+          repairNodes.push({id: appId, scopeId: run.id, code: 'P2.APP.REPAIR', parentWbsId: p2Container?.id ?? null,
+            containerNodeId: p2Container?.id ?? joinNode.containerNodeId, phaseId: p2Container?.phaseId ?? joinNode.phaseId,
+            phaseTitle: joinNode.phaseTitle, depth: 1, kind: 'task', executorKind: 'agent',
+            capabilityId: worker?.capabilityId ?? 'native-api', assignedRole: 'worker', assignedModel: worker?.assignedModel ?? null,
+            title: '应用入口与页面契约修复',
+            description: '仅修复人工批准的应用入口/DOM 契约文件；使 index.html 的 module script src、运行时入口文件及 DOM 容器 ID 一致。不得修改 package.json、测试文件或其他业务模块。',
+            planningRationale: 'DOM 入口诊断涉及页面声明与运行时选择器两个责任边界，使用独立集成任务，避免普通业务模块越权。',
+            requirementRefs: joinNode.requirementRefs, inputContract: 'P2.INT 应用入口与 DOM 契约诊断',
+            outputContract: 'HTML 入口和运行时 DOM 选择器一致且可启动', fileScope: [...appContractFiles],
+            gateCommand: null, branchCondition: null, status: 'pending', attemptCount: 0, maxAttempts: 2, collapsed: false,
+            positionX: appExisting?.positionX ?? 940, positionY: checkpoint.positionY - 120, width: 300, height: 76,
+            outputSummary: '人工批准的应用契约修复范围：' + [...appContractFiles].join(', ') + '\\n' + diagnosticOutput,
+            restoreTargetCheckpointId: null, updatedAt: now});
+        }
+        const repairIds = new Set(repairNodes.map(node => node.id));
+        const nextNodes = nodes.filter(node => !repairIds.has(node.id)).concat(repairNodes);
+        const nextEdges = edges.filter(edge => !(edge.sourceNodeId === joinNode.id && edge.targetNodeId === checkpoint.id && edge.kind === 'dep') && !repairIds.has(edge.sourceNodeId) && !repairIds.has(edge.targetNodeId));
+        for (const repairNode of repairNodes) {
+          nextEdges.push({id: 'edge-' + repairNode.id + '-from-join', scopeId: run.id, sourceNodeId: joinNode.id, targetNodeId: repairNode.id, kind: 'dep', label: 'approved-exact-file-owner', conditionExpr: null});
+          nextEdges.push({id: 'edge-' + repairNode.id + '-to-checkpoint', scopeId: run.id, sourceNodeId: repairNode.id, targetNodeId: checkpoint.id, kind: 'dep', label: 'repair-complete', conditionExpr: null});
+        }
+        this.store.replaceGraph(run.id, nextNodes, nextEdges);
+        const resetIds = new Set(repairNodes.flatMap(node => [...computeRewindSet(nextNodes, nextEdges, node.id)]));
+        for (const id of resetIds) this.store.updateNodeState(id, {status: 'pending', outputSummary: repairIds.has(id) ? repairNodes.find(node => node.id === id)?.outputSummary ?? '' : '因人工批准的 P2 精确文件责任修复而重新执行的下游验证节点。'});
+        this.store.updateNodeState(restoreNode.id, {status: 'succeeded', outputSummary: '批准已生效，已创建专属修复任务：' + repairNodes.map(node => node.code + '[' + node.fileScope.join(', ') + ']').join('；') + '。'});
+        this.store.updateRun(run.id, {status: 'running', finishedAt: null, maxReworkIterations: run.maxReworkIterations + 1, reworkCount: run.reworkCount + 1});
+        this.store.recountRunProgress(run.id);
+        this.store.appendAudit({workflowId: run.workflowId, runId: run.id, category: 'checkpoint', author: 'RecoveryController', title: '人工批准已转化为精确文件修复任务', detail: '已排入 ' + repairNodes.map(node => node.code + ': ' + node.fileScope.join(', ')).join('；') + '；根文件与普通源码使用不同责任任务，P2.CKPT/P2.INT 及后续验证重新排队。'});
+      }
     } else if (item.nodeId) {
       if (action === 'approve' || action === 'override') {
         const coderGate = item.kind === 'human_gate' &&
@@ -1054,30 +1212,6 @@ export class WorkflowOrchestratorEngine {
       }
 
       if (node.kind === 'restore') {
-        if (run.reworkCount >= run.maxReworkIterations) {
-          this.finishNodeFailure(
-            runId,
-            run.workflowId,
-            node,
-            attemptId,
-            startedAt,
-            1,
-            `有界返工额度已耗尽（${run.reworkCount}/${run.maxReworkIterations}).`,
-            null,
-          );
-          this.store.createIntervention({
-            runId,
-            nodeId: node.id,
-            kind: 'escalation',
-            question: `已达到返工上限（${run.maxReworkIterations}），位置：${node.code}`,
-            contextSnippet:
-              '请选择手动重试门禁，或终止运行。',
-            options: ['手动重试门禁', '取消运行'],
-          });
-          this.store.updateRun(runId, {status: 'waiting_human'});
-          return;
-        }
-
         const cps = this.store.listCheckpoints(runId);
         const latestCp = cps[0];
         const targetSha = latestCp?.gitCommitSha ?? run.baseCommitSha;
@@ -1097,28 +1231,129 @@ export class WorkflowOrchestratorEngine {
         );
         const buildOutput = buildFailure?.outputSummary ?? '';
         const environmentFailure = /前置依赖安装失败|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|network timeout|registry.*unavailable/i.test(buildOutput);
-        const diagnosticOutput = integrityFailure?.outputSummary ??
+        const diagnosticOutput = integrityFailure?.outputSummary?.trim() ||
           (!environmentFailure ? buildOutput : '');
-        const repairTarget = diagnosticOutput
-          ? selectProjectRepairNode(currentNodes, diagnosticOutput)
-          : undefined;
+        const diagnosticSource = integrityFailure && diagnosticOutput ? 'P2.INT'
+          : buildFailure && diagnosticOutput ? 'P3.GATE' : '';
+        const repairTargets = diagnosticOutput
+          ? selectProjectRepairNodes(currentNodes, diagnosticOutput)
+          : [];
+
+        // A deterministic P2.INT report must never fall through to the generic
+        // checkpoint loop when no Phase 2 owner is authorized for the diagnosed
+        // files. That would replay the same control-plane check without changing
+        // the workspace (for example, package.json/index.html owned only by P1).
+        // The restore operation has already preserved the pre-restore HEAD in
+        // rewound.rescueRef, so park the run for an explicit ownership decision.
+        if (integrityFailure && diagnosticOutput && repairTargets.length === 0) {
+          const reason = [
+            'P2.INT 检测到结构问题，但当前阶段没有任何已完成且文件范围匹配的 P2 编码责任任务。',
+            '为避免重复执行相同预检，已停止自动回退/重试。',
+            '请检查蓝图文件 owner 与 P2 fileScope；不得让普通业务模块越权修改 package.json、index.html 或其他未授权文件。',
+            `诊断：\n${diagnosticOutput}`,
+            `已保全恢复引用：${rewound.rescueRef}`,
+          ].join('\n');
+          this.finishNodeFailure(
+            runId, run.workflowId, node, attemptId, startedAt, 1, reason, null,
+          );
+          this.store.createIntervention({
+            runId,
+            nodeId: node.id,
+            kind: 'escalation',
+            question: 'P2.INT 检测到未分配的工程文件责任，是否创建隔离的精确范围修复任务？',
+            contextSnippet: reason,
+            options: ['确认责任范围并继续（自动创建专属修复任务）', '停止本次运行'],
+            recommendedIndex: 0,
+          });
+          this.store.updateRun(runId, {status: 'waiting_human'});
+          this.store.appendAudit({
+            workflowId: run.workflowId,
+            runId,
+            category: 'checkpoint',
+            author: 'RecoveryController',
+            title: 'P2.INT 无匹配责任人，已停止无效重试',
+            detail: reason,
+          });
+          return;
+        }
+
         const loopEdge = edges.find(
           e => e.sourceNodeId === node.id && e.kind === 'loop',
         );
-        // For structural integration failures, rewind only the responsible
-        // Phase 2 slice and its dependants. The latest P2 checkpoint preserves
-        // unrelated parallel deliverables and prevents loss of accepted work.
-        const targetNodeId = repairTarget?.id ??
-          node.restoreTargetCheckpointId ?? loopEdge?.targetNodeId ?? node.id;
-        const resetSet = computeRewindSet(
-          this.store.listGraphNodes(runId),
-          edges,
-          targetNodeId,
-        );
+        // A single integrity report can span several independently-owned files.
+        // Rewind every matching owner slice in one bounded iteration.
+        const targetNodeIds = repairTargets.length > 0
+          ? repairTargets.map(target => target.id)
+          : [node.restoreTargetCheckpointId ?? loopEdge?.targetNodeId ?? node.id];
+        const resetSet = new Set(targetNodeIds.flatMap(targetNodeId =>
+          [...computeRewindSet(this.store.listGraphNodes(runId), edges, targetNodeId)]));
+
+        // Recovery preservation is not a rework iteration. Even when the
+        // automatic retry budget is exhausted, first preserve the current HEAD
+        // behind a rescue ref and record the restored execution checkpoint.
+        if (run.reworkCount >= run.maxReworkIterations) {
+          const recoveryCheckpoint: CheckpointRecord = {
+            id: `cp-${randomUUID().slice(0, 8)}`,
+            runId,
+            nodeId: node.id,
+            label: `返工额度耗尽前保全（${node.code}）`,
+            gitCommitSha: rewound.restoredCommitSha,
+            gitTag: `orchestrator/${run.id}/recovery-limit-${Date.now()}`,
+            rescueRef: rewound.rescueRef,
+            completedNodeCount: run.completedNodes,
+            totalNodeCount: run.totalNodes,
+            engineSnapshotJson: JSON.stringify({
+              reason: 'rework_limit_exhausted',
+              reworkCount: run.reworkCount,
+              maxReworkIterations: run.maxReworkIterations,
+              restoredFrom: latestCp?.id ?? null,
+              reenabledNodeIds: [...resetSet],
+            }),
+            createdAt: new Date().toISOString(),
+          };
+          this.store.savepoint(() => {
+            this.store.createCheckpoint(recoveryCheckpoint);
+            this.store.appendAudit({
+              workflowId: run.workflowId,
+              runId,
+              category: 'checkpoint',
+              author: 'RecoveryController',
+              title: `返工额度耗尽，已保全恢复引用：${rewound.rescueRef}`,
+              detail: `已恢复至 ${rewound.restoredCommitSha}；待人工授权后重新排队：${[...resetSet].join(', ') || node.code}。当前自动额度 ${run.reworkCount}/${run.maxReworkIterations} 未增加。`,
+            });
+          });
+          // Keep the concrete rescue ref in the restore-node record; the human prompt stays concise.
+          this.finishNodeFailure(
+            runId,
+            run.workflowId,
+            node,
+            attemptId,
+            startedAt,
+            1,
+            `已创建恢复引用 ${rewound.rescueRef}；返工额度已耗尽（${run.reworkCount}/${run.maxReworkIterations}）。恢复点已保存，等待人工授权。`,
+            null,
+          );
+          this.store.createIntervention({
+            runId,
+            nodeId: node.id,
+            kind: 'escalation',
+            question: `已达到返工上限（${run.maxReworkIterations}），位置：${node.code}`,
+            contextSnippet: '恢复点已保存。批准后增加 1 次返工额度并继续；取消则终止本次运行。',
+            options: ['批准增加一次返工额度并继续', '取消运行'],
+          });
+          this.store.updateRun(runId, {status: 'waiting_human'});
+          return;
+        }
 
         this.store.savepoint(() => {
+          const repairTargetIds = new Set(repairTargets.map(target => target.id));
           for (const id of resetSet) {
-            this.store.updateNodeState(id, {status: 'pending'});
+            this.store.updateNodeState(id, {
+              status: 'pending',
+              outputSummary: repairTargetIds.has(id) && diagnosticOutput
+                ? `[REPAIR_CONTEXT source=${diagnosticSource || 'P3.GATE'}]\n${diagnosticOutput}`
+                : repairTargets.length > 0 ? '因项目完整性/构建门禁定向返工而重新启用的下游节点。' : '',
+            });
           }
           this.store.updateRun(runId, {reworkCount: run.reworkCount + 1});
           this.store.appendAudit({
@@ -1127,14 +1362,14 @@ export class WorkflowOrchestratorEngine {
             category: 'checkpoint',
             author: 'RecoveryController',
             title: `有界返工 #${run.reworkCount + 1} 已通过以下引用回退：${rewound.rescueRef}`,
-            detail: (integrityFailure || buildFailure) && repairTarget
-              ? `项目诊断已定向路由至 ${repairTarget.code}（${repairTarget.title}）；保留其他并行切片，仅重置 ${resetSet.size} 个相关节点。`
+            detail: (integrityFailure || buildFailure) && repairTargets.length > 0
+              ? `项目诊断已定向路由至 ${repairTargets.map(target => target.code).join(', ')}；保留其他并行切片，仅重置 ${resetSet.size} 个相关节点。`
               : `已重置 ${resetSet.size} 个节点，起点为 ${node.code}`,
           });
         });
 
-        const summary = (integrityFailure || buildFailure) && repairTarget
-          ? `项目诊断定向返工：${repairTarget.code}；已保留无关阶段交付物，恢复引用 ${rewound.rescueRef}`
+        const summary = (integrityFailure || buildFailure) && repairTargets.length > 0
+          ? `项目诊断多文件定向返工：${repairTargets.map(target => target.code).join(', ')}；已保留无关阶段交付物，恢复引用 ${rewound.rescueRef}`
           : `已回退 ${resetSet.size} 个节点，使用恢复引用 ${rewound.rescueRef}`;
         this.finishNodeSuccess(
           runId,
@@ -1305,6 +1540,7 @@ export class WorkflowOrchestratorEngine {
         `验收标准：${JSON.stringify(goalSpec.acceptanceCriteria)}`,
         `约束：${JSON.stringify(goalSpec.constraints)}`,
         `规划理由：${node.planningRationale}`,
+        ...(node.outputSummary.includes('[PROJECT_INTEGRITY]') ? [`P2.INT 完整性诊断定向返工要求：\n${node.outputSummary}`] : []),
 
         `输入契约：${node.inputContract}`,
         `输出契约：${node.outputContract}`,
@@ -1418,6 +1654,24 @@ export class WorkflowOrchestratorEngine {
             outputTokens: result.outputTokens,
           },
         );
+
+        // Provider-side balance/configuration faults are not product-code failures.
+        // Preserve the failed attempt, but park the node for an explicit human
+        // retry after the provider account has been repaired. This path does not
+        // consume the project rework budget.
+        if (result.outcome === 'env_fault' && !signal.aborted) {
+          this.waitForAgentGate(
+            run,
+            node,
+            `${AGENT_RETRY_QUESTION}：模型服务暂不可用（${node.code}）`,
+            [
+              result.errorMessage || '模型提供商暂不可用。',
+              '',
+              '请先处理模型服务问题（例如充值、修正 API Key 或切换可用 Provider），确认服务恢复后选择“批准重新执行”。',
+              '此恢复操作只重新执行当前节点，不回退已完成的上游节点，也不消耗项目返工次数。',
+            ].join('\n'),
+          );
+        }
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -1482,8 +1736,15 @@ export class WorkflowOrchestratorEngine {
     signal: AbortSignal,
   ): Promise<void> {
     let node = initialNode;
-    let previousFailureReason = this.store.listAttempts(run.id)
-      .find(attempt => attempt.nodeId === node.id && attempt.status === 'failed')?.errorMessage;
+    const priorAttemptFailure = this.store.listAttempts(run.id)
+      .filter(attempt => attempt.nodeId === node.id && attempt.status === 'failed')
+      .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))[0]?.errorMessage;
+    // A restore node stores the failed gate report on the repair owner. Carry
+    // that report into the next coder prompt even when it came from P3.GATE
+    // (whose raw TypeScript diagnostics do not use the P2.INT marker).
+    let previousFailureReason = collectPreviousFailureReason(priorAttemptFailure, node.outputSummary);
+    let previousFailureFingerprint: string | null = null;
+    let previousFailurePatch: string | null = null;
     for (let round = 1; round <= 3; round += 1) {
       if (signal.aborted) return;
       const attemptId = round === 1 ? initialAttemptId : `att-${randomUUID().slice(0, 8)}`;
@@ -1579,6 +1840,40 @@ export class WorkflowOrchestratorEngine {
         detail: passed ? summary || '编码任务已完成。' : failure,
       });
       if (passed || !retryable) return;
+
+      // Do not spend another Agent round reproducing the same diagnostics
+      // against an identical worktree. A changed patch is evidence of a real
+      // repair attempt and is allowed to proceed even if the diagnostic persists.
+      let currentPatch: string | null = null;
+      if (run.baseCommitSha) {
+        try {
+          currentPatch = (await this.worktrees.diffSinceCommit(
+            run.worktreePath, run.baseCommitSha,
+          )).patch;
+        } catch {
+          // If Git cannot provide a trustworthy diff, keep the bounded retry
+          // policy rather than incorrectly classifying the attempt as a no-op.
+          currentPatch = null;
+        }
+      }
+      const currentFingerprint = createFailureFingerprint([failure, gateOutput ?? ''].join('\n'));
+      if (previousFailureFingerprint !== null && previousFailurePatch !== null &&
+          currentPatch !== null && isNoOpFailureRetry(
+            previousFailureFingerprint, currentFingerprint, previousFailurePatch, currentPatch,
+          )) {
+        const stopReason = [
+          '检测到连续两轮门禁失败指纹完全相同，且 Git 工作区差异没有任何变化。',
+          `失败指纹：${currentFingerprint}`,
+          '已停止无效自动重试，避免重复消耗 Agent 轮次；请由人工检查失败日志并指定责任文件/Owner。',
+        ].join('\n');
+        this.waitForAgentGate(run, node, `${AGENT_RETRY_QUESTION}（无变更重复失败）：${node.code}`,
+          `${stopReason}\n\n${failure}`);
+        return;
+      }
+      if (currentPatch !== null) {
+        previousFailureFingerprint = currentFingerprint;
+        previousFailurePatch = currentPatch;
+      }
       previousFailureReason = failure;
       if (round === 3) {
         this.waitForAgentGate(run, node, `${AGENT_RETRY_QUESTION}：${node.code}`, failure);

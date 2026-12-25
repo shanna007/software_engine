@@ -11,7 +11,7 @@ import {inflateRawSync} from 'node:zlib';
 import {setTimeout as delay} from 'node:timers/promises';
 import {checkAgentEngineHealth, executeAgentCoder} from '../src/adapters/agent-coder.ts';
 import {runNativeApiCapability} from '../src/adapters/native-api.ts';
-import {buildAgentTaskPrompt, loadRoleDefinition} from '../src/engines/agent-prompt.ts';
+import {buildAgentTaskPrompt, collectPreviousFailureReason, loadRoleDefinition} from '../src/engines/agent-prompt.ts';
 import {createOrchestratorRuntime, type OrchestratorRuntime} from '../src/server/runtime.ts';
 import type {
   AgentEngineHealthResult, OrchestratorSseEvent, ProductFileContent,
@@ -203,6 +203,27 @@ function verifyPrompts(workflow: WorkflowDetailSnapshot, worktreePath: string): 
   const failure = '验收命令：node src/index.mjs\nAssertionError: 原文必须保留';
   const retry = buildAgentTaskPrompt({...input, previousFailureReason: failure, attemptIndex: 2});
   assert.ok(retry.prompt.includes(`上次失败原因（第 1 轮，请先修复以下问题再完成任务）：\n${failure}`));
+
+  const p3GateFailure = [
+    '[REPAIR_CONTEXT source=P3.GATE]',
+    '门禁命令：npm run build && npm test',
+    `src/viewModel.ts(2,10): error TS2305: Module '"./core/timerCore"' has no exported member 'TimerState'.`,
+    `tests/viewModel.test.ts(3,10): error TS2305: Module '"../src/core/timerCore"' has no exported member 'getAppliedDurationMs'.`,
+    `src/viewModel.ts(4,24): error TS2307: Cannot find module './core/timer-types' or its corresponding type declarations.`,
+  ].join('\n');
+  const carriedFailure = collectPreviousFailureReason(undefined, p3GateFailure);
+  assert.equal(carriedFailure, p3GateFailure,
+    'P3.GATE diagnostics saved on a repair owner must enter the next coder prompt');
+  const p3Retry = buildAgentTaskPrompt({
+    ...input, previousFailureReason: carriedFailure, attemptIndex: 2,
+  });
+  for (const text of [
+    '[REPAIR_CONTEXT source=P3.GATE]', 'error TS2305', 'error TS2307',
+    'TypeScript 编译错误返工', '导入方和导出方', '一份 API 契约',
+    'npm run build && npm test',
+  ]) assert.ok(p3Retry.prompt.includes(text), `P3.GATE 返工提示缺失：${text}`);
+  assert.equal(collectPreviousFailureReason(undefined, '普通成功节点摘要'), '',
+    'ordinary node output must not leak into a repair prompt');
   const missing = (error: unknown): boolean => {
     assert.ok(error instanceof Error);
     assert.match(error.message, /缺少智能体角色定义文件 orchestration-backend\.md/);
@@ -409,8 +430,9 @@ async function verifyExecutors(
       const detail = await terminalRun(runtime, workflow.workflow.id);
       assert.equal(detail.run.status, 'waiting_human');
       const attempts = coderAttempts(detail);
-      assert.equal(attempts.length, 3);
-      assert.deepEqual(attempts.map(a => a.attemptNumber), [1, 2, 3]);
+      assert.equal(attempts.length, 2,
+        'Identical failures with an unchanged worktree must stop before a third Agent attempt');
+      assert.deepEqual(attempts.map(a => a.attemptNumber), [1, 2]);
       assert.ok(attempts.every(a => a.status === 'failed' && a.exitCode !== 0));
       for (let index = 1; index < attempts.length; index++) {
         const previous = attempts[index - 1]!;
@@ -429,13 +451,14 @@ async function verifyExecutors(
       }
       const gate = detail.interventions.find(i => i.kind === 'human_gate' && i.status === 'open');
       assert.ok(gate);
-      assert.ok(gate.contextSnippet.includes(attempts[2]!.errorMessage));
+      assert.ok(gate.contextSnippet.includes(attempts[1]!.errorMessage));
+      assert.match(gate.contextSnippet, /失败指纹|工作区差异没有任何变化/);
       assert.equal(detail.nodes.find(n => n.kind === 'done')!.status, 'pending');
       await delay(150);
       const stillWaiting = await api<RunDetailSnapshot>(runtime, `/runs/${detail.run.id}`);
       assert.equal(stillWaiting.run.status, 'waiting_human', '三轮失败后不得自动放行');
-      assert.equal(coderAttempts(stillWaiting).length, 3);
-      console.log(`[PASS] agent-coder-bridge: ${mode} 三轮反馈后等待人工门禁`);
+      assert.equal(coderAttempts(stillWaiting).length, 2);
+      console.log(`[PASS] agent-coder-bridge: ${mode} 相同失败且无代码变化时停止重试并等待人工门禁`);
     });
   }
   await scenario({FIXTURE_FAIL_UNTIL: '2'}, async (runtime, workspaceId) => {

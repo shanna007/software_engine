@@ -83,6 +83,13 @@ export class DesignGenerator {
               '文件必须是具体相对路径；已有文件标 modify/reuse，新文件标 create。不同模块不可重复拥有同一写入文件。依赖必须有跨模块接口，provider 为提供模块 ID，consumers 为消费模块 ID 或 external。写出输入、结果、失败语义和副作用。',
               '决策和假设 evidence 只能引用基线、需求、AC、原始来源议题/资料、批准方案 ID 或源码清单中的文件。无证据的假设必须说明验证方法，并在 unresolved 中注明责任人，关键未知项 blocking=true。不得把推测当作已批准事实。',
               '对已有工程指出复用或修改的入口，仅以提供的源码清单和构建清单为证据；未知实现细节列待确认项。模块名称使用单行普通文本，不包含冒号或 Markdown 标记。',
+              '必须生成 engineeringBlueprint：先判断产品类型与复杂度，再决定最小必要技术栈；简单静态网页允许 vanilla HTML/CSS/JS、无 package.json、无构建工具，禁止为了“工程完整”强加 React/Vite/TypeScript。只有需求明确需要组件化、复杂状态、路由、远程 API、持久化或多服务时才升级工程复杂度。',
+              '产品类型严格按四类判断：static_web=简单展示/单页工具，HTML+CSS+浏览器原生 JS，禁止 package.json/React/Vue/Vite/TS/后端/数据库；lightweight_app=轻量交互，优先原生 HTML/CSS/JS，可按确有组件/状态管理需求选最小前端工具链，LocalStorage 不等于后端；complex_web=复杂多页面/复杂状态前端，必须明确 React/Vue/Svelte、路由/状态方案、构建与测试，但 backend/database 仍可为 none；fullstack_app=确实需要用户身份、服务端业务、远程共享数据或多用户协作，必须明确前端、后端、数据库和 HTTP API。不得仅因需求写了“网页/网站”就判为 fullstack。',
+              '必须显式生成 engineeringBlueprint.interfaces 和 namingConventions。interfaces 逐条列出 id（与顶层 interfaces[].id 一致）、name（真实导出符号或 API 路径）、providerModuleId、consumerModuleIds、kind（function/type/http 等）、sourceFile（必须是 provider 模块拥有的真实文件）、input、result、failure、sideEffects。函数接口 name 使用 camelCase，类型接口 name 使用 PascalCase；sourceFile 必须列入该 provider 模块 files 和 blueprint.files。模块之间没有调用关系时 interfaces 可为空，不得为凑接口而虚构 API。',
+              'namingConventions 必须明确填写：fileNaming=kebab-case；functionNaming=camelCase；typeNaming=PascalCase；componentNaming=PascalCase；cssClassNaming=kebab-case；cssTokenNaming=--kebab-case；apiPathNaming=/api + kebab-case；jsonFieldNaming=camelCase。模块、文件、导出符号、CSS 类名、Token、API 路径和 JSON 字段全项目统一，不允许同一概念出现不同拼写/大小写。',
+              'engineeringBlueprint.files 是唯一目标文件清单，逐项列出路径、用途、是否必需、唯一 ownerModuleId 和 create/modify/reuse；必须与 modules[].files 完全一致，不允许同一文件多 Agent 写入。命令应与实际技术栈一致，不需要的命令填空字符串。',
+              'designSystem 必须具体可执行：给出视觉方向、颜色 token、字体层级、间距尺度、页面布局、核心组件、交互状态、响应式规则和可访问性要求。颜色 Token 必须使用 CSS 自定义属性声明格式（如 --color-primary: #e76f51），所有界面模块引用同一组 Token。CLI/库等非视觉产品可说明不适用原因，相关列表留空。',
+              'rules.must 与 rules.mustNot 写明所有 Agent 必须遵守和禁止擅自变更的工程约束。workflow template preset 是编排策略，不是 productType，不得混为一谈。',
               JSON.stringify(designBodySchema.json),
             ].join('\n'),
             userPrompt: JSON.stringify({baseline: input.baseline, workspace: input.workspace, feedback: request.feedback,
@@ -109,6 +116,11 @@ export class DesignGenerator {
             body.dataRules = [...new Set([...input.baseline.prd.sections.businessRules, ...body.dataRules])];
             generation.body = body;
             generation.diagnostics = validateDesign(body, input);
+            if (!body.engineeringBlueprint) generation.diagnostics.push({
+              path: 'engineeringBlueprint', code: 'missing_engineering_blueprint',
+              message: '新设计必须生成结构化 Product Engineering Blueprint；旧版已确认快照保持兼容。',
+              severity: 'error',
+            });
             if (!generation.diagnostics.some(d => d.severity === 'error')) {
               Object.assign(generation, renderDesign(body, input));
               generation.diagnostics.push(...validatePreview(body, input, generation.pmMarkdown));

@@ -20,7 +20,7 @@ import type {OrchestratorStore} from '../store/database.ts';
 
 function buildTypeScriptDiagnostics(output: string): string[] {
   const diagnostics: string[] = [];
-  const exportError = output.match(/Module ['"]([^'"]+)['"] declares ['"]([^'"]+)['"] locally, but it is not exported/i);
+  const exportError = output.match(/Module\s+['\"]+([^'\"]+)['\"]+ declares\s+['\"]+([^'\"]+)['\"]+ locally, but it is not exported/i);
   if (exportError) {
     diagnostics.push(
       `TypeScript 导出错误诊断：模块 ${exportError[1]} 内部声明或导入了 ${exportError[2]}，但没有从该模块导出。请检查报错文件的 import 语句与目标模块的 export 声明；若类型实际定义在其他模块，优先从真实定义模块导入，或在中间模块显式 re-export。不要重复定义同名类型。`,
@@ -205,40 +205,6 @@ export class ExecutionCertifier {
           blocked,
           signal,
         );
-        if (fallback.exitCode !== 0 && !fallback.timedOut &&
-            /npm\s+error\s+code\s+EINTEGRITY|integrity checksum failed/i.test(`${fallback.stdout}\n${fallback.stderr}`)) {
-          dependencyOutput += [
-            '',
-            '检测到 npm 包完整性校验失败，先清理 npm 缓存，再切换官方 registry 且不复用旧 lockfile 完成临时工作区依赖安装。',
-          ].join('\n');
-          const cacheClean = await this.runner.runCommandString(
-            'npm cache clean --force',
-            run.worktreePath,
-            120_000,
-            blocked,
-            signal,
-          );
-          dependencyOutput += `\n缓存清理退出码：${cacheClean.exitCode}\n${cacheClean.stdout}\n${cacheClean.stderr}`;
-          if (cacheClean.exitCode === 0 && !cacheClean.timedOut) {
-            const integrityRetry = await this.runner.runCommandString(
-              'npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --include=dev --no-audit --no-fund',
-              run.worktreePath,
-              300_000,
-              blocked,
-              signal,
-            );
-            dependencyOutput += [
-              '',
-              '完整性异常恢复命令：npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --include=dev --no-audit --no-fund',
-              `退出码：${integrityRetry.exitCode}`,
-              integrityRetry.stdout,
-              integrityRetry.stderr,
-            ].filter(Boolean).join('\n');
-            fallback = integrityRetry;
-          } else {
-            fallback = cacheClean;
-          }
-        }
         dependencyOutput += [
           '',
           '检测到 package.json 与 package-lock.json 不同步，已降级执行 npm install。',
@@ -248,6 +214,11 @@ export class ExecutionCertifier {
           fallback.stderr,
         ].filter(Boolean).join('\n');
         install = fallback;
+      }
+      if ((lockfileOutOfSync || installCommand.startsWith('npm install')) && install.exitCode === 0 && !install.timedOut) {
+        const cleanInstall = await this.runner.runCommandString('npm ci --include=dev --no-audit --no-fund', run.worktreePath, 300_000, blocked, signal);
+        dependencyOutput += `\n锁文件一致性复验：npm ci --include=dev --no-audit --no-fund\n退出码：${cleanInstall.exitCode}\n${cleanInstall.stdout}\n${cleanInstall.stderr}`;
+        install = cleanInstall;
       }
       const peerRecovery = await recoverNpmPeerConflicts(
         this.runner, run.worktreePath, install, blocked, signal,
@@ -277,8 +248,17 @@ export class ExecutionCertifier {
     );
     // A partially populated node_modules can still miss type packages. If
     // TypeScript reports missing type definitions, repair once from the lockfile.
-    if (isNpmProject && !setupOutput && res.exitCode !== 0 &&
+    // Do not gate this on setupOutput: tsconfig bootstrap diagnostics are unrelated
+    // and must not suppress the dependency-repair path.
+    if (isNpmProject && res.exitCode !== 0 &&
         /TS2688|Cannot find module/.test(`${res.stdout}\n${res.stderr}`)) {
+      const undeclaredTypes = inspectProjectStructure(run.worktreePath).filter(item =>
+        item.category === 'dependency_missing' && item.path.toLowerCase().endsWith('tsconfig.json'));
+      if (undeclaredTypes.length > 0) {
+        setupOutput = ['发现 tsconfig 类型引用未在 package.json 声明；停止无效重装，避免安装不兼容的 latest 版本。',
+          formatProjectIntegrityDiagnostics(undeclaredTypes),
+          '请由编码 Agent 修正 package.json/锁文件或 tsconfig.json 后重试。'].join('\n');
+      } else {
       const installCommand = existsSync(join(run.worktreePath, 'package-lock.json'))
         ? 'npm ci --include=dev --no-audit --no-fund'
         : 'npm install --include=dev --no-audit --no-fund';
@@ -312,40 +292,6 @@ export class ExecutionCertifier {
           blocked,
           signal,
         );
-        if (fallback.exitCode !== 0 && !fallback.timedOut &&
-            /npm\s+error\s+code\s+EINTEGRITY|integrity checksum failed/i.test(`${fallback.stdout}\n${fallback.stderr}`)) {
-          repairOutput += [
-            '',
-            '检测到 npm 包完整性校验失败，先清理 npm 缓存，再切换官方 registry 且不复用旧 lockfile 完成临时工作区依赖安装。',
-          ].join('\n');
-          const cacheClean = await this.runner.runCommandString(
-            'npm cache clean --force',
-            run.worktreePath,
-            120_000,
-            blocked,
-            signal,
-          );
-          repairOutput += `\n缓存清理退出码：${cacheClean.exitCode}\n${cacheClean.stdout}\n${cacheClean.stderr}`;
-          if (cacheClean.exitCode === 0 && !cacheClean.timedOut) {
-            const integrityRetry = await this.runner.runCommandString(
-              'npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --include=dev --no-audit --no-fund',
-              run.worktreePath,
-              300_000,
-              blocked,
-              signal,
-            );
-            repairOutput += [
-              '',
-              '完整性异常恢复命令：npm install --package-lock=false --registry=https://registry.npmjs.org/ --replace-registry-host=always --prefer-online --include=dev --no-audit --no-fund',
-              `退出码：${integrityRetry.exitCode}`,
-              integrityRetry.stdout,
-              integrityRetry.stderr,
-            ].filter(Boolean).join('\n');
-            fallback = integrityRetry;
-          } else {
-            fallback = cacheClean;
-          }
-        }
         repairOutput += [
           '',
           '检测到 package.json 与 package-lock.json 不同步，缺失依赖修复已降级执行 npm install。',
@@ -355,6 +301,11 @@ export class ExecutionCertifier {
           fallback.stderr,
         ].filter(Boolean).join('\n');
         install = fallback;
+      }
+      if ((repairLockfileOutOfSync || installCommand.startsWith('npm install')) && install.exitCode === 0 && !install.timedOut) {
+        const cleanInstall = await this.runner.runCommandString('npm ci --include=dev --no-audit --no-fund', run.worktreePath, 300_000, blocked, signal);
+        repairOutput += `\n锁文件一致性复验：npm ci --include=dev --no-audit --no-fund\n退出码：${cleanInstall.exitCode}\n${cleanInstall.stdout}\n${cleanInstall.stderr}`;
+        install = cleanInstall;
       }
       const peerRecovery = await recoverNpmPeerConflicts(
         this.runner, run.worktreePath, install, blocked, signal,
@@ -370,6 +321,7 @@ export class ExecutionCertifier {
           blocked,
           signal,
         );
+      }
       }
     }
     const rawOutput = [
