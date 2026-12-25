@@ -76,7 +76,8 @@ try {
   mkdirSync(join(interfaceRoot, 'js'), {recursive: true});
   writeFileSync(join(interfaceRoot, 'index.html'), '<html><body><div id="app"></div><script type="module" src="./js/app.js"></script></body></html>');
   writeFileSync(join(interfaceRoot, 'js/app.js'), "import { startTimer } from './timer.js'; document.getElementById('app'); void startTimer;");
-  writeFileSync(join(interfaceRoot, 'js/timer.js'), 'export function startTimer(durationSeconds) { return durationSeconds; }');
+  writeFileSync(join(interfaceRoot, 'js/timer.js'),
+    'export function startTimer(durationSeconds) { return durationSeconds; } export function createTimerEngine() { return { startRest() { return true; } }; }');
   writeFileSync(join(interfaceRoot, 'js/types.ts'), 'export interface TaskRecord { id: string; }');
   const interfaceGoal = {
     ...goal,
@@ -93,10 +94,18 @@ try {
         {id:'task-record-type', name:'TaskRecord', providerModuleId:'types', consumerModuleIds:['ui'],
           kind:'type', sourceFile:'js/types.ts', input:'id: string', result:'TaskRecord',
           failure:'compile-time type mismatch', sideEffects:'none'},
+        {id:'timer-rest-method', name:'startRest', providerModuleId:'timer', consumerModuleIds:['ui'],
+          kind:'function', sourceFile:'js/timer.js', input:'durationSeconds: number', result:'void',
+          failure:'invalid duration rejected', sideEffects:'starts rest countdown'},
       ]},
   } as unknown as GoalSpec;
   assert.deepEqual(inspectProjectStructure(interfaceRoot, interfaceGoal), [],
     'declared module function must exist and be exported by its provider source file');
+  writeFileSync(join(interfaceRoot, 'js/timer.js'),
+    'export function startTimer(durationSeconds) { return durationSeconds; } export function createTimerEngine() { return {}; }');
+  assert.ok(inspectProjectStructure(interfaceRoot, interfaceGoal).some(d =>
+    d.category === 'architecture_conflict' && d.relatedPath === 'startRest'),
+    'a declared engine object method must exist in the provider implementation');
   writeFileSync(join(interfaceRoot, 'js/timer.js'), 'function startTimer(durationSeconds) { return durationSeconds; }');
   assert.ok(inspectProjectStructure(interfaceRoot, interfaceGoal).some(d =>
     d.category === 'architecture_conflict' && d.relatedPath === 'startTimer'),
