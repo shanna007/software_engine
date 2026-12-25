@@ -266,7 +266,7 @@ function inspectAcceptanceTestCoverage(
       });
     }
     const hasNamedTest = testSources.some(({source}) =>
-      [...source.matchAll(/\b(?:test|it)\s*\(\s*(['"])(.*?)\1/g)]
+      [...source.matchAll(/\b(?:test|it)\s*\(\s*(['"`])([\s\S]*?)\1/g)]
         .some(match => (match[2] ?? '').includes(criterion.code)),
     );
     if (!hasNamedTest) addDiagnostic(diagnostics, {
