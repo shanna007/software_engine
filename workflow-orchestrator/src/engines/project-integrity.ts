@@ -211,7 +211,7 @@ function inspectAcceptanceTestCoverage(
   files: readonly string[],
   diagnostics: ProjectIntegrityDiagnostic[],
 ): void {
-  const criteria = goalSpec?.acceptanceCriteria.filter(item => item.verifyCommand?.trim()) ?? [];
+  const criteria = goalSpec?.acceptanceCriteria?.filter(item => item.verifyCommand?.trim()) ?? [];
   if (criteria.length === 0) return;
   const testFiles = files.filter(file =>
     /(?:^|\/)(?:tests?|__tests__)(?:\/|$)|\.(?:test|spec)\.(?:[cm]?[jt]sx?)$/i.test(file),
