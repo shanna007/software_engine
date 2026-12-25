@@ -109,6 +109,39 @@ try {
 
 
 
+  const domMismatchRoot = join(root, 'dom-mismatch');
+  mkdirSync(join(domMismatchRoot, 'js'), {recursive: true});
+  writeFileSync(join(domMismatchRoot, 'index.html'),
+    '<html><body><input id="focusMinutes"><input id="breakMinutes"><div id="clock"></div><script src="./js/app.js"></script></body></html>');
+  writeFileSync(join(domMismatchRoot, 'js/app.js'),
+    "const focus = document.getElementById('focus-minutes'); const clock = document.getElementById('timer-display');");
+  const domMismatchDiagnostics = inspectProjectStructure(domMismatchRoot, goal);
+  assert.ok(domMismatchDiagnostics.some(d => d.category === 'architecture_conflict' &&
+    d.path === 'js/app.js' && d.relatedPath === 'focus-minutes'),
+    'runtime selectors absent from the HTML/created DOM contract must fail preflight');
+
+  const acRoot = join(root, 'ac-coverage');
+  mkdirSync(join(acRoot, 'js'), {recursive: true});
+  mkdirSync(join(acRoot, 'tests'), {recursive: true});
+  writeFileSync(join(acRoot, 'index.html'),
+    '<html><body><main id="app"></main><script type="module" src="./js/app.js"></script></body></html>');
+  writeFileSync(join(acRoot, 'js/app.js'), "document.getElementById('app');");
+  writeFileSync(join(acRoot, 'package.json'), JSON.stringify({name:'ac-fixture',version:'1.0.0',scripts:{test:'node --test'}}));
+  const acGoal = {
+    title: 'Web app acceptance coverage', goal: 'A browser web app', rawMarkdown: '',
+    constraints: [], requirements: [], assumptions: [],
+    acceptanceCriteria: [{id:'ac-1',code:'AC-123456',label:'Start timer works',
+      verifyCommand:'npm test -- -t AC-123456',verified:false}],
+  } as unknown as GoalSpec;
+  const missingAcTest = inspectProjectStructure(acRoot, acGoal);
+  assert.ok(missingAcTest.some(d => d.category === 'architecture_conflict' && d.relatedPath === 'AC-123456'),
+    'an AC with an npm test command must have a test case whose title contains the AC code');
+  writeFileSync(join(acRoot, 'tests/app.test.js'),
+    "import test from 'node:test'; test('AC-123456 starts the timer', () => {});");
+  assert.ok(!inspectProjectStructure(acRoot, acGoal).some(d =>
+    d.category === 'architecture_conflict' && d.relatedPath === 'AC-123456'),
+    'a named AC test case must satisfy the static traceability preflight');
+
   const tsRoot = join(root, 'ts-project'); mkdirSync(tsRoot, {recursive: true});
   writeFileSync(join(tsRoot, 'index.html'), '<html><body></body></html>');
   writeFileSync(join(tsRoot, 'package.json'), JSON.stringify({name:'fixture',version:'1.0.0',devDependencies:{vitest:'^2.1.9'}}));
