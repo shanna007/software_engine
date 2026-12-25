@@ -235,6 +235,9 @@ function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): st
     '浏览器原生 static_web/lightweight_app 若 buildTool=none，HTML 只能加载浏览器可执行的 .js/.mjs 脚本；严禁把 .ts/.tsx 直接写入 script src，也不得把 interface/type/as 等 TypeScript 语法写进浏览器原生 JS。若确需 TypeScript，必须先在确认蓝图中配置真实构建工具和编译入口，不能靠 README 要求浏览器自行编译。',
     '网页入口不得只交付空的 #app/#root 容器：必须提供真实的页面结构或由入口脚本明确创建并挂载全部必要控件。入口、UI 选择器、按钮 ID、输入 ID、模块导入导出和状态枚举必须逐一与实现文件核对；所有具名 import 都必须在提供方真实导出，禁止从一个模块导入其不存在的 reducer/API。',
     '状态机只能有一个权威实现与一套状态枚举；UI、adapter、timer 和测试必须导入同一状态常量与公开方法，不得分别维护 WAITING/AWAITING_NEXT/AWAITING_NEXT_ROUND 等同义状态，也不得通过 void 未定义标识符或死代码掩盖未实现分支。',
+    '模块集成必须以接口契约为准：消费者只能调用 provider 在契约 sourceFile 中真实实现的函数或对象方法；不得在 index.ts/index.js、UI adapter 或 integrator 中重新定义同名引擎、reducer、状态机或 fallback API。对象工厂返回的公开方法（例如 startRest）必须在 provider 中有真实方法体，不能仅凭 typeof 检查或空函数占位。若需要新增/修改接口，先更新已确认蓝图并同步全部消费者。',
+    'DOM 也是模块接口：页面骨架和运行时入口必须共享同一份精确、大小写敏感的 ID 清单；HTML id 必须唯一，getElementById/querySelector 引用必须对应页面已声明或由入口明确创建的节点。禁止一侧使用 focusMinutes、另一侧使用 focus-minutes 等近似命名；bootstrap 找不到必需控件时必须输出可见错误，不得静默 return。',
+    'AC 测试追踪必须落到真实测试文件：每条带 verifyCommand 的 AC 都要在 test()/it() 测试标题中包含完整 AC 编号；npm test 命令必须对应 package.json scripts.test。静态预检只确认测试追踪存在，最终 passed 仍必须由测试运行器实际发现并执行目标用例、断言成功及退出码 0 的证据产生；零测试、空测试、跳过测试、命令失败均不得认证通过。',
     '完成编码后必须执行真实入口链验证：从 index.html 的 script src 出发逐级核对所有模块，执行项目指定 build/typecheck；浏览器原生 JS 至少执行 node --check，且启动 HTTP 静态服务器验证页面加载。若环境支持浏览器自动化，必须点击主操作并观察页面状态变化；若不支持，UI AC 标记 unverified，不得仅凭静态检查宣称通过。'
   ];
   if (isWeb && goalSpec.engineeringBlueprint) lines.push(
