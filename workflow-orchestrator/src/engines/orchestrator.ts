@@ -540,6 +540,7 @@ export class WorkflowOrchestratorEngine {
       const diagnosticOutput = item.contextSnippet ?? '';
       const rootFiles = new Set<string>();
       const importFiles = new Set<string>();
+      const testFiles = new Set<string>();
       let unsupportedDiagnostic = false;
       let diagnosticCount = 0;
       const safeProjectPath = (value: string): string | null => {
@@ -554,13 +555,19 @@ export class WorkflowOrchestratorEngine {
         try {
           const diagnostic = JSON.parse(marker[1]!) as {category?: string; path?: string; relatedPath?: string};
           diagnosticCount += 1;
-          if (diagnostic.category === 'manifest_missing' && diagnostic.path === 'package.json') rootFiles.add('package.json');
-          else if (diagnostic.category === 'entry_undefined' && diagnostic.path === 'index.html') rootFiles.add('index.html');
-          else if (diagnostic.category === 'dependency_missing' && diagnostic.path) rootFiles.add('package.json');
-          else if (diagnostic.category === 'import_missing' && diagnostic.path && diagnostic.relatedPath?.startsWith('.')) {
-            const importer = safeProjectPath(diagnostic.path);
-            const provider = safeProjectPath(normalize(join(dirname(diagnostic.path), diagnostic.relatedPath)));
-            if (!importer || !provider) unsupportedDiagnostic = true;
+          const diagnosticPath = diagnostic.path ? safeProjectPath(diagnostic.path) : null;
+          const isTestPath = (value: string) =>
+            /^(?:tests?|__tests__)\\//.test(value) || /\\.(?:test|spec)\\.[cm]?[jt]sx?$/.test(value);
+          if (!diagnosticPath) unsupportedDiagnostic = true;
+          else if (['manifest_missing', 'manifest_invalid'].includes(diagnostic.category ?? '') && diagnosticPath === 'package.json') rootFiles.add('package.json');
+          else if (diagnostic.category === 'config_invalid' && diagnosticPath === 'package.json') rootFiles.add('package.json');
+          else if (['entry_undefined', 'entry_missing'].includes(diagnostic.category ?? '') && diagnosticPath === 'index.html') rootFiles.add('index.html');
+          else if (diagnostic.category === 'dependency_missing') rootFiles.add('package.json');
+          else if (isTestPath(diagnosticPath) && ['architecture_conflict', 'config_invalid', 'entry_missing'].includes(diagnostic.category ?? '')) testFiles.add(diagnosticPath);
+          else if (diagnostic.category === 'import_missing' && diagnostic.relatedPath?.startsWith('.')) {
+            const importer = diagnosticPath;
+            const provider = safeProjectPath(normalize(join(dirname(diagnosticPath), diagnostic.relatedPath)));
+            if (!provider) unsupportedDiagnostic = true;
             else { importFiles.add(importer); importFiles.add(provider); }
           } else unsupportedDiagnostic = true;
         } catch { unsupportedDiagnostic = true; }
@@ -570,7 +577,7 @@ export class WorkflowOrchestratorEngine {
       const joinNode = nodes.find(node => node.code === 'P2.JOIN');
       const checkpoint = nodes.find(node => node.code === 'P2.CKPT');
       const restoreNode = nodes.find(node => node.id === item.nodeId);
-      if (unsupportedDiagnostic || diagnosticCount === 0 || (rootFiles.size === 0 && importFiles.size === 0) || !joinNode || !checkpoint || !restoreNode) {
+      if (unsupportedDiagnostic || diagnosticCount === 0 || (rootFiles.size === 0 && importFiles.size === 0 && testFiles.size === 0) || !joinNode || !checkpoint || !restoreNode) {
         this.store.updateNodeState(item.nodeId!, {status: 'failed', outputSummary: '批准未执行：诊断包含不支持的文件类型、越界路径或缺少 P2 汇聚/检查点；未授予任何额外写权限。请修正蓝图后重新生成工作流。'});
         this.store.updateRun(run.id, {status: 'failed', finishedAt: new Date().toISOString()});
         this.store.appendAudit({workflowId: run.workflowId, runId: run.id, category: 'checkpoint', author: 'RecoveryController', title: '批准范围校验失败，安全停止', detail: '仅允许 package.json/index.html 根文件诊断和可安全解析的本地 import_missing；拒绝越界路径或未知诊断。'});
@@ -579,6 +586,7 @@ export class WorkflowOrchestratorEngine {
         const worker = nodes.find(node => node.code.startsWith('P2.T') && (node.executorKind === 'agent' || node.executorKind === 'agent-coder'));
         const rootExisting = nodes.find(node => node.code === 'P2.ROOT');
         const importExisting = nodes.find(node => node.code === 'P2.INT.REPAIR');
+        const testExisting = nodes.find(node => node.code === 'P2.TEST.REPAIR');
         const repairNodes: GraphNode[] = [];
         const now = new Date().toISOString();
         if (rootFiles.size > 0) {
@@ -611,6 +619,22 @@ export class WorkflowOrchestratorEngine {
             gateCommand: null, branchCondition: null, status: 'pending', attemptCount: 0, maxAttempts: 2, collapsed: false,
             positionX: importExisting?.positionX ?? 340, positionY: checkpoint.positionY - 120, width: 280, height: 76,
             outputSummary: '人工批准的本地导入修复范围：' + [...importFiles].join(', ') + '\\n' + diagnosticOutput,
+            restoreTargetCheckpointId: null, updatedAt: now});
+        }
+        if (testFiles.size > 0) {
+          const testId = testExisting?.id ?? 'p2test-repair-' + randomUUID().slice(0, 8);
+          repairNodes.push({id: testId, scopeId: run.id, code: 'P2.TEST.REPAIR', parentWbsId: p2Container?.id ?? null,
+            containerNodeId: p2Container?.id ?? joinNode.containerNodeId, phaseId: p2Container?.phaseId ?? joinNode.phaseId,
+            phaseTitle: joinNode.phaseTitle, depth: 1, kind: 'task', executorKind: 'agent',
+            capabilityId: worker?.capabilityId ?? 'native-api', assignedRole: 'worker', assignedModel: worker?.assignedModel ?? null,
+            title: 'AC 测试责任修复',
+            description: '仅修复人工批准的 tests/**、test/**、__tests__/** 或 *.test.* / *.spec.* 文件。每条 AC 必须有真实 test()/it() 用例标题并可由 verifyCommand 筛选执行；不得修改业务实现、package.json 或蓝图外文件。',
+            planningRationale: 'AC 测试缺失或测试结构不匹配时，使用独立测试责任任务，避免将测试文件写权限授予普通业务模块。',
+            requirementRefs: joinNode.requirementRefs, inputContract: 'P2.INT AC 测试结构诊断与已确认 AC 清单',
+            outputContract: '每条 AC 对应可筛选、可执行的真实测试用例', fileScope: [...new Set([...(testExisting?.fileScope ?? []), ...testFiles])],
+            gateCommand: null, branchCondition: null, status: 'pending', attemptCount: 0, maxAttempts: 2, collapsed: false,
+            positionX: testExisting?.positionX ?? 640, positionY: checkpoint.positionY - 120, width: 280, height: 76,
+            outputSummary: '人工批准的 AC 测试文件修复范围：' + [...testFiles].join(', ') + '\\n' + diagnosticOutput,
             restoreTargetCheckpointId: null, updatedAt: now});
         }
         const repairIds = new Set(repairNodes.map(node => node.id));
