@@ -557,7 +557,7 @@ export class WorkflowOrchestratorEngine {
           diagnosticCount += 1;
           const diagnosticPath = diagnostic.path ? safeProjectPath(diagnostic.path) : null;
           const isTestPath = (value: string) =>
-            /^(?:tests?|__tests__)\\//.test(value) || /\\.(?:test|spec)\\.[cm]?[jt]sx?$/.test(value);
+            /^(?:tests?|__tests__)\//.test(value) || /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(value);
           if (!diagnosticPath) unsupportedDiagnostic = true;
           else if (['manifest_missing', 'manifest_invalid'].includes(diagnostic.category ?? '') && diagnosticPath === 'package.json') rootFiles.add('package.json');
           else if (diagnostic.category === 'config_invalid' && diagnosticPath === 'package.json') rootFiles.add('package.json');
@@ -599,7 +599,7 @@ export class WorkflowOrchestratorEngine {
             description: '仅修复经人工批准的 package.json / index.html 结构诊断；遵循已确认技术栈，不得修改业务模块或蓝图外文件。',
             planningRationale: '人工批准后创建独立根文件责任任务，权限仅覆盖本次诊断命中的根文件。',
             requirementRefs: joinNode.requirementRefs, inputContract: 'P2.INT 原始结构诊断与已确认工程蓝图',
-            outputContract: '修复后的根工程清单与 HTML 入口', fileScope: [...new Set([...(rootExisting?.fileScope ?? []), ...rootFiles])],
+            outputContract: '修复后的根工程清单与 HTML 入口', fileScope: [...rootFiles],
             gateCommand: null, branchCondition: null, status: 'pending', attemptCount: 0, maxAttempts: 2, collapsed: false,
             positionX: rootExisting?.positionX ?? 64, positionY: checkpoint.positionY - 120, width: 248, height: 76,
             outputSummary: '人工批准的根文件修复范围：' + [...rootFiles].join(', ') + '\n' + diagnosticOutput,
@@ -631,10 +631,10 @@ export class WorkflowOrchestratorEngine {
             description: '仅修复人工批准的 tests/**、test/**、__tests__/** 或 *.test.* / *.spec.* 文件。每条 AC 必须有真实 test()/it() 用例标题并可由 verifyCommand 筛选执行；不得修改业务实现、package.json 或蓝图外文件。',
             planningRationale: 'AC 测试缺失或测试结构不匹配时，使用独立测试责任任务，避免将测试文件写权限授予普通业务模块。',
             requirementRefs: joinNode.requirementRefs, inputContract: 'P2.INT AC 测试结构诊断与已确认 AC 清单',
-            outputContract: '每条 AC 对应可筛选、可执行的真实测试用例', fileScope: [...new Set([...(testExisting?.fileScope ?? []), ...testFiles])],
+            outputContract: '每条 AC 对应可筛选、可执行的真实测试用例', fileScope: [...testFiles],
             gateCommand: null, branchCondition: null, status: 'pending', attemptCount: 0, maxAttempts: 2, collapsed: false,
             positionX: testExisting?.positionX ?? 640, positionY: checkpoint.positionY - 120, width: 280, height: 76,
-            outputSummary: '人工批准的 AC 测试文件修复范围：' + [...testFiles].join(', ') + '\\n' + diagnosticOutput,
+            outputSummary: '人工批准的 AC 测试文件修复范围：' + [...testFiles].join(', ') + '\n' + diagnosticOutput,
             restoreTargetCheckpointId: null, updatedAt: now});
         }
         const repairIds = new Set(repairNodes.map(node => node.id));
