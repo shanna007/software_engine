@@ -458,8 +458,9 @@ export function inspectProjectStructure(
       const namedExport = new RegExp(`export\\s+${exportKind}\\s+${escapedName}\\b`).test(source) ||
         new RegExp(`export\\s*\\{[^}]*\\b${escapedName}\\b[^}]*\\}`).test(source);
       const objectMethod = contract.kind === 'function' && (
-        new RegExp(`\\b${escapedName}\\s*\\([^)]*\\)\\s*\\{`).test(source) ||
-        new RegExp(`\\b${escapedName}\\s*:\\s*(?:async\\s*)?(?:function\\b|\\([^)]*\\)\\s*=>)`).test(source)
+        new RegExp(`\\bexport\\s+(?:async\\s+)?function\\s+\\w+[\\s\\S]{0,5000}?return\\s*\\{[\\s\\S]{0,3000}?\\b${escapedName}\\s*\\([^)]*\\)\\s*\\{`).test(source) ||
+        new RegExp(`\\bexport\\s+class\\s+\\w+[\\s\\S]{0,5000}?\\b${escapedName}\\s*\\([^)]*\\)\\s*\\{`).test(source) ||
+        new RegExp(`\\bexport\\s+(?:const|let)\\s+\\w+\\s*=\\s*(?:async\\s*)?\\([^)]*\\)\\s*=>\\s*\\{[\\s\\S]{0,3000}?\\b${escapedName}\\s*:\\s*(?:async\\s*)?(?:function\\b|\\([^)]*\\)\\s*=>)`).test(source)
       );
       if (!namedExport && !objectMethod) addDiagnostic(diagnostics, {
         category: 'architecture_conflict', path: contract.sourceFile, relatedPath: contract.name,
