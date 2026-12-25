@@ -1259,9 +1259,9 @@ export class WorkflowOrchestratorEngine {
             runId,
             nodeId: node.id,
             kind: 'escalation',
-            question: 'P2.INT 结构诊断没有匹配的 P2 文件责任人，是否先修正蓝图文件所有权？',
+            question: 'P2.INT 检测到未分配的工程文件责任，是否创建隔离的精确范围修复任务？',
             contextSnippet: reason,
-            options: ['确认责任范围并继续', '停止本次运行'],
+            options: ['确认责任范围并继续（自动创建专属修复任务）', '停止本次运行'],
             recommendedIndex: 0,
           });
           this.store.updateRun(runId, {status: 'waiting_human'});
