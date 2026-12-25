@@ -21,7 +21,9 @@ function makeNodeId(prefix: string): string {
 }
 
 const ROOT_INTEGRATION_PATHS = new Set([
-  'package.json', 'index.html', 'src/index.ts', 'src/main.ts', 'src/main.tsx',
+  'package.json', 'package-lock.json', 'npm-shrinkwrap.json', 'index.html',
+  'tsconfig.json', 'tsconfig.base.json', 'vite.config.ts', 'vite.config.js',
+  'vitest.config.ts', 'vitest.config.js', 'src/index.ts', 'src/main.ts', 'src/main.tsx',
 ]);
 
 function isRootIntegrationFile(path: string): boolean {
@@ -129,7 +131,8 @@ export function buildStructuralPmSlices(input: {
   const usedScopes = new Set<string>();
   return plannedModules.map((mod, idx) => {
     const ownedBlueprintFiles = blueprint && mod.id
-      ? blueprint.files.filter(file => file.ownerModuleId === mod.id && !isRootIntegrationFile(file.path)).map(file => file.path)
+      ? blueprint.files.filter(file => file.ownerModuleId === mod.id &&
+        (!isRootIntegrationFile(file.path) || mod.layer === 'integration')).map(file => file.path)
       : [];
     const scope = blueprint
       ? ownedBlueprintFiles
