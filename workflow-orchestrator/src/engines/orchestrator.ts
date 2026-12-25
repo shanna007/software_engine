@@ -565,10 +565,10 @@ export class WorkflowOrchestratorEngine {
           else if (['entry_undefined', 'entry_missing'].includes(diagnostic.category ?? '') && diagnosticPath === 'index.html') rootFiles.add('index.html');
           else if (diagnostic.category === 'dependency_missing') rootFiles.add('package.json');
           else if (isTestPath(diagnosticPath) && ['architecture_conflict', 'config_invalid', 'entry_missing'].includes(diagnostic.category ?? '')) testFiles.add(diagnosticPath);
-          else if (diagnostic.category === 'architecture_conflict' && /^(?:src|app|pages|components)\\//.test(diagnosticPath)) {
+          else if (diagnostic.category === 'architecture_conflict' && /^(?:src|app|pages|components)\//.test(diagnosticPath)) {
             appContractFiles.add(diagnosticPath);
             // A DOM contract spans the runtime selector and the HTML declaration.
-            if (diagnostic.relatedPath && /^[A-Za-z][\\w:.-]*$/.test(diagnostic.relatedPath)) appContractFiles.add('index.html');
+            if (diagnostic.relatedPath && /^[A-Za-z][\w:.-]*$/.test(diagnostic.relatedPath)) appContractFiles.add('index.html');
           }
           else if (diagnostic.category === 'import_missing' && diagnostic.relatedPath?.startsWith('.')) {
             const importer = diagnosticPath;
