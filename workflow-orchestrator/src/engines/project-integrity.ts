@@ -242,7 +242,7 @@ function inspectAcceptanceTestCoverage(
         testSources.some(({source}) => /from\s+['"]vitest['"]/.test(source))) {
       addDiagnostic(diagnostics, {
         category: 'config_invalid',
-        path: testFiles[0] ?? ('tests/' + criterion.code + '.test.ts'),
+        path: testFiles[0] ?? 'tests',
         relatedPath: 'scripts.test',
         message: 'package.json 使用 node --test，但测试文件导入了 Vitest API；测试代码与测试运行器不一致。',
       });
@@ -271,7 +271,7 @@ function inspectAcceptanceTestCoverage(
     );
     if (!hasNamedTest) addDiagnostic(diagnostics, {
       category: 'architecture_conflict',
-      path: testFiles[0] ?? 'tests',
+      path: testFiles[0] ?? ('tests/' + criterion.code + '.test.ts'),
       relatedPath: criterion.code,
       message: criterion.code + ' 没有对应的真实测试用例标题。每条 AC 必须出现在 test()/it() 的测试名称中，且 verifyCommand 必须能筛选并执行该用例；不能以零测试或仅有实现代码作为通过证据。',
     });
