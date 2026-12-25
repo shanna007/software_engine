@@ -93,6 +93,21 @@ const buildGraph = planCustomizableTwinGraph({
 assert.deepEqual(buildGraph.nodes.find(node => node.code === 'P2.ROOT')?.fileScope,
   ['index.html', 'package.json'],
   'P2.ROOT must own the blueprint-declared package manifest as well as the HTML entry');
+
+const entryOwnerGoal = {...buildGoal, engineeringBlueprint: {
+  ...buildGoal.engineeringBlueprint!,
+  files: [...buildGoal.engineeringBlueprint!.files,
+    {path:'src/index.ts', purpose:'runtime entry and DOM bootstrap', required:false, ownerModuleId:'ui', action:'modify'}],
+}} as unknown as GoalSpec;
+const entryOwnerGraph = planCustomizableTwinGraph({
+  scopeId: 'wf-p7-entry-owner', goalSpec: entryOwnerGoal, capabilities: [], healthProfiles: [],
+  permissionTier: 'supervised', verifyCommand: 'npm run build',
+});
+assert.ok(entryOwnerGraph.nodes.find(node => node.code === 'P2.ROOT')?.fileScope.includes('src/index.ts'),
+  'P2.ROOT must own declared runtime entry files even when the blueprint marks them optional or assigns them to a feature layer');
+assert.ok(!entryOwnerGraph.nodes.filter(node => node.code.startsWith('P2.T')).some(node =>
+  node.fileScope.includes('src/index.ts')),
+  'runtime entry files must not be assigned to ordinary feature modules');
 const implicitBuildGoal = {...buildGoal, engineeringBlueprint: {
   ...buildGoal.engineeringBlueprint!,
   files: buildGoal.engineeringBlueprint!.files.filter(file => !['index.html', 'package.json'].includes(file.path)),
