@@ -457,7 +457,11 @@ export function inspectProjectStructure(
       const exportKind = contract.kind === 'type' ? '(?:interface|type|class)' : '(?:(?:async\\s+)?function|const|let|var|class)';
       const namedExport = new RegExp(`export\\s+${exportKind}\\s+${escapedName}\\b`).test(source) ||
         new RegExp(`export\\s*\\{[^}]*\\b${escapedName}\\b[^}]*\\}`).test(source);
-      if (!namedExport) addDiagnostic(diagnostics, {
+      const objectMethod = contract.kind === 'function' && (
+        new RegExp(`\\b${escapedName}\\s*\\([^)]*\\)\\s*\\{`).test(source) ||
+        new RegExp(`\\b${escapedName}\\s*:\\s*(?:async\\s*)?(?:function\\b|\\([^)]*\\)\\s*=>)`).test(source)
+      );
+      if (!namedExport && !objectMethod) addDiagnostic(diagnostics, {
         category: 'architecture_conflict', path: contract.sourceFile, relatedPath: contract.name,
         message: `接口 ${contract.id} 要求从 ${contract.sourceFile} 具名导出 ${contract.name}（${contract.kind}），但未发现对应导出。请统一 provider 实现与 consumer 导入名称，不要另造同义接口。`,
       });
