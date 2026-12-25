@@ -136,11 +136,19 @@ try {
     '<html><body><main id="app"></main><script type="module" src="./js/app.js"></script></body></html>');
   writeFileSync(join(acRoot, 'js/app.js'), "document.getElementById('app');");
   writeFileSync(join(acRoot, 'package.json'), JSON.stringify({name:'ac-fixture',version:'1.0.0',scripts:{test:'node --test'}}));
-  const acGoal = {
+  const acGoalWrongRunner = {
     title: 'Web app acceptance coverage', goal: 'A browser web app', rawMarkdown: '',
     constraints: [], requirements: [], assumptions: [],
     acceptanceCriteria: [{id:'ac-1',code:'AC-123456',label:'Start timer works',
       verifyCommand:'npm test -- -t AC-123456',verified:false}],
+  } as unknown as GoalSpec;
+  assert.ok(inspectProjectStructure(acRoot, acGoalWrongRunner).some(d =>
+    d.category === 'config_invalid' && d.relatedPath === 'scripts.test'),
+    'Node native test runner must reject the incompatible -t filter flag');
+  const acGoal = {
+    ...acGoalWrongRunner,
+    acceptanceCriteria: [{...acGoalWrongRunner.acceptanceCriteria[0],
+      verifyCommand:'npm test -- --test-name-pattern=AC-123456'}],
   } as unknown as GoalSpec;
   const missingAcTest = inspectProjectStructure(acRoot, acGoal);
   assert.ok(missingAcTest.some(d => d.category === 'architecture_conflict' && d.relatedPath === 'AC-123456'),
