@@ -541,6 +541,7 @@ export class WorkflowOrchestratorEngine {
       const rootFiles = new Set<string>();
       const importFiles = new Set<string>();
       const testFiles = new Set<string>();
+      const appContractFiles = new Set<string>();
       let unsupportedDiagnostic = false;
       let diagnosticCount = 0;
       const safeProjectPath = (value: string): string | null => {
@@ -564,6 +565,11 @@ export class WorkflowOrchestratorEngine {
           else if (['entry_undefined', 'entry_missing'].includes(diagnostic.category ?? '') && diagnosticPath === 'index.html') rootFiles.add('index.html');
           else if (diagnostic.category === 'dependency_missing') rootFiles.add('package.json');
           else if (isTestPath(diagnosticPath) && ['architecture_conflict', 'config_invalid', 'entry_missing'].includes(diagnostic.category ?? '')) testFiles.add(diagnosticPath);
+          else if (diagnostic.category === 'architecture_conflict' && /^(?:src|app|pages|components)\\//.test(diagnosticPath)) {
+            appContractFiles.add(diagnosticPath);
+            // A DOM contract spans the runtime selector and the HTML declaration.
+            if (diagnostic.relatedPath && /^[A-Za-z][\\w:.-]*$/.test(diagnostic.relatedPath)) appContractFiles.add('index.html');
+          }
           else if (diagnostic.category === 'import_missing' && diagnostic.relatedPath?.startsWith('.')) {
             const importer = diagnosticPath;
             const provider = safeProjectPath(normalize(join(dirname(diagnosticPath), diagnostic.relatedPath)));
@@ -577,16 +583,17 @@ export class WorkflowOrchestratorEngine {
       const joinNode = nodes.find(node => node.code === 'P2.JOIN');
       const checkpoint = nodes.find(node => node.code === 'P2.CKPT');
       const restoreNode = nodes.find(node => node.id === item.nodeId);
-      if (unsupportedDiagnostic || diagnosticCount === 0 || (rootFiles.size === 0 && importFiles.size === 0 && testFiles.size === 0) || !joinNode || !checkpoint || !restoreNode) {
+      if (unsupportedDiagnostic || diagnosticCount === 0 || (rootFiles.size === 0 && importFiles.size === 0 && testFiles.size === 0 && appContractFiles.size === 0 && appContractFiles.size === 0) || !joinNode || !checkpoint || !restoreNode) {
         this.store.updateNodeState(item.nodeId!, {status: 'failed', outputSummary: '批准未执行：诊断包含不支持的文件类型、越界路径或缺少 P2 汇聚/检查点；未授予任何额外写权限。请修正蓝图后重新生成工作流。'});
         this.store.updateRun(run.id, {status: 'failed', finishedAt: new Date().toISOString()});
-        this.store.appendAudit({workflowId: run.workflowId, runId: run.id, category: 'checkpoint', author: 'RecoveryController', title: '批准范围校验失败，安全停止', detail: '仅允许 package.json/index.html 根文件诊断和可安全解析的本地 import_missing；拒绝越界路径或未知诊断。'});
+        this.store.appendAudit({workflowId: run.workflowId, runId: run.id, category: 'checkpoint', author: 'RecoveryController', title: '批准范围校验失败，安全停止', detail: '仅允许 package.json/index.html、AC 测试文件、可安全解析的本地 import_missing，以及 src/app/pages/components 下明确的 DOM/入口契约诊断；拒绝越界路径或未知诊断。'});
       } else {
         const p2Container = nodes.find(node => node.code === 'P2');
         const worker = nodes.find(node => node.code.startsWith('P2.T') && (node.executorKind === 'agent' || node.executorKind === 'agent-coder'));
         const rootExisting = nodes.find(node => node.code === 'P2.ROOT');
         const importExisting = nodes.find(node => node.code === 'P2.INT.REPAIR');
         const testExisting = nodes.find(node => node.code === 'P2.TEST.REPAIR');
+        const appExisting = nodes.find(node => node.code === 'P2.APP.REPAIR');
         const repairNodes: GraphNode[] = [];
         const now = new Date().toISOString();
         if (rootFiles.size > 0) {
@@ -635,6 +642,22 @@ export class WorkflowOrchestratorEngine {
             gateCommand: null, branchCondition: null, status: 'pending', attemptCount: 0, maxAttempts: 2, collapsed: false,
             positionX: testExisting?.positionX ?? 640, positionY: checkpoint.positionY - 120, width: 280, height: 76,
             outputSummary: '人工批准的 AC 测试文件修复范围：' + [...testFiles].join(', ') + '\n' + diagnosticOutput,
+            restoreTargetCheckpointId: null, updatedAt: now});
+        }
+        if (appContractFiles.size > 0) {
+          const appId = appExisting?.id ?? 'p2app-repair-' + randomUUID().slice(0, 8);
+          repairNodes.push({id: appId, scopeId: run.id, code: 'P2.APP.REPAIR', parentWbsId: p2Container?.id ?? null,
+            containerNodeId: p2Container?.id ?? joinNode.containerNodeId, phaseId: p2Container?.phaseId ?? joinNode.phaseId,
+            phaseTitle: joinNode.phaseTitle, depth: 1, kind: 'task', executorKind: 'agent',
+            capabilityId: worker?.capabilityId ?? 'native-api', assignedRole: 'worker', assignedModel: worker?.assignedModel ?? null,
+            title: '应用入口与页面契约修复',
+            description: '仅修复人工批准的应用入口/DOM 契约文件；使 index.html 的 module script src、运行时入口文件及 DOM 容器 ID 一致。不得修改 package.json、测试文件或其他业务模块。',
+            planningRationale: 'DOM 入口诊断涉及页面声明与运行时选择器两个责任边界，使用独立集成任务，避免普通业务模块越权。',
+            requirementRefs: joinNode.requirementRefs, inputContract: 'P2.INT 应用入口与 DOM 契约诊断',
+            outputContract: 'HTML 入口和运行时 DOM 选择器一致且可启动', fileScope: [...appContractFiles],
+            gateCommand: null, branchCondition: null, status: 'pending', attemptCount: 0, maxAttempts: 2, collapsed: false,
+            positionX: appExisting?.positionX ?? 940, positionY: checkpoint.positionY - 120, width: 300, height: 76,
+            outputSummary: '人工批准的应用契约修复范围：' + [...appContractFiles].join(', ') + '\\n' + diagnosticOutput,
             restoreTargetCheckpointId: null, updatedAt: now});
         }
         const repairIds = new Set(repairNodes.map(node => node.id));
