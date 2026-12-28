@@ -255,27 +255,31 @@ export class GitWorktreeManager implements IGitWorktreeManager {
     readonly nodeCode: string;
     readonly message: string;
   }): Promise<CheckpointCommitResult> {
-    await this.configureLocalGitIdentity(input.worktreePath);
-
-    await this.runner.run({
+    // Worktree provisioning already establishes the local identity. Use
+    // per-command config here so checkpoint creation is deterministic even
+    // for externally supplied worktrees, without spawning two extra git
+    // config processes or invoking an interactive commit-signing prompt.
+    const addRes = await this.runner.run({
       executable: 'git',
       args: ['add', '-A'],
       cwd: input.worktreePath,
     });
-
-    const diffCached = await this.runner.run({
-      executable: 'git',
-      args: ['diff', '--cached', '--name-only'],
-      cwd: input.worktreePath,
-    });
-    const changedFiles = diffCached.stdout
-      .split(/\r?\n/)
-      .map(s => s.trim())
-      .filter(Boolean);
+    if (addRes.exitCode !== 0) {
+      throw new OrchestratorError(
+        'INTERNAL_ERROR',
+        `检查点暂存失败：${addRes.stderr || addRes.stdout}`,
+        500,
+      );
+    }
 
     const commitRes = await this.runner.run({
       executable: 'git',
-      args: ['commit', '--allow-empty', '-m', input.message],
+      args: [
+        '-c', 'user.name=WorkflowOrchestrator',
+        '-c', 'user.email=orchestrator@local',
+        '-c', 'commit.gpgSign=false',
+        'commit', '--allow-empty', '-m', input.message,
+      ],
       cwd: input.worktreePath,
     });
     if (commitRes.exitCode !== 0) {
@@ -286,20 +290,45 @@ export class GitWorktreeManager implements IGitWorktreeManager {
       );
     }
 
-    const revRes = await this.runner.run({
+    // One git-show invocation returns both the new commit SHA and its file
+    // list, avoiding separate diff-cached and rev-parse child processes.
+    const showRes = await this.runner.run({
       executable: 'git',
-      args: ['rev-parse', 'HEAD'],
+      args: ['show', '--format=%H', '--name-only', 'HEAD'],
       cwd: input.worktreePath,
     });
-    const commitSha = revRes.stdout.trim();
-    const shortSha = commitSha.slice(0, 8);
-    const gitTag = `orchestrator/${sanitizeRefSegment(input.runCode)}/${sanitizeRefSegment(input.nodeCode)}-${shortSha}`;
+    if (showRes.exitCode !== 0) {
+      throw new OrchestratorError(
+        'INTERNAL_ERROR',
+        `读取检查点提交信息失败：${showRes.stderr || showRes.stdout}`,
+        500,
+      );
+    }
+    const [commitSha = '', ...changedFiles] = showRes.stdout
+      .split(/\\r?\\n/)
+      .map(value => value.trim())
+      .filter(Boolean);
+    if (!/^[0-9a-f]{40,64}$/i.test(commitSha)) {
+      throw new OrchestratorError(
+        'INTERNAL_ERROR',
+        `检查点提交未返回有效 SHA：${showRes.stdout}`,
+        500,
+      );
+    }
 
-    await this.runner.run({
+    const gitTag = `orchestrator/${sanitizeRefSegment(input.runCode)}/${sanitizeRefSegment(input.nodeCode)}-${commitSha.slice(0, 8)}`;
+    const tagRes = await this.runner.run({
       executable: 'git',
       args: ['tag', '-f', gitTag, commitSha],
       cwd: input.worktreePath,
     });
+    if (tagRes.exitCode !== 0) {
+      throw new OrchestratorError(
+        'INTERNAL_ERROR',
+        `创建检查点标签失败：${tagRes.stderr || tagRes.stdout}`,
+        500,
+      );
+    }
 
     return {commitSha, gitTag, changedFiles};
   }
