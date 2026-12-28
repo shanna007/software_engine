@@ -114,7 +114,8 @@ function inspectImportExportContract(root: string, importer: string, matchText: 
   if (defaultClause && !defaultClause.startsWith('*') && /^[A-Za-z_$][\w$]*$/.test(defaultClause) && !exports.defaultExport) {
     diagnostics.push({
       category: 'export_missing', path: importer, relatedPath: specifier,
-        message: '模块 ' + specifier + ' 未提供 default export，但当前文件正在以默认导入 ' + defaultClause + ' 引用它。请统一 import/export 契约。',
+      targetPath: relative(root, resolvedPath).replace(/\\\\/g, '/'),
+      message: '模块 ' + specifier + ' 未提供 default export，但当前文件正在以默认导入 ' + defaultClause + ' 引用它。请统一 import/export 契约。',
     });
   }
   return diagnostics;
