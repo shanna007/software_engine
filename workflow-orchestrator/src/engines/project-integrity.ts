@@ -286,54 +286,92 @@ export function formatProjectIntegrityDiagnostics(
   return diagnostics.map(item => `[PROJECT_INTEGRITY] ${JSON.stringify(item)}`).join('\n');
 }
 
+function normalizeRepairPath(value: string): string {
+  return value.replace(/\\\\/g, '/').replace(/^\\.\\//, '').replace(/\\/+/g, '/').toLowerCase();
+}
+
 function scopeMatches(scope: string, path: string): boolean {
-  const normalizedPath = path.replaceAll('\\\\', '/');
-  const normalized = normalizedPath.startsWith('./') ? normalizedPath.slice(2) : normalizedPath;
-  const normalizedScope = scope.replaceAll('\\\\', '/');
-  const pattern = normalizedScope.startsWith('./') ? normalizedScope.slice(2) : normalizedScope;
-  if (pattern === '**' || pattern === normalized) return true;
-  if (pattern.endsWith('/**')) return normalized.startsWith(pattern.slice(0, -2));
-  if (pattern.startsWith('*.')) return normalized.endsWith(pattern.slice(1));
-  return false;
+  const candidate = normalizeRepairPath(path);
+  const pattern = normalizeRepairPath(scope);
+  if (!candidate || !pattern) return false;
+  if (pattern === '**' || pattern === candidate) return true;
+  if (pattern.endsWith('/**')) return candidate.startsWith(pattern.slice(0, -2));
+  if (pattern.startsWith('**/')) return candidate.endsWith(pattern.slice(3));
+  if (!pattern.includes('*')) return false;
+  const escaped = pattern.split('*').map(part => part.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')).join('.*');
+  return new RegExp('^' + escaped + '$').test(candidate);
+}
+
+/**
+ * Route every distinct failing file to its most specific completed P2 owner.
+ * This mirrors HANSER's file-evidence repair routing: one diagnostic batch may
+ * require several independent owners (e.g. source exports, test setup and manifests).
+ */
+export function selectProjectRepairNodes(
+  nodes: readonly GraphNode[],
+  diagnosticOutput: string,
+): GraphNode[] {
+  const paths = new Set<string>();
+  for (const line of diagnosticOutput.split('\\n')) {
+    const marker = line.match(/\\[PROJECT_INTEGRITY\\]\\s+(\\{.*\\})/);
+    if (marker) {
+      try {
+        const item = JSON.parse(marker[1]!) as {
+          path?: string; relatedPath?: string; targetPath?: string; category?: string;
+        };
+        if (item.path) paths.add(item.path);
+        if (item.targetPath) paths.add(item.targetPath);
+        if (item.relatedPath && (item.relatedPath.startsWith('.') || item.relatedPath.includes('/')) &&
+            !item.relatedPath.startsWith('./')) paths.add(item.relatedPath);
+        if (item.category === 'dependency_missing' || item.category === 'manifest_invalid' ||
+            item.category === 'manifest_missing') {
+          paths.add('package.json');
+          paths.add('package-lock.json');
+        }
+        if (item.category === 'entry_missing' || item.category === 'entry_undefined') paths.add('index.html');
+      } catch { /* ignore malformed diagnostic lines */ }
+    }
+    for (const match of line.matchAll(/(?:^|[\\s("'"\\/])((?:src|app|pages|components|tests?|test|__tests__)\\/[\\w./-]+\\.(?:tsx?|jsx?|css|scss|sass|html|json))(?::\\d+(?::\\d+)?|\\()/gim)) {
+      paths.add(match[1]!);
+    }
+    const rootFile = /\\b(index\\.html|package\\.json|package-lock\\.json|tsconfig\\.json|vite\\.config\\.[cm]?[jt]s|vitest\\.config\\.[cm]?[jt]s)(?::|\\()/i.exec(line)?.[1];
+    if (rootFile) paths.add(rootFile);
+    const viteImport = /Failed to resolve import ["']([^"']+)["'] from ["']([^"']+)["']/i.exec(line);
+    if (viteImport?.[2]) paths.add(viteImport[2]);
+  }
+
+  const candidates = nodes.filter(node =>
+    node.code.startsWith('P2.') &&
+    (node.executorKind === 'agent' || node.executorKind === 'agent-coder') &&
+    node.status === 'succeeded' && node.fileScope.length > 0,
+  );
+  if (candidates.length === 0) return [];
+
+  const selected = new Map<string, GraphNode>();
+  const fallback = candidates.find(node => node.fileScope.some(scope =>
+    ['package.json', 'package-lock.json', 'index.html', 'src/main.ts', 'src/main.tsx'].includes(normalizeRepairPath(scope)))) ??
+    candidates.find(node => /integrat|scaffold|frontend|前端|脚手架|集成/i.test(
+      [node.title, node.assignedRole, node.planningRationale].join(' ')));
+
+  for (const path of paths) {
+    const scored = candidates.map(node => {
+      const matching = node.fileScope
+        .filter(scope => scopeMatches(scope, path))
+        .map(scope => normalizeRepairPath(scope).length);
+      return {node, score: matching.length ? Math.max(...matching) : 0};
+    }).filter(item => item.score > 0)
+      .sort((a, b) => b.score - a.score || a.node.code.localeCompare(b.node.code));
+    const owner = scored[0]?.node ?? fallback;
+    if (owner) selected.set(owner.id, owner);
+  }
+
+  if (selected.size > 0) return [...selected.values()];
+  return fallback ? [fallback] : [candidates[0]!];
 }
 
 export function selectProjectRepairNode(
   nodes: readonly GraphNode[],
   diagnosticOutput: string,
 ): GraphNode | undefined {
-  const paths = new Set<string>();
-  for (const line of diagnosticOutput.split('\n')) {
-    const marker = line.match(/\[PROJECT_INTEGRITY\]\s+(\{.*\})/);
-    if (marker) {
-      try {
-        const item = JSON.parse(marker[1]!) as {path?: string; relatedPath?: string};
-        if (item.path) paths.add(item.path);
-        if (item.relatedPath && (item.relatedPath.startsWith('.') || item.relatedPath.includes('/'))) {
-          paths.add(item.relatedPath);
-        }
-      } catch { /* ignore malformed diagnostic lines */ }
-    }
-    for (const match of line.matchAll(/(?:^|[\s("'\/])((?:src|app|pages|components|tests?|test|__tests__)\/[\w./-]+\.(?:tsx?|jsx?|css|scss|sass|html|json))(?::\d+(?::\d+)?|\()/gim)) {
-      paths.add(match[1]!);
-    }
-    const rootFile = /\b(index\.html|package\.json|tsconfig\.json|vite\.config\.[cm]?[jt]s|vitest\.config\.[cm]?[jt]s)(?::|\()/i.exec(line)?.[1];
-    if (rootFile) paths.add(rootFile);
-    const viteImport = /Failed to resolve import ["']([^"']+)["'] from ["']([^"']+)["']/i.exec(line);
-    if (viteImport?.[2]) paths.add(viteImport[2]);
-  }
-  const candidates = nodes.filter(node =>
-    node.code.startsWith('P2.') &&
-    (node.executorKind === 'agent' || node.executorKind === 'agent-coder') &&
-    node.status === 'succeeded' && node.fileScope.length > 0,
-  );
-  const scored = candidates.map(node => {
-    const matching = node.fileScope.filter(scope => [...paths].some(path => scopeMatches(scope, path)));
-    return {node, score: matching.reduce((best, scope) => Math.max(best, scope.length), 0)};
-  }).filter(item => item.score > 0).sort((a, b) => b.score - a.score);
-  if (scored.length > 0) return scored[0]!.node;
-  return candidates.find(node => node.fileScope.some(scope =>
-    ['package.json', 'index.html', 'src/main.ts', 'src/main.tsx'].includes(scope))) ??
-    candidates.find(node => /integrat|scaffold|frontend|前端|脚手架|集成/i.test(
-      [node.title, node.assignedRole, node.planningRationale].join(' '))) ??
-    candidates[0];
+  return selectProjectRepairNodes(nodes, diagnosticOutput)[0];
 }
