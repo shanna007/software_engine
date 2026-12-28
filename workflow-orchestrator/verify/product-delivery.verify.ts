@@ -81,6 +81,20 @@ async function run(): Promise<void> {
     const downloadableZip = manager.buildZip('run-test');
     assert.ok(downloadableZip.buffer.length > 0, 'ZIP becomes available only after all ACs pass');
 
+    const htmlTsxWorktree = join(root, 'html-tsx-workspace');
+    mkdirSync(join(htmlTsxWorktree, 'src'), {recursive: true});
+    writeFileSync(join(htmlTsxWorktree, 'index.html'),
+      '<!doctype html><html><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>');
+    writeFileSync(join(htmlTsxWorktree, 'src', 'main.tsx'),
+      "const root = document.getElementById('root'); if (root) root.textContent = 'HTML TSX preview works';");
+    const htmlTsxManifest = await manager.snapshotRunProduct({workflowId: 'wf-html-tsx', workflowTitle: 'HTML TSX fixture',
+      runId: 'run-html-tsx', versionNumber: 1, worktreePath: htmlTsxWorktree, nodes: [], attempts: [], goalSpec});
+    assert.equal(htmlTsxManifest.previewPath, 'index.html',
+      'source HTML that points at TSX must keep its DOM shell while compiling the TSX module');
+    const htmlTsxPreview = manager.readSiteFile('run-html-tsx', '')?.content.toString('utf8') ?? '';
+    assert.ok(htmlTsxPreview.includes('HTML TSX preview works'));
+    assert.ok(!htmlTsxPreview.includes('/src/main.tsx'));
+
     const tsxWorktree = join(root, 'tsx-workspace');
     mkdirSync(join(tsxWorktree, 'src'), {recursive: true});
     mkdirSync(join(tsxWorktree, 'node_modules', 'react'), {recursive: true});

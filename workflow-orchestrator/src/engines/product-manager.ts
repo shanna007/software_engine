@@ -599,7 +599,17 @@ export class ProductManager {
       allFiles.find(file => file.path === 'dist/index.html') ??
       allFiles.find(file => /(^|\/)index\.html$/i.test(file.path)) ??
       allFiles.find(file => /\.html?$/i.test(file.path));
-    if (htmlEntry) return htmlEntry.path;
+    // A source Vite HTML entry that points at TS/TSX is not browser-runnable
+    // as-is. Bundle that exact entry while preserving the original HTML shell.
+    const htmlSource = htmlEntry
+      ? readFileSync(join(filesDir, ...htmlEntry.path.split('/')), 'utf8')
+      : '';
+    const sourceModuleTag = htmlSource.match(/<script\b(?=[^>]*\btype\s*=\s*["']module["'])([^>]*)\bsrc\s*=\s*["']([^"']+\.(?:tsx?|jsx?)(?:[?#][^"']*)?)["'][^>]*>\s*<\/script>/i);
+    const sourceModulePath = sourceModuleTag?.[2]?.split(/[?#]/)[0]?.replace(/^\/+/, '').replace(/^\.\//, '');
+    const htmlModuleEntry = sourceModulePath
+      ? allFiles.find(file => file.path === sourceModulePath)
+      : undefined;
+    if (htmlEntry && (htmlEntry.path === 'dist/index.html' || !htmlModuleEntry)) return htmlEntry.path;
 
     const previewDir = join(filesDir, '_preview');
     const cachedBundlePath = join(previewDir, 'bundle.js');
@@ -607,7 +617,7 @@ export class ProductManager {
     if (existsSync(cachedBundlePath)) {
       bundledJs = readFileSync(cachedBundlePath, 'utf8');
     } else {
-      const scriptEntry =
+      const scriptEntry = htmlModuleEntry ??
         ['src/main.tsx', 'src/index.tsx', 'main.tsx', 'index.tsx',
           'src/main.jsx', 'src/index.jsx', 'main.jsx', 'index.jsx',
           'src/index.ts', 'index.ts', 'src/main.ts', 'main.ts',
@@ -638,6 +648,12 @@ export class ProductManager {
       if (!bundledJs) return null;
       mkdirSync(previewDir, {recursive: true});
       writeFileSync(cachedBundlePath, bundledJs, 'utf8');
+    }
+    if (htmlEntry && sourceModuleTag) {
+      const inlineModule = '<script type="module">' + bundledJs + '</script>';
+      const runnableHtml = htmlSource.replace(sourceModuleTag[0], inlineModule);
+      writeFileSync(join(filesDir, ...htmlEntry.path.split('/')), runnableHtml, 'utf8');
+      return htmlEntry.path;
     }
     writeFileSync(
       join(previewDir, 'index.html'),
