@@ -305,7 +305,7 @@ export class GitWorktreeManager implements IGitWorktreeManager {
       );
     }
     const [commitSha = '', ...changedFiles] = showRes.stdout
-      .split(/\\r?\\n/)
+      .split(/\r?\n/)
       .map(value => value.trim())
       .filter(Boolean);
     if (!/^[0-9a-f]{40,64}$/i.test(commitSha)) {
