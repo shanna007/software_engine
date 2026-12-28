@@ -126,7 +126,8 @@ function addDiagnostic(
   item: ProjectIntegrityDiagnostic,
 ): void {
   if (!diagnostics.some(existing => existing.category === item.category &&
-      existing.path === item.path && existing.relatedPath === item.relatedPath)) diagnostics.push(item);
+      existing.path === item.path && existing.relatedPath === item.relatedPath &&
+      existing.targetPath === item.targetPath && existing.message === item.message)) diagnostics.push(item);
 }
 
 export function inspectProjectStructure(
