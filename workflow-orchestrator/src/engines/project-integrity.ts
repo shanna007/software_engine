@@ -7,6 +7,7 @@ export interface ProjectIntegrityDiagnostic {
     'import_missing' | 'export_missing' | 'dependency_missing' | 'style_missing' | 'architecture_conflict';
   readonly path: string;
   readonly relatedPath?: string;
+  readonly targetPath?: string;
   readonly candidatePaths?: readonly string[];
   readonly message: string;
 }
