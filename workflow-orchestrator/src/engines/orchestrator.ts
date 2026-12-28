@@ -530,8 +530,8 @@ export class WorkflowOrchestratorEngine {
       for (const retryNodeId of retryNodeIds) {
         this.store.updateNodeState(retryNodeId, {
           status: 'pending',
-          outputSummary: repairTarget
-            ? `人工授权定向返工：${repairTarget.code}`
+          outputSummary: repairTargets.length > 0
+            ? `人工授权定向返工：${repairTargets.map(target => target.code).join('、')}`
             : '人工授权一次额外门禁重试。',
         });
       }
