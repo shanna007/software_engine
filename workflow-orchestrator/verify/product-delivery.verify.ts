@@ -66,8 +66,9 @@ async function run(): Promise<void> {
     assert.match(previewCss?.content.toString('utf8') ?? '', /url\(\.\/font\.woff2\)/,
       'CSS root-absolute asset URLs must be rewritten relative to the stylesheet');
     assert.equal(manager.readSiteFile('run-test', 'assets/missing.js'), null);
-    assert.throws(() => manager.buildZip('run-test'), /产品暂不可下载/,
-      'ZIP must remain blocked until every AC is passed');
+    const noAcZip = manager.buildZip('run-test');
+    assert.ok(noAcZip.buffer.length > 0,
+      'a generated product snapshot must be downloadable even when no AC is defined');
     const readme = readFileSync(join(dataDir, 'products', 'wf-test', 'run-test', 'files', 'README.md'), 'utf8');
     assert.match(readme, /已确认需求/);
     assert.match(readme, /npm install/);
@@ -75,13 +76,21 @@ async function run(): Promise<void> {
       {id: 'AC-01', criterion: '番茄钟可以启动', status: 'failed', gateCommand: 'npm test -- -t AC-01', evidence: 'test failed'},
     ]);
     assert.equal(failedAcceptance.acResults[0]?.status, 'failed');
-    assert.throws(() => manager.buildZip('run-test'), /尚未全部通过/,
-      'ZIP must remain blocked when any AC has failed');
+    const failedAcZip = manager.buildZip('run-test');
+    assert.ok(failedAcZip.buffer.length > 0,
+      'failed AC status must remain visible but must not block ZIP snapshot download');
+    const unverifiedAcceptance = await manager.updateAcceptanceResults('run-test', [
+      {id: 'AC-01', criterion: '番茄钟可以启动', status: 'unverified', evidence: 'not run'},
+    ]);
+    assert.equal(unverifiedAcceptance.acResults[0]?.status, 'unverified');
+    const unverifiedAcZip = manager.buildZip('run-test');
+    assert.ok(unverifiedAcZip.buffer.length > 0,
+      'unverified AC status must not block ZIP snapshot download');
     const updated = await manager.updateAcceptanceResults('run-test', [{id: 'AC-01', criterion: '番茄钟可以启动', status: 'passed', gateCommand: 'npm test -- -t AC-01', evidence: '1 test passed'}]);
     assert.equal(updated.acResults[0]?.status, 'passed');
     assert.equal(manager.getManifest('run-test').acResults[0]?.evidence, '1 test passed', 'verification evidence must persist in the manifest');
     const downloadableZip = manager.buildZip('run-test');
-    assert.ok(downloadableZip.buffer.length > 0, 'ZIP becomes available only after all ACs pass');
+    assert.ok(downloadableZip.buffer.length > 0, 'ZIP remains downloadable after ACs are independently verified');
 
     const htmlTsxWorktree = join(root, 'html-tsx-workspace');
     mkdirSync(join(htmlTsxWorktree, 'src'), {recursive: true});
