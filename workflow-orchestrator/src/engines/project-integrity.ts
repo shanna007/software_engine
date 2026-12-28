@@ -1,5 +1,5 @@
 import {existsSync, lstatSync, readFileSync, readdirSync} from 'node:fs';
-import {extname, join, relative, resolve, sep} from 'node:path';
+import {extname, join, posix as pathPosix, relative, resolve, sep} from 'node:path';
 import type {GraphNode, GoalSpec} from '../shared/types.ts';
 
 export interface ProjectIntegrityDiagnostic {
@@ -53,7 +53,21 @@ function resolveLocalImport(root: string, importer: string, specifier: string): 
       : join(importer, '..', aliasPath).replace(/\\/g, '/');
   const base = safeFile(root, normalized);
   if (!base) return null;
-  const candidates = [base, ...RESOLVABLE_EXTENSIONS.map(ext => base + ext),
+  // TypeScript projects commonly write runtime .js specifiers in .ts source
+  // (NodeNext/Node16 output convention). TypeScript resolves those specifiers
+  // against source .ts/.tsx files before falling back to emitted JavaScript.
+  // Without this substitution the preflight reports valid imports as missing.
+  const explicitExtension = extname(base).toLowerCase();
+  const sourceSubstitutions: Record<string, string[]> = {
+    '.js': ['.ts', '.tsx', '.d.ts'],
+    '.jsx': ['.tsx', '.ts', '.d.ts'],
+    '.mjs': ['.mts', '.d.mts'],
+    '.cjs': ['.cts', '.d.cts'],
+  };
+  const substituted = (sourceSubstitutions[explicitExtension] ?? [])
+    .map(extension => base.slice(0, -explicitExtension.length) + extension);
+  const candidates = [base, ...substituted,
+    ...RESOLVABLE_EXTENSIONS.map(ext => base + ext),
     ...RESOLVABLE_EXTENSIONS.map(ext => join(base, 'index' + ext))];
   return candidates.find(candidate => {
     try { return lstatSync(candidate).isFile(); } catch { return false; }
@@ -240,6 +254,32 @@ export function formatProjectIntegrityDiagnostics(
   return diagnostics.map(item => `[PROJECT_INTEGRITY] ${JSON.stringify(item)}`).join('\n');
 }
 
+function resolveDiagnosticImportPath(importer: string, specifier: string): string | null {
+  const clean = specifier.split(/[?#]/)[0] ?? '';
+  if (!clean) return null;
+  if (clean.startsWith('@/') || clean.startsWith('~/')) {
+    return normalizeProjectPath(pathPosix.join('src', clean.slice(2)));
+  }
+  if (clean.startsWith('/')) return normalizeProjectPath(clean.slice(1));
+  if (clean.startsWith('.')) {
+    return normalizeProjectPath(pathPosix.join(pathPosix.dirname(importer), clean));
+  }
+  return null;
+}
+
+function diagnosticPathVariants(path: string): string[] {
+  const extension = extname(path).toLowerCase();
+  const substitutions: Record<string, string[]> = {
+    '.js': ['.ts', '.tsx'],
+    '.jsx': ['.tsx', '.ts'],
+    '.mjs': ['.mts'],
+    '.cjs': ['.cts'],
+  };
+  return [path, ...(substitutions[extension] ?? []).map(
+    candidate => path.slice(0, -extension.length) + candidate,
+  )];
+}
+
 function scopeMatches(scope: string, path: string): boolean {
   const normalizedPath = normalizeProjectPath(path);
   const normalized = normalizedPath.startsWith('./') ? normalizedPath.slice(2) : normalizedPath;
@@ -262,6 +302,12 @@ export function selectProjectRepairNode(
       try {
         const item = JSON.parse(marker[1]!) as {path?: string; relatedPath?: string};
         if (item.path) paths.add(normalizeProjectPath(item.path));
+        if (item.path && item.relatedPath) {
+          const resolvedTarget = resolveDiagnosticImportPath(item.path, item.relatedPath);
+          if (resolvedTarget) {
+            for (const candidate of diagnosticPathVariants(resolvedTarget)) paths.add(candidate);
+          }
+        }
         if (item.relatedPath && (item.relatedPath.startsWith('.') || item.relatedPath.includes('/'))) {
           paths.add(normalizeProjectPath(item.relatedPath));
         }
