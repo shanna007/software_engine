@@ -4,7 +4,6 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {formatProjectIntegrityDiagnostics, inspectProjectStructure, selectProjectRepairNode} from '../src/engines/project-integrity.ts';
 import {resolveRuntimeProjectGateCommand} from '../src/engines/certifier.ts';
-import {resolveRuntimeProjectGateCommand} from '../src/engines/certifier.ts';
 import type {GoalSpec, GraphNode} from '../src/shared/types.ts';
 
 function makeNode(code: string, fileScope: string[]): GraphNode {

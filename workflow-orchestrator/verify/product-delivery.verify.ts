@@ -4,7 +4,6 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {ProductManager} from '../src/engines/product-manager.ts';
 import {buildAgentTaskPrompt} from '../src/engines/agent-prompt.ts';
-import {projectVerificationCommand} from '../src/engines/planner.ts';
 import {ensureProjectScaffoldScopes, projectVerificationCommand} from '../src/engines/planner.ts';
 import type {GoalSpec, GraphNode} from '../src/shared/types.ts';
 
