@@ -44,9 +44,9 @@ const NPM_INSTALL_COMMAND = 'npm install --include=dev --no-audit --no-fund';
 export function isNpmLockfileOutOfSync(output: string): boolean {
   const text = String(output ?? '');
   const usageError = /npm\s+(?:error|ERR!)\s+code\s+EUSAGE/i.test(text);
-  if (!usageError) return false;
-  return /can only install packages when your package\.json/i.test(text) ||
-    /(?:npm\s+(?:error|ERR!)\s+)?Missing:\s+[^\r\n]+\s+from lock file/i.test(text);
+  const missingFromLock = /Missing:\s+[^\r\n]+\s+from lock file/i.test(text);
+  return missingFromLock || (usageError &&
+    /can only install packages when your package\.json/i.test(text));
 }
 
 export function discoverProjectVerificationCommand(worktreePath: string): {
