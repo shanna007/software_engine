@@ -42,6 +42,21 @@ function listSourceFiles(root: string, directory = ''): string[] {
   return result;
 }
 
+function hasExactPathCase(root: string, candidate: string): boolean {
+  const rootPath = resolve(root);
+  const absolute = resolve(candidate);
+  const rel = relative(rootPath, absolute);
+  if (rel === '..' || rel.startsWith(`..${sep}`) || absolute === resolve(rootPath, '..')) return false;
+  let current = rootPath;
+  for (const segment of rel.split(sep).filter(Boolean)) {
+    let entries: string[];
+    try { entries = readdirSync(current); } catch { return false; }
+    if (!entries.includes(segment)) return false;
+    current = join(current, segment);
+  }
+  return true;
+}
+
 function resolveLocalImport(root: string, importer: string, specifier: string): string | null {
   const cleanSpecifier = specifier.split(/[?#]/)[0] ?? specifier;
   const aliasPath = cleanSpecifier.startsWith('@/') || cleanSpecifier.startsWith('~/')
@@ -73,7 +88,9 @@ function resolveLocalImport(root: string, importer: string, specifier: string): 
     ...RESOLVABLE_EXTENSIONS.map(ext => base + ext),
     ...RESOLVABLE_EXTENSIONS.map(ext => join(base, 'index' + ext))];
   return candidates.find(candidate => {
-    try { return lstatSync(candidate).isFile(); } catch { return false; }
+    try {
+      return lstatSync(candidate).isFile() && hasExactPathCase(root, candidate);
+    } catch { return false; }
   }) ?? null;
 }
 
