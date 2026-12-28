@@ -101,7 +101,7 @@ function inspectImportExportContract(importer: string, matchText: string, specif
   if (namedClause) {
     for (const raw of namedClause.split(',')) {
       const imported = raw.trim().replace(/^type\s+/, '').split(/\s+as\s+/)[0]?.trim();
-      if (!imported || imported === 'type' || exports.named.has(imported)) continue;
+      if (!imported || imported === 'type' || exports.named.has(imported) || (imported === 'default' && exports.defaultExport)) continue;
       diagnostics.push({
         category: 'export_missing', path: importer, relatedPath: specifier,
         message: `模块 \${specifier} 未提供命名导出 \${imported}，但当前文件正在导入该名称。请统一 import/export 契约；不要仅修改一侧。`,
