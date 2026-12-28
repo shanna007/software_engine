@@ -49,6 +49,46 @@ export function isNpmLockfileOutOfSync(output: string): boolean {
     /(?:npm\\s+(?:error|ERR!)\\s+)?Missing:\\s+[^\\r\\n]+\\s+from lock file/i.test(text);
 }
 
+export function discoverProjectVerificationCommand(worktreePath: string): {
+  command: string | null;
+  note: string;
+} {
+  const packageJsonPath = join(worktreePath, 'package.json');
+  if (existsSync(packageJsonPath)) {
+    try {
+      const pkg = JSON.parse(readFileSync(packageJsonPath, 'utf8')) as {
+        scripts?: Record<string, unknown>;
+      };
+      const scripts = pkg.scripts ?? {};
+      const has = (name: string) => typeof scripts[name] === 'string' && Boolean(String(scripts[name]).trim());
+      const build = has('build') ? 'npm run build' : '';
+      const test = has('test') ? 'npm test' : '';
+      if (build && test) return {command: build + ' && ' + test, note: '依据 package.json 的 build 与 test 脚本自动选择。'};
+      if (build) return {command: build, note: '项目未声明 test 脚本；仅执行真实存在的 build，测试状态仍为未验证。'};
+      if (test) return {command: test, note: '项目未声明 build 脚本；仅执行真实存在的 test。'};
+      for (const name of ['typecheck', 'check', 'verify']) {
+        if (has(name) && /^[A-Za-z0-9:_-]+$/.test(name)) {
+          return {command: 'npm run ' + name, note: '依据 package.json 自动选择 ' + name + ' 脚本。'};
+        }
+      }
+      return {command: null, note: 'package.json 未声明 build、test、typecheck、check 或 verify 脚本。'};
+    } catch (error) {
+      return {command: null, note: 'package.json 无法解析：' + (error instanceof Error ? error.message : String(error))};
+    }
+  }
+
+  if (['pyproject.toml', 'pytest.ini', 'setup.cfg', 'tox.ini'].some(name => existsSync(join(worktreePath, name)))) {
+    return {command: 'python -m pytest', note: '依据 Python 项目配置自动选择 pytest。'};
+  }
+  if (existsSync(join(worktreePath, 'go.mod'))) return {command: 'go test ./...', note: '依据 go.mod 自动选择 Go 测试。'};
+  if (existsSync(join(worktreePath, 'pom.xml'))) return {command: 'mvn test', note: '依据 pom.xml 自动选择 Maven 测试。'};
+  if (existsSync(join(worktreePath, 'Cargo.toml'))) return {command: 'cargo test', note: '依据 Cargo.toml 自动选择 Rust 测试。'};
+  if (existsSync(join(worktreePath, 'global.json')) || existsSync(join(worktreePath, 'Directory.Build.props'))) {
+    return {command: 'dotnet test', note: '依据 .NET 项目配置自动选择测试。'};
+  }
+  return {command: null, note: '未发现可识别的项目清单或验证脚本；拒绝猜测 npm test 等命令。'};
+}
+
 async function recoverNpmPeerConflicts(
   runner: ISandboxProcessRunner,
   worktreePath: string,
@@ -131,7 +171,22 @@ export class ExecutionCertifier {
     node: Pick<GraphNode, 'gateCommand'>,
     signal?: AbortSignal,
   ): Promise<NodeCertifyOutcome> {
-    const cmd = node.gateCommand?.trim() || run.verifyCommand;
+    const requestedCommand = node.gateCommand?.trim() || run.verifyCommand;
+    const discovered = requestedCommand === 'auto'
+      ? discoverProjectVerificationCommand(run.worktreePath)
+      : null;
+    const cmd = discovered?.command ?? (requestedCommand === 'auto' ? '' : requestedCommand);
+    if (!cmd) {
+      const note = discovered?.note ?? '未配置验证命令。';
+      return {
+        passed: false,
+        exitCode: 2,
+        summary: '验证命令未配置：' + note,
+        errorMessage: note,
+        output: note,
+        sessionId: null,
+      };
+    }
     const blocked = this.store.getConstitutionRule().blockedCommands;
     let setupOutput = '';
     const packageJsonPath = join(run.worktreePath, 'package.json');
