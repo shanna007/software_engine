@@ -35,6 +35,10 @@ import {PmAgentDecomposer} from './pm-agent.ts';
 
 function projectScaffoldFileScopes(goalSpec: GoalSpec): string[] {
   const context = [goalSpec.title, goalSpec.goal, goalSpec.rawMarkdown, ...goalSpec.constraints].join(' ').toLowerCase();
+  // Keep an explicitly configured command (including a single-file Node verifier).
+  // Only infer generic language gates when the caller supplied no concrete command.
+  const configured = fallback.trim();
+  if (configured && !/^(?:npm\\s+(?:run\\s+build|test))(?:\\s*&&\\s*npm\\s+(?:run\\s+build|test))*$/i.test(configured)) return configured;
   if (/网页|网站|web端|web app|website|browser|浏览器|前端|react|vue|typescript|vite/.test(context)) {
     return ['package.json', 'package-lock.json', 'index.html', 'vite.config.ts', 'tsconfig.json',
       'vitest.config.ts', '.gitignore', '.env.example', 'README.md', 'src/main.ts', 'src/main.tsx',

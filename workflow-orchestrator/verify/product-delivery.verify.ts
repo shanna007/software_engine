@@ -4,10 +4,13 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {ProductManager} from '../src/engines/product-manager.ts';
 import {buildAgentTaskPrompt} from '../src/engines/agent-prompt.ts';
+import {projectVerificationCommand} from '../src/engines/planner.ts';
 import {ensureProjectScaffoldScopes, projectVerificationCommand} from '../src/engines/planner.ts';
 import type {GoalSpec, GraphNode} from '../src/shared/types.ts';
 
 async function run(): Promise<void> {
+  assert.equal(projectVerificationCommand(goalSpec, 'node src/index.mjs', '/nonexistent-workspace'), 'node src/index.mjs',
+    'an explicitly configured Node verifier must survive web-project gate inference');
   const root = mkdtempSync(join(tmpdir(), 'product-delivery-verify-'));
   try {
     const worktree = join(root, 'workspace');
