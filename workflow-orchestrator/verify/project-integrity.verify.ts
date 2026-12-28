@@ -104,6 +104,7 @@ async function run(): Promise<void> {
     const testOwner = makeNode('P2.TEST', ['tests/**']);
     const uiModuleOwner = makeNode('P2.UI-MODULE', ['src/ui/**']);
     const coreModuleOwner = makeNode('P2.CORE-MODULE', ['src/core/**']);
+    const indexOwner = makeNode('P2.INDEX', ['src/index.ts']);
     const multiDiagnostics = [
       '[PROJECT_INTEGRITY] {"category":"entry_missing","path":"index.html","message":"missing html"}',
       '[PROJECT_INTEGRITY] {"category":"import_missing","path":"src/index.ts","relatedPath":"./core/state","message":"missing core"}',
@@ -111,11 +112,11 @@ async function run(): Promise<void> {
       '[PROJECT_INTEGRITY] {"category":"dependency_missing","path":"tests/setup.ts","relatedPath":"vitest","message":"missing test dependency"}',
     ].join('\\n');
     const multiOwners = selectProjectRepairNodes(
-      [scaffoldOwner, testOwner, uiModuleOwner, coreModuleOwner, uiOwner],
+      [scaffoldOwner, testOwner, uiModuleOwner, coreModuleOwner, indexOwner],
       multiDiagnostics,
     );
     assert.deepEqual(multiOwners.map(node => node.code).sort(),
-      ['P2.CORE-MODULE', 'P2.SCAFFOLD', 'P2.TEST', 'P2.UI', 'P2.UI-MODULE'].sort(),
+      ['P2.CORE-MODULE', 'P2.INDEX', 'P2.SCAFFOLD', 'P2.TEST', 'P2.UI-MODULE'].sort(),
       'one integrity report must route every independently-owned missing file/dependency to its P2 owner');
 
     const output = formatProjectIntegrityDiagnostics(diagnostics);
