@@ -69,6 +69,12 @@ async function run(): Promise<void> {
     assert.equal(manager.getManifest('run-test').acResults[0]?.evidence, '1 test passed', 'verification evidence must persist in the manifest');
     const downloadableZip = manager.buildZip('run-test');
     assert.ok(downloadableZip.buffer.length > 0, 'ZIP becomes available only after all ACs pass');
+    writeFileSync(join(worktree, 'package.json'), JSON.stringify({scripts: {dev: 'vite', build: 'vite build'}}));
+    await manager.snapshotRunProduct({workflowId: 'wf-test', workflowTitle: '网页端番茄钟', runId: 'run-no-test',
+      versionNumber: 2, worktreePath: worktree, nodes: [], attempts: [], goalSpec});
+    const noTestReadme = readFileSync(join(dataDir, 'products', 'wf-test', 'run-no-test', 'files', 'README.md'), 'utf8');
+    assert.ok(!noTestReadme.includes('npm test'), 'README must not invent an npm test command when the package has no test script');
+    assert.match(noTestReadme, /未声明 test 脚本/, 'README must disclose the missing test script clearly');
 
     const node = {code: 'WEB.01', title: '搭建网页应用', description: '实现网页端应用', kind: 'task',
       assignedRole: 'worker', outputContract: '完整网页工程', fileScope: []} as unknown as GraphNode;
