@@ -416,9 +416,7 @@ function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFil
           disabled={!manifest.previewPath}
           title={!manifest.previewPath
             ? '此运行未生成浏览器可运行入口（快照时产物中没有 HTML 或 TS/JS 入口）。'
-            : !acceptancePassed
-              ? '可以先打开预览检查产品；下载 ZIP 仍需全部 AC 逐条通过。'
-              : '在新标签页打开产物预览页，页面顶部展示逐条 AC 状态横幅。'}
+            : '在新标签页打开产物预览页，页面顶部展示逐条 AC 状态横幅。'}
           onClick={() => window.open(productPreviewUrl(runId), '_blank', 'noopener')}
         >打开预览</button>}
         {manifest && <button type="button" className="btn" style={styles.button} disabled={downloading} title="下载当前产品快照；逐条 AC 验收状态不会限制 ZIP 下载。" onClick={() => void download()}>{downloading ? '正在准备 ZIP…' : '下载 ZIP'}</button>}
