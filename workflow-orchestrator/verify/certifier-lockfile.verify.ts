@@ -9,7 +9,7 @@ const npmCiMissingPackages = [
   'npm error Missing: debug@4.4.3 from lock file',
   'npm error Missing: gensync@1.0.0-beta.2 from lock file',
   'npm error Missing: json5@2.2.3 from lock file',
-].join('\\n');
+].join(String.fromCharCode(10));
 
 assert.equal(isNpmLockfileOutOfSync(npmCiMissingPackages), true,
   'npm ci missing-from-lock-file diagnostics must trigger the lockfile recovery path');
