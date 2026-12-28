@@ -100,6 +100,23 @@ async function run(): Promise<void> {
     assert.equal(selectProjectRepairNode([coreOwner, uiOwner],
       '✘ [ERROR] No matching export in "src/core/index.ts" for import "usePomodoro"')?.code, 'P2.CORE',
     'esbuild missing-export errors must route to the owner of the exporting module');
+    const scaffoldOwner = makeNode('P2.SCAFFOLD', ['package.json', 'index.html']);
+    const testOwner = makeNode('P2.TEST', ['tests/**']);
+    const uiModuleOwner = makeNode('P2.UI-MODULE', ['src/ui/**']);
+    const coreModuleOwner = makeNode('P2.CORE-MODULE', ['src/core/**']);
+    const multiDiagnostics = [
+      '[PROJECT_INTEGRITY] {"category":"entry_missing","path":"index.html","message":"missing html"}',
+      '[PROJECT_INTEGRITY] {"category":"import_missing","path":"src/index.ts","relatedPath":"./core/state","message":"missing core"}',
+      '[PROJECT_INTEGRITY] {"category":"import_missing","path":"src/index.ts","relatedPath":"./ui/mount","message":"missing ui"}',
+      '[PROJECT_INTEGRITY] {"category":"dependency_missing","path":"tests/setup.ts","relatedPath":"vitest","message":"missing test dependency"}',
+    ].join('\\n');
+    const multiOwners = selectProjectRepairNodes(
+      [scaffoldOwner, testOwner, uiModuleOwner, coreModuleOwner, uiOwner],
+      multiDiagnostics,
+    );
+    assert.deepEqual(multiOwners.map(node => node.code).sort(),
+      ['P2.CORE-MODULE', 'P2.SCAFFOLD', 'P2.TEST', 'P2.UI', 'P2.UI-MODULE'].sort(),
+      'one integrity report must route every independently-owned missing file/dependency to its P2 owner');
 
     const output = formatProjectIntegrityDiagnostics(diagnostics);
     const nodes = [
