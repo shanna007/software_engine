@@ -13,6 +13,8 @@ import type {
   ISandboxProcessRunner,
 } from '../sandbox/contracts.ts';
 import {parseFailClosedAuditJson} from '../shared/validation.ts';
+import {formatProjectIntegrityDiagnostics, inspectProjectStructure} from './project-integrity.ts';
+import {repairNpmPeerDependencyConflict} from './npm-peer-dependency-repair.ts';
 import type {GoalSpec, GraphNode, WorkflowRunRecord} from '../shared/types.ts';
 import type {OrchestratorStore} from '../store/database.ts';
 
@@ -30,6 +32,108 @@ function buildTypeScriptDiagnostics(output: string): string[] {
     );
   }
   return diagnostics;
+}
+
+
+const NPM_INSTALL_COMMAND = 'npm install --include=dev --no-audit --no-fund';
+
+/**
+ * npm ci reports stale/incomplete lockfiles in more than one format across npm
+ * versions. Recover only from explicit missing-from-lockfile or EUSAGE sync diagnostics.
+ */
+export function isNpmLockfileOutOfSync(output: string): boolean {
+  const text = String(output ?? '');
+  const usageError = /npm\s+(?:error|ERR!)\s+code\s+EUSAGE/i.test(text);
+  const missingFromLock = /Missing:\s+[^\r\n]+\s+from lock file/i.test(text);
+  return missingFromLock || (usageError &&
+    /can only install packages when your package\.json/i.test(text));
+}
+
+export function discoverProjectVerificationCommand(worktreePath: string): {
+  command: string | null;
+  note: string;
+} {
+  const packageJsonPath = join(worktreePath, 'package.json');
+  if (existsSync(packageJsonPath)) {
+    try {
+      const pkg = JSON.parse(readFileSync(packageJsonPath, 'utf8')) as {
+        scripts?: Record<string, unknown>;
+      };
+      const scripts = pkg.scripts ?? {};
+      const has = (name: string) => typeof scripts[name] === 'string' && Boolean(String(scripts[name]).trim());
+      const build = has('build') ? 'npm run build' : '';
+      const test = has('test') ? 'npm test' : '';
+      if (build && test) return {command: build + ' && ' + test, note: '依据 package.json 的 build 与 test 脚本自动选择。'};
+      if (build) return {command: build, note: '项目未声明 test 脚本；仅执行真实存在的 build，测试状态仍为未验证。'};
+      if (test) return {command: test, note: '项目未声明 build 脚本；仅执行真实存在的 test。'};
+      for (const name of ['typecheck', 'check', 'verify']) {
+        if (has(name) && /^[A-Za-z0-9:_-]+$/.test(name)) {
+          return {command: 'npm run ' + name, note: '依据 package.json 自动选择 ' + name + ' 脚本。'};
+        }
+      }
+      return {command: null, note: 'package.json 未声明 build、test、typecheck、check 或 verify 脚本。'};
+    } catch (error) {
+      return {command: null, note: 'package.json 无法解析：' + (error instanceof Error ? error.message : String(error))};
+    }
+  }
+
+  if (['pyproject.toml', 'pytest.ini', 'setup.cfg', 'tox.ini'].some(name => existsSync(join(worktreePath, name)))) {
+    return {command: 'python -m pytest', note: '依据 Python 项目配置自动选择 pytest。'};
+  }
+  if (existsSync(join(worktreePath, 'go.mod'))) return {command: 'go test ./...', note: '依据 go.mod 自动选择 Go 测试。'};
+  if (existsSync(join(worktreePath, 'pom.xml'))) return {command: 'mvn test', note: '依据 pom.xml 自动选择 Maven 测试。'};
+  if (existsSync(join(worktreePath, 'Cargo.toml'))) return {command: 'cargo test', note: '依据 Cargo.toml 自动选择 Rust 测试。'};
+  if (existsSync(join(worktreePath, 'global.json')) || existsSync(join(worktreePath, 'Directory.Build.props'))) {
+    return {command: 'dotnet test', note: '依据 .NET 项目配置自动选择测试。'};
+  }
+  return {command: null, note: '未发现可识别的项目清单或验证脚本；拒绝猜测 npm test 等命令。'};
+}
+
+async function recoverNpmPeerConflicts(
+  runner: ISandboxProcessRunner,
+  worktreePath: string,
+  initial: Awaited<ReturnType<ISandboxProcessRunner['runCommandString']>>,
+  blocked: readonly string[],
+  signal?: AbortSignal,
+): Promise<{
+  install: Awaited<ReturnType<ISandboxProcessRunner['runCommandString']>>;
+  output: string;
+}> {
+  let install = initial;
+  const output: string[] = [];
+  let repairs = 0;
+  const maxRepairs = 3;
+
+  while (install.exitCode !== 0 && !install.timedOut && repairs < maxRepairs) {
+    const repair = repairNpmPeerDependencyConflict(
+      worktreePath,
+      `${install.stdout}\n${install.stderr}`,
+    );
+    if (!repair.detected) break;
+    output.push(`[npm-peer-repair] ${repair.reason}`);
+    if (!repair.repaired) break;
+
+    repairs += 1;
+    output.push(`依赖冲突自动修复（${repairs}/${maxRepairs}）：重新执行 ${NPM_INSTALL_COMMAND}`);
+    install = await runner.runCommandString(
+      NPM_INSTALL_COMMAND,
+      worktreePath,
+      300_000,
+      blocked,
+      signal,
+    );
+    output.push([
+      `依赖重试退出码：${install.exitCode}`,
+      install.stdout,
+      install.stderr,
+    ].filter(Boolean).join('\n'));
+  }
+
+  if (repairs === maxRepairs && install.exitCode !== 0 && !install.timedOut &&
+      /ERESOLVE/i.test(`${install.stdout}\n${install.stderr}`)) {
+    output.push('已达到单次门禁最多 3 次 peer dependency 自动修复上限；保留失败状态，不绕过 npm 依赖解析。');
+  }
+  return {install, output: output.join('\n\n')};
 }
 
 export interface NodeCertifyOutcome {
@@ -67,7 +171,22 @@ export class ExecutionCertifier {
     node: Pick<GraphNode, 'gateCommand'>,
     signal?: AbortSignal,
   ): Promise<NodeCertifyOutcome> {
-    const cmd = node.gateCommand?.trim() || run.verifyCommand;
+    const requestedCommand = node.gateCommand?.trim() || run.verifyCommand;
+    const discovered = requestedCommand === 'auto'
+      ? discoverProjectVerificationCommand(run.worktreePath)
+      : null;
+    const cmd = discovered?.command ?? (requestedCommand === 'auto' ? '' : requestedCommand);
+    if (!cmd) {
+      const note = discovered?.note ?? '未配置验证命令。';
+      return {
+        passed: false,
+        exitCode: 2,
+        summary: '验证命令未配置：' + note,
+        errorMessage: note,
+        output: note,
+        sessionId: null,
+      };
+    }
     const blocked = this.store.getConstitutionRule().blockedCommands;
     let setupOutput = '';
     const packageJsonPath = join(run.worktreePath, 'package.json');
@@ -142,8 +261,7 @@ export class ExecutionCertifier {
         installCommand === 'npm ci --include=dev --no-audit --no-fund' &&
         install.exitCode !== 0 &&
         !install.timedOut &&
-        /npm\s+error\s+code\s+EUSAGE/i.test(`${install.stdout}\n${install.stderr}`) &&
-        /can only install packages when your package\.json/i.test(`${install.stdout}\n${install.stderr}`);
+        isNpmLockfileOutOfSync(`${install.stdout}\\n${install.stderr}`);
       let dependencyOutput = installAttempts;
       if (lockfileOutOfSync) {
         let fallback = await this.runner.runCommandString(
@@ -197,6 +315,11 @@ export class ExecutionCertifier {
         ].filter(Boolean).join('\n');
         install = fallback;
       }
+      const peerRecovery = await recoverNpmPeerConflicts(
+        this.runner, run.worktreePath, install, blocked, signal,
+      );
+      install = peerRecovery.install;
+      dependencyOutput = [dependencyOutput, peerRecovery.output].filter(Boolean).join('\n\n');
       setupOutput = [setupOutput, dependencyOutput].filter(Boolean).join('\n\n');
       if (install.exitCode !== 0 || install.timedOut) {
         const output = setupOutput;
@@ -245,8 +368,7 @@ export class ExecutionCertifier {
         installCommand === 'npm ci --include=dev --no-audit --no-fund' &&
         install.exitCode !== 0 &&
         !install.timedOut &&
-        /npm\s+error\s+code\s+EUSAGE/i.test(`${install.stdout}\n${install.stderr}`) &&
-        /can only install packages when your package\.json/i.test(`${install.stdout}\n${install.stderr}`);
+        isNpmLockfileOutOfSync(`${install.stdout}\\n${install.stderr}`);
       if (repairLockfileOutOfSync) {
         let fallback = await this.runner.runCommandString(
           'npm install --include=dev --no-audit --no-fund',
@@ -299,6 +421,11 @@ export class ExecutionCertifier {
         ].filter(Boolean).join('\n');
         install = fallback;
       }
+      const peerRecovery = await recoverNpmPeerConflicts(
+        this.runner, run.worktreePath, install, blocked, signal,
+      );
+      install = peerRecovery.install;
+      repairOutput = [repairOutput, peerRecovery.output].filter(Boolean).join('\n\n');
       setupOutput = repairOutput;
       if (install.exitCode === 0 && !install.timedOut) {
         res = await this.runner.runCommandString(
@@ -311,6 +438,7 @@ export class ExecutionCertifier {
       }
     }
     const rawOutput = [
+      discovered?.note && `验证命令发现：${discovered.note}`,
       setupOutput && `依赖准备输出：\n${setupOutput}`,
       res.stdout && `STDOUT:\n${res.stdout}`,
       res.stderr && `STDERR:\n${res.stderr}`,
@@ -337,6 +465,26 @@ export class ExecutionCertifier {
       errorMessage: passed
         ? ''
         : `门禁命令：${cmd}\n工作目录：${run.worktreePath}\n退出码：${res.exitCode}${res.timedOut ? '\n原因：命令执行超时或被取消' : ''}\n${output.slice(-12000) || '进程未返回 stdout/stderr；请检查命令是否存在、执行权限和工作目录。'}`,
+      sessionId: null,
+    };
+  }
+
+  runProjectIntegrityGate(
+    run: WorkflowRunRecord,
+    goalSpec: GoalSpec,
+  ): NodeCertifyOutcome {
+    const diagnostics = inspectProjectStructure(run.worktreePath, goalSpec);
+    const output = diagnostics.length > 0
+      ? formatProjectIntegrityDiagnostics(diagnostics)
+      : '项目结构预检通过：未发现 HTML 入口缺失、本地模块导入断裂、样式文件缺失或 package.json 直接依赖声明缺失。';
+    return {
+      passed: diagnostics.length === 0,
+      exitCode: diagnostics.length === 0 ? 0 : 1,
+      summary: diagnostics.length === 0
+        ? output
+        : `项目整合预检发现 ${diagnostics.length} 个问题，已生成可路由诊断。`,
+      errorMessage: diagnostics.length === 0 ? '' : output,
+      output,
       sessionId: null,
     };
   }

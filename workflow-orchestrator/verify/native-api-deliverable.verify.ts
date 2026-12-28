@@ -132,7 +132,13 @@ async function run(): Promise<void> {
     assert.equal(result.outcome, 'task_failure');
     assert.match(result.errorMessage, /SANDBOX_ESCAPE/);
     mkdirSync(join(req.cwd, 'other'), {recursive: true});
-    symlinkSync(join(req.cwd, 'other'), join(req.cwd, 'linked'));
+    // Windows directory symlinks require elevated privileges; junctions do not.
+    // Node reports junctions as symbolic links, so the sandbox escape check remains covered.
+    symlinkSync(
+      join(req.cwd, 'other'),
+      join(req.cwd, 'linked'),
+      process.platform === 'win32' ? 'junction' : 'dir',
+    );
     result = await invoke({fileScope: ['linked/**']});
     assert.equal(result.outcome, 'task_failure');
     assert.match(result.errorMessage, /fileScope/);

@@ -335,7 +335,17 @@ export function RunsAuditView(props: RunsAuditViewProps): ReactElement {
                   <button type="button" className="btn btn-sm btn-primary" aria-expanded={productRunId === product.runId} aria-controls="audit-product-panel" onClick={() => setProductRunId(product.runId)}>
                     {tr(lang, '查看产物', 'View Product')}
                   </button>
-                  <button type="button" className="btn btn-sm" disabled={downloadingRunId !== null} onClick={() => void handleProductDownload(product.runId)}>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    disabled={downloadingRunId !== null || product.acTotal === 0 || product.acPassed !== product.acTotal}
+                    title={product.acTotal === 0
+                      ? tr(lang, '当前产品没有定义 AC，无法下载。', 'No acceptance criteria are defined; download is unavailable.')
+                      : product.acPassed !== product.acTotal
+                        ? tr(lang, '请先查看产物并完成全部 AC 的逐条验收。', 'View the product and pass every AC before downloading.')
+                        : undefined}
+                    onClick={() => void handleProductDownload(product.runId)}
+                  >
                     {downloadingRunId === product.runId ? tr(lang, '正在准备 ZIP…', 'Preparing ZIP…') : tr(lang, '下载 ZIP', 'Download ZIP')}
                   </button>
                 </div>
@@ -346,6 +356,11 @@ export function RunsAuditView(props: RunsAuditViewProps): ReactElement {
                 <span>{tr(lang, 'AC 通过率：', 'AC pass rate: ')}{product.acTotal > 0 ? `${Math.round(product.acPassed / product.acTotal * 100)}% (${product.acPassed}/${product.acTotal})` : tr(lang, '暂无验收结果', 'No acceptance results')}</span>
                 <span>{tr(lang, '生成时间：', 'Generated: ')}{new Date(product.generatedAt).toLocaleString(lang === 'ZH' ? 'zh-CN' : 'en-US', {hour12: false})}</span>
               </div>
+              {(product.acTotal === 0 || product.acPassed !== product.acTotal) && <p style={{margin: '6px 0 0', color: 'var(--text-muted)', fontSize: 12}}>
+                {product.acTotal === 0
+                  ? tr(lang, '交付提示：当前需求没有定义 AC，需先补充验收标准。', 'Delivery: no ACs are defined; add acceptance criteria first.')
+                  : tr(lang, `交付提示：下载前必须逐条验收并通过全部 ${product.acTotal} 条 AC。请点击“查看产物”进入验收页面。`, `Delivery: pass all ${product.acTotal} acceptance criteria individually before downloading. Select “View Product” to verify them.`)}
+              </p>}
               <div style={{marginTop: 6, fontSize: 12}}>
                 {tr(lang, '启动命令：', 'Start command: ')}
                 {product.startCommand ? <code style={{whiteSpace: 'pre-wrap'}}>{product.startCommand}</code> : tr(lang, '未提供，请查看 README。', 'Not provided; see README.')}
@@ -363,6 +378,9 @@ export function RunsAuditView(props: RunsAuditViewProps): ReactElement {
             fetchTree={orchApi.getRunProductTree}
             fetchFile={orchApi.getRunProductFile}
             downloadZip={orchApi.downloadRunProductZip}
+            verifyAcceptance={orchApi.verifyRunProductAcceptance}
+            reworkAcceptance={orchApi.reworkFailedRunProductAcceptance}
+            onAcceptanceUpdated={() => setProductsRefresh(value => value + 1)}
             onClose={() => setProductRunId(null)}
           />
         </div>

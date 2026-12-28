@@ -7,7 +7,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import {extname, isAbsolute, join, relative, resolve, sep, win32} from 'node:path';
+import {dirname, extname, isAbsolute, join, posix as pathPosix, relative, resolve, sep, win32} from 'node:path';
 import {deflateRawSync} from 'node:zlib';
 import {OrchestratorError} from '../shared/errors.ts';
 import type {GoalSpec, GraphNode, NodeAttemptRecord} from '../shared/types.ts';
@@ -250,6 +250,53 @@ const SITE_MIME: Record<string, string> = {
   '.woff': 'font/woff', '.woff2': 'font/woff2',
 };
 
+function rewritePreviewAssetUrls(
+  source: string,
+  mime: string,
+  requestPath: string,
+  previewPath: string | null,
+): string {
+  const previewDirectory = previewPath ? pathPosix.dirname(previewPath) : '.';
+  const routePrefix = previewDirectory !== '.' &&
+    (requestPath === previewPath || requestPath.startsWith(`${previewDirectory}/`))
+    ? previewDirectory
+    : '';
+  const baseDirectory = pathPosix.dirname(requestPath || 'index.html');
+
+  const rewrite = (url: string): string => {
+    if (!url.startsWith('/') || url.startsWith('//') || /^\/api(?:\/|$)/i.test(url)) {
+      return url;
+    }
+    const suffixIndex = url.search(/[?#]/);
+    const pathname = suffixIndex >= 0 ? url.slice(0, suffixIndex) : url;
+    const suffix = suffixIndex >= 0 ? url.slice(suffixIndex) : '';
+    const target = pathPosix.join(routePrefix, pathname.replace(/^\/+/, ''));
+    const relativeUrl = pathPosix.relative(baseDirectory, target) || '.';
+    return `${relativeUrl.startsWith('.') ? relativeUrl : `./${relativeUrl}`}${suffix}`;
+  };
+
+  if (mime === 'text/html') {
+    return source
+      .replace(/\b(src|href|poster|action)\s*=\s*(["'])(\/[^"']*)\2/gi,
+        (_match, attribute: string, quote: string, url: string) =>
+          `${attribute}=${quote}${rewrite(url)}${quote}`)
+      .replace(/url\(\s*(["']?)(\/[^)'"]+)\1\s*\)/gi,
+        (_match, quote: string, url: string) => `url(${quote}${rewrite(url)}${quote})`);
+  }
+  if (mime === 'text/css') {
+    return source
+      .replace(/url\(\s*(["']?)(\/[^)'"]+)\1\s*\)/gi,
+        (_match, quote: string, url: string) => `url(${quote}${rewrite(url)}${quote})`)
+      .replace(/@import\s+(["'])(\/[^"']+)\1/gi,
+        (_match, quote: string, url: string) => `@import ${quote}${rewrite(url)}${quote}`);
+  }
+  if (mime === 'text/javascript') {
+    return source.replace(/(["'])(\/(?!\/)[^"']+)\1/g,
+      (_match, quote: string, url: string) => `${quote}${rewrite(url)}${quote}`);
+  }
+  return source;
+}
+
 function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, character => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -396,7 +443,24 @@ export class ProductManager {
       const sourceMarkdown = input.goalSpec?.rawMarkdown?.trim() ||
         `# ${input.workflowTitle}\n\n${input.goalSpec?.goal ?? '项目交付说明'}`;
       const runGuide = /网页|网站|web|browser|浏览器|前端|react|vue|typescript|vite/.test(projectContext)
-        ? ['对于 Vite 前端项目：', '', '```bash', 'npm install', 'npm run dev', 'npm run build', 'npm test', '```']
+        ? (() => {
+          let scripts: Record<string, unknown> = {};
+          try {
+            const pkg = JSON.parse(readFileSync(join(filesDir, 'package.json'), 'utf8')) as {scripts?: Record<string, unknown>};
+            scripts = pkg.scripts ?? {};
+          } catch { /* README 必须如实反映可读取到的工程配置。 */ }
+          const commands = ['对于 Web 项目，以下命令仅列出 package.json 中真实声明的脚本：', '', '```bash'];
+          if (existsSync(join(filesDir, 'package.json'))) commands.push('npm install');
+          if (typeof scripts.dev === 'string' && scripts.dev.trim()) commands.push('npm run dev');
+          if (typeof scripts.start === 'string' && scripts.start.trim()) commands.push('npm start');
+          if (typeof scripts.build === 'string' && scripts.build.trim()) commands.push('npm run build');
+          if (typeof scripts.test === 'string' && scripts.test.trim()) commands.push('npm test');
+          commands.push('```');
+          if (typeof scripts.test !== 'string' || !scripts.test.trim()) {
+            commands.push('', '注意：当前 package.json 未声明 test 脚本，因此本 README 不会提供 npm test；请补齐真实测试后再进行 AC 验收。');
+          }
+          return commands;
+        })()
         : /python|fastapi|django|flask/.test(projectContext)
           ? ['对于 Python 项目，请先创建虚拟环境并安装 requirements.txt / pyproject.toml 中的依赖，再运行项目入口。', '', '```bash', 'python -m venv .venv', 'pip install -r requirements.txt', 'python main.py', 'python -m pytest', '```']
           : /golang|go 语言/.test(projectContext)
@@ -474,7 +538,7 @@ export class ProductManager {
     };
     const manifestPath = join(runDir, 'product-manifest.json');
     if (lstatIfPresent(manifestPath)?.isSymbolicLink()) forbiddenPath();
-    writeFileSync(join(directory, 'product-manifest.json'), `${JSON.stringify(finalManifest, null, 2)}\n`, 'utf8');
+    writeFileSync(manifestPath, `${JSON.stringify(finalManifest, null, 2)}\n`, 'utf8');
     return finalManifest;
   }
 
@@ -596,30 +660,48 @@ export class ProductManager {
     const manifest = this.getManifest(runId);
     const root = this.getFilesDir(runId);
     const cleaned = relPath.replace(/^\/+/, '');
-    const resolved = cleaned === ''
-      ? resolve(root, manifest.previewPath ?? 'index.html')
-      : resolve(root, cleaned);
-    const normalized = relative(root, resolved);
-    if (!normalized || normalized === '..' ||
-      normalized.startsWith(`..${sep}`) || isAbsolute(normalized)) forbiddenPath();
-    let current = root;
-    for (const part of normalized.split(sep)) {
-      current = join(current, part);
-      if (lstatIfPresent(current)?.isSymbolicLink()) forbiddenPath();
-    }
-    const info = lstatIfPresent(resolved);
-    if (!info?.isFile()) {
-      if (cleaned === '' && manifest.previewPath) {
-        return this.readSiteFile(runId, 'index.html');
+    const previewDirectory = manifest.previewPath
+      ? dirname(manifest.previewPath)
+      : '';
+    // Vite commonly emits root-absolute URLs such as /assets/app.js even when
+    // the selected entry is dist/index.html. Resolve those URLs relative to the
+    // selected build directory as a fallback, while keeping the requested path
+    // rooted and applying traversal/symlink checks to every candidate.
+    const requestedPaths = cleaned === ''
+      ? [manifest.previewPath ?? 'index.html', 'index.html']
+      : previewDirectory && previewDirectory !== '.' &&
+          !cleaned.startsWith(`${previewDirectory}/`)
+        ? [join(previewDirectory, cleaned), cleaned]
+        : [cleaned];
+    let resolved: string | null = null;
+    for (const requestedPath of requestedPaths) {
+      const candidate = resolve(root, requestedPath);
+      const normalized = relative(root, candidate);
+      if (!normalized || normalized === '..' ||
+        normalized.startsWith(`..${sep}`) || isAbsolute(normalized)) forbiddenPath();
+      let current = root;
+      for (const part of normalized.split(sep)) {
+        current = join(current, part);
+        if (lstatIfPresent(current)?.isSymbolicLink()) forbiddenPath();
       }
-      return null;
+      if (lstatIfPresent(candidate)?.isFile()) {
+        resolved = candidate;
+        break;
+      }
     }
+    if (!resolved) return null;
     const mime = SITE_MIME[extname(resolved).toLowerCase()] ??
       'application/octet-stream';
     let content = readFileSync(resolved);
     if (mime === 'text/html' && !content.includes('__bpq-preview-banner')) {
       content = Buffer.from(
         injectPreviewBanner(content.toString('utf8'), manifest),
+        'utf8',
+      );
+    }
+    if (mime === 'text/html' || mime === 'text/css' || mime === 'text/javascript') {
+      content = Buffer.from(
+        rewritePreviewAssetUrls(content.toString('utf8'), mime, cleaned, manifest.previewPath),
         'utf8',
       );
     }
@@ -676,6 +758,17 @@ export class ProductManager {
   }
 
   buildZip(runId: string): {filename: string; buffer: Buffer} {
+    const manifest = this.getManifest(runId);
+    const notPassed = manifest.acResults.filter(item => item.status !== 'passed');
+    if (manifest.acResults.length === 0 || notPassed.length > 0) {
+      throw new OrchestratorError(
+        'CONFLICT',
+        manifest.acResults.length === 0
+          ? '产品暂不可下载：当前需求没有定义 AC，无法完成逐条验收。'
+          : `产品暂不可下载：${notPassed.length}/${manifest.acResults.length} 条 AC 尚未全部通过，请完成逐条验收后再下载 ZIP。`,
+        409,
+      );
+    }
     const root = this.getFilesDir(runId);
     const files = collectFiles(makeTree(root));
     const localParts: Buffer[] = [];
