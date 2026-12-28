@@ -79,6 +79,13 @@ async function run(): Promise<void> {
       item.path.startsWith('src/core/')),
     'runtime .js specifiers must resolve to matching TypeScript source files');
 
+    writeFileSync(join(root, 'src/core/legacy.js'),
+      "import { usePomodoro } from './pomodoro.js'; export const legacy = usePomodoro;");
+    const mixedSourceDiagnostics = inspectProjectStructure(root, goal);
+    assert.ok(mixedSourceDiagnostics.some(item => item.category === 'import_missing' &&
+      item.path === 'src/core/legacy.js' && item.relatedPath === './pomodoro.js'),
+    'plain JavaScript imports must not silently resolve to TypeScript-only source files');
+
     rmSync(join(root, 'src/core/pomodoro.ts'));
     const genuinelyMissingCore = inspectProjectStructure(root, goal);
     const missingPomodoro = genuinelyMissingCore.find(item =>
