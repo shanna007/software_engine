@@ -8,8 +8,6 @@ import {ensureProjectScaffoldScopes, projectVerificationCommand} from '../src/en
 import type {GoalSpec, GraphNode} from '../src/shared/types.ts';
 
 async function run(): Promise<void> {
-  assert.equal(projectVerificationCommand(goalSpec, 'node src/index.mjs', '/nonexistent-workspace'), 'node src/index.mjs',
-    'an explicitly configured Node verifier must survive web-project gate inference');
   const root = mkdtempSync(join(tmpdir(), 'product-delivery-verify-'));
   try {
     const worktree = join(root, 'workspace');
@@ -25,6 +23,8 @@ async function run(): Promise<void> {
     writeFileSync(join(worktree, 'package.json'), JSON.stringify({scripts: {dev: 'vite', build: 'tsc -b && vite build', test: 'vitest run'}}));
     const goalSpec = {title: '网页端番茄钟', goal: '构建一个可运行的浏览器端番茄钟', rawMarkdown: '# 已确认需求\n\n实现基础番茄钟。',
       constraints: [], acceptanceCriteria: [], requirements: []} as unknown as GoalSpec;
+  assert.equal(projectVerificationCommand(goalSpec, 'node src/index.mjs', '/nonexistent-workspace'), 'node src/index.mjs',
+    'an explicitly configured Node verifier must survive web-project gate inference');
     assert.equal(projectVerificationCommand(goalSpec, 'echo Verification gate passed'), 'npm run build && npm test',
       'web projects must pass a real build and test gate, not the workspace echo placeholder');
     const scoped = ensureProjectScaffoldScopes(goalSpec, {slices: [{executorKind: 'agent', assignedRole: 'worker',

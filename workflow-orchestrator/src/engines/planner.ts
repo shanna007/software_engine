@@ -37,6 +37,8 @@ function projectScaffoldFileScopes(goalSpec: GoalSpec): string[] {
   const context = [goalSpec.title, goalSpec.goal, goalSpec.rawMarkdown, ...goalSpec.constraints].join(' ').toLowerCase();
   const configured = fallback.trim();
   if (configured && !/^(?:npm\s+(?:run\s+build|test))(?:\s*&&\s*npm\s+(?:run\s+build|test))*$/i.test(configured)) return configured;
+  const configured = fallback.trim();
+  if (configured && !/^(?:npm\s+(?:run\s+build|test))(?:\s*&&\s*npm\s+(?:run\s+build|test))*$/i.test(configured)) return configured;
   // Keep an explicitly configured command (including a single-file Node verifier).
   // Only infer generic language gates when the caller supplied no concrete command.
   const configured = fallback.trim();
