@@ -119,6 +119,24 @@ async function run(): Promise<void> {
       ['P2.CORE-MODULE', 'P2.INDEX', 'P2.SCAFFOLD', 'P2.TEST', 'P2.UI-MODULE'].sort(),
       'one integrity report must route every independently-owned missing file/dependency to its P2 owner');
 
+    // Reproduce the reported Vite failure: main.tsx imports ./App, but App.tsx
+    // was omitted from the generated product snapshot.
+    rmSync(join(root, 'src/App.tsx'));
+    writeFileSync(join(root, 'src/main.tsx'),
+      "import { StrictMode } from 'react'; import { createRoot } from 'react-dom/client'; import App from './App'; const root = document.getElementById('root'); if (root) createRoot(root).render(<StrictMode><App /></StrictMode>);");
+    const missingAppDiagnostics = inspectProjectStructure(root, goal);
+    const missingAppImport = missingAppDiagnostics.find(item =>
+      item.category === 'import_missing' && item.path === 'src/main.tsx' &&
+      item.relatedPath === './App');
+    assert.ok(missingAppImport,
+      'P2.INT must report a Vite main.tsx import whose App component file is missing');
+    const appRepairOwners = selectProjectRepairNodes([
+      makeNode('P2.ENTRY', ['src/main.tsx']),
+      makeNode('P2.APP', ['src/App.tsx']),
+    ], formatProjectIntegrityDiagnostics([missingAppImport]));
+    assert.deepEqual(appRepairOwners.map(node => node.code).sort(), ['P2.APP', 'P2.ENTRY'],
+      'missing App.tsx must route to both the importer and the missing component file owners');
+
     const output = formatProjectIntegrityDiagnostics(diagnostics);
     const nodes = [
       makeNode('P2.LOGIC', ['src/core/**']),
