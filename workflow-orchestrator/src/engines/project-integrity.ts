@@ -263,7 +263,7 @@ export function selectProjectRepairNode(
         const item = JSON.parse(marker[1]!) as {path?: string; relatedPath?: string};
         if (item.path) paths.add(normalizeProjectPath(item.path));
         if (item.relatedPath && (item.relatedPath.startsWith('.') || item.relatedPath.includes('/'))) {
-          paths.add(item.relatedPath);
+          paths.add(normalizeProjectPath(item.relatedPath));
         }
       } catch { /* ignore malformed diagnostic lines */ }
     }

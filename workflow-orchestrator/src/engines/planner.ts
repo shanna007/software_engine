@@ -156,7 +156,8 @@ export class WorkflowPlannerEngine {
     const health = this.store.listCapabilityHealth();
     const domainTerms = this.store.listDomainTerms(workspaceId);
     const effectiveReport = ensureProjectScaffoldScopes(goalSpec, report);
-    const workspace = this.store.getWorkspace(workspaceId);\n    const effectiveVerifyCommand = projectVerificationCommand(goalSpec, verifyCommand, workspace.rootPath);
+    const workspace = this.store.getWorkspace(workspaceId);
+    const effectiveVerifyCommand = projectVerificationCommand(goalSpec, verifyCommand, workspace.rootPath);
     const planned = planTwinGraphFromGoalSpec({
       scopeId: workflowId,
       goalSpec,
