@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
-import {isNpmLockfileOutOfSync} from '../src/engines/certifier.ts';
+import {mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {discoverProjectVerificationCommand, isNpmLockfileOutOfSync} from '../src/engines/certifier.ts';
 
 const npmCiMissingPackages = [
   'npm error code EUSAGE',
@@ -23,4 +26,31 @@ assert.equal(isNpmLockfileOutOfSync(
   'npm error code EUSAGE\\nnpm error Invalid tag name',
 ), false, 'unrelated EUSAGE failures must not trigger lockfile recovery');
 
-console.log('npm lockfile recovery classification checks passed.');
+const root = mkdtempSync(join(tmpdir(), 'auto-verify-command-'));
+try {
+  const manifest = (scripts: Record<string, string>) =>
+    writeFileSync(join(root, 'package.json'), JSON.stringify({scripts}), 'utf8');
+
+  manifest({build: 'vite build', test: 'vitest run'});
+  assert.equal(discoverProjectVerificationCommand(root).command, 'npm run build && npm test');
+
+  manifest({build: 'vite build'});
+  const buildOnly = discoverProjectVerificationCommand(root);
+  assert.equal(buildOnly.command, 'npm run build');
+  assert.match(buildOnly.note, /测试状态仍为未验证/);
+
+  manifest({test: 'vitest run'});
+  assert.equal(discoverProjectVerificationCommand(root).command, 'npm test');
+
+  manifest({dev: 'vite'});
+  assert.equal(discoverProjectVerificationCommand(root).command, null,
+    'a dev-only package must not invent npm test or npm run build');
+
+  rmSync(join(root, 'package.json'));
+  writeFileSync(join(root, 'pyproject.toml'), '[tool.pytest.ini_options]');
+  assert.equal(discoverProjectVerificationCommand(root).command, 'python -m pytest');
+} finally {
+  rmSync(root, {recursive: true, force: true});
+}
+
+console.log('npm lockfile recovery and project-aware verification checks passed.');
