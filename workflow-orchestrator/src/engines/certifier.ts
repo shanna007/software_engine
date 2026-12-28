@@ -35,6 +35,32 @@ function buildTypeScriptDiagnostics(output: string): string[] {
 }
 
 
+export function resolveRuntimeProjectGateCommand(projectRoot: string, fallback: string): string | null {
+  const packagePath = join(projectRoot, 'package.json');
+  if (existsSync(packagePath)) {
+    try {
+      const manifest = JSON.parse(readFileSync(packagePath, 'utf8')) as {scripts?: Record<string, unknown>};
+      const scripts = manifest.scripts ?? {};
+      const commands: string[] = [];
+      if (typeof scripts.build === 'string' && scripts.build.trim()) commands.push('npm run build');
+      if (typeof scripts.test === 'string' && scripts.test.trim()) commands.push('npm test');
+      if (commands.length) return commands.join(' && ');
+      if (typeof scripts.verify === 'string' && scripts.verify.trim()) return 'npm run verify';
+    } catch {
+      return null;
+    }
+    return null;
+  }
+  if (existsSync(join(projectRoot, 'go.mod'))) return 'go test ./...';
+  if (existsSync(join(projectRoot, 'pom.xml'))) return existsSync(join(projectRoot, 'mvnw')) ? './mvnw test' : 'mvn test';
+  if (existsSync(join(projectRoot, 'Cargo.toml'))) return 'cargo test';
+  if (['pyproject.toml', 'pytest.ini', 'setup.cfg', 'tox.ini'].some(file => existsSync(join(projectRoot, file))) ||
+      existsSync(join(projectRoot, 'tests'))) return 'python -m pytest';
+  // A preconfigured fallback is accepted only when it is not the generic
+  // npm gate that may reference scripts absent from the generated project.
+  return /npm\s+(?:run\s+build|test)/i.test(fallback) ? null : fallback.trim() || null;
+}
+
 const NPM_INSTALL_COMMAND = 'npm install --include=dev --no-audit --no-fund';
 
 async function recoverNpmPeerConflicts(
@@ -116,10 +142,17 @@ export class ExecutionCertifier {
 
   async runShellGate(
     run: WorkflowRunRecord,
-    node: Pick<GraphNode, 'gateCommand'>,
+    node: Pick<GraphNode, 'gateCommand'> & Partial<Pick<GraphNode, 'code'>>,
     signal?: AbortSignal,
   ): Promise<NodeCertifyOutcome> {
-    const cmd = node.gateCommand?.trim() || run.verifyCommand;
+    const requestedCommand = node.gateCommand?.trim() || run.verifyCommand;
+    const cmd = node.code === 'P3.GATE'
+      ? resolveRuntimeProjectGateCommand(run.worktreePath, requestedCommand)
+      : requestedCommand;
+    if (!cmd) {
+      const message = 'P3.GATE 未能从本次运行工作目录中的真实工程清单解析出可执行的 build/test 门禁。请检查 package.json scripts.build/scripts.test，或补齐项目对应的测试清单；不会执行不存在的 npm test，也不会用空命令放行。';
+      return {passed: false, exitCode: 1, summary: message, errorMessage: message, output: message, sessionId: null};
+    }
     const blocked = this.store.getConstitutionRule().blockedCommands;
     let setupOutput = '';
     const packageJsonPath = join(run.worktreePath, 'package.json');

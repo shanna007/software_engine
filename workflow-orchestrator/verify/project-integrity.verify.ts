@@ -3,6 +3,7 @@ import {mkdtempSync, mkdirSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {formatProjectIntegrityDiagnostics, inspectProjectStructure, selectProjectRepairNode} from '../src/engines/project-integrity.ts';
+import {resolveRuntimeProjectGateCommand} from '../src/engines/certifier.ts';
 import type {GoalSpec, GraphNode} from '../src/shared/types.ts';
 
 function makeNode(code: string, fileScope: string[]): GraphNode {
@@ -20,6 +21,19 @@ function makeNode(code: string, fileScope: string[]): GraphNode {
 }
 
 async function run(): Promise<void> {
+  const gateRoot = mkdtempSync(join(tmpdir(), 'runtime-gate-verify-'));
+  try {
+    writeFileSync(join(gateRoot, 'package.json'), JSON.stringify({scripts: {build: 'vite build'}}));
+    assert.equal(resolveRuntimeProjectGateCommand(gateRoot, 'npm run build && npm test'), 'npm run build',
+      'runtime P3 gate must not call an undeclared npm test script');
+    writeFileSync(join(gateRoot, 'package.json'), JSON.stringify({scripts: {build: 'vite build', test: 'vitest run'}}));
+    assert.equal(resolveRuntimeProjectGateCommand(gateRoot, 'npm run build && npm test'), 'npm run build && npm test');
+    writeFileSync(join(gateRoot, 'package.json'), JSON.stringify({scripts: {}}));
+    assert.equal(resolveRuntimeProjectGateCommand(gateRoot, 'npm run build && npm test'), null,
+      'a project without build/test scripts must fail closed');
+  } finally {
+    rmSync(gateRoot, {recursive: true, force: true});
+  }
   const root = mkdtempSync(join(tmpdir(), 'project-integrity-verify-'));
   try {
     mkdirSync(join(root, 'src'), {recursive: true});
