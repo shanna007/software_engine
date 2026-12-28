@@ -43,6 +43,9 @@ async function run(): Promise<void> {
     assert.ok(diagnostics.some(item => item.category === 'export_missing' && item.path === 'src/index.ts' &&
       item.relatedPath === './App' && /命名导出 App/.test(item.message)),
     'named import of App must be rejected when App.tsx only provides a default export');
+    assert.ok(diagnostics.some(item => item.category === 'export_missing' &&
+      item.path === 'src/index.ts' && item.targetPath === 'src/App.tsx'),
+    'export diagnostics must include the resolved target module so its owner can be routed too');
     assert.ok(!diagnostics.some(item => item.category === 'entry_missing'), 'existing HTML module entry must resolve');
     assert.ok(diagnostics.some(item => item.category === 'architecture_conflict' && item.path === 'src/main.tsx'),
       'a React/TSX entry without a ReactDOM mount must be rejected before the build gate');
