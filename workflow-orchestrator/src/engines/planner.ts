@@ -38,7 +38,7 @@ function projectScaffoldFileScopes(goalSpec: GoalSpec): string[] {
   if (/网页|网站|web端|web app|website|browser|浏览器|前端|react|vue|typescript|vite/.test(context)) {
     return ['package.json', 'package-lock.json', 'index.html', 'vite.config.ts', 'tsconfig.json',
       'vitest.config.ts', '.gitignore', '.env.example', 'README.md', 'src/main.ts', 'src/main.tsx',
-      'src/App.tsx', 'src/App.css', 'src/index.css', 'tests/**', 'test/**', '__tests__/**'];
+      'src/App.tsx', 'src/App.css', 'src/index.css', 'src/core/**', 'tests/**', 'test/**', '__tests__/**'];
   }
   if (/python|fastapi|django|flask/.test(context)) {
     return ['pyproject.toml', 'requirements.txt', 'main.py', 'app.py', '.gitignore', '.env.example', 'README.md', 'tests/**'];
