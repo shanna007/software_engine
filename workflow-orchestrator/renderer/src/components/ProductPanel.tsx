@@ -397,7 +397,11 @@ function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFil
     finally {setReworking(false);}
   };
   const generatedAt = manifest ? new Date(manifest.generatedAt) : null;
-  const acceptancePassed = Boolean(manifest && manifest.acResults.length > 0 && manifest.acResults.every(item => item.status === 'passed'));
+  const acceptanceCounts = manifest ? {
+    passed: manifest.acResults.filter(item => item.status === 'passed').length,
+    failed: manifest.acResults.filter(item => item.status === 'failed').length,
+    unverified: manifest.acResults.filter(item => item.status === 'unverified').length,
+  } : {passed: 0, failed: 0, unverified: 0};
   return <section aria-label="运行产物" style={styles.panel}>
     <header style={{...styles.row, justifyContent: 'space-between', alignItems: 'flex-start'}}>
       <div style={{minWidth: 0, flex: '1 1 280px'}}>
@@ -417,7 +421,7 @@ function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFil
               : '在新标签页打开产物预览页，页面顶部展示逐条 AC 状态横幅。'}
           onClick={() => window.open(productPreviewUrl(runId), '_blank', 'noopener')}
         >打开预览</button>}
-        {manifest && <button type="button" className="btn" style={styles.button} disabled={downloading || !acceptancePassed} title={!acceptancePassed ? manifest.acResults.length === 0 ? '当前产品没有定义 AC，不能确认 100% 验收通过。' : '逐条 AC 尚未达到 100% 通过，暂不能交付 ZIP。' : undefined} onClick={() => void download()}>{downloading ? '正在准备 ZIP…' : '下载 ZIP'}</button>}
+        {manifest && <button type="button" className="btn" style={styles.button} disabled={downloading} title="下载当前产品快照；逐条 AC 验收状态不会限制 ZIP 下载。" onClick={() => void download()}>{downloading ? '正在准备 ZIP…' : '下载 ZIP'}</button>}
         {onClose && <button type="button" className="btn" style={styles.button} onClick={onClose}>关闭</button>}
       </div>
     </header>
@@ -430,40 +434,28 @@ function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFil
             <span>{manifest.fileCount} 个文件 · {formatBytes(manifest.totalBytes)}</span>
             {manifest.workflowCode && <span>工作流：{manifest.workflowCode}</span>}
           </div>
-          {!acceptancePassed && <section
-            role="status"
-            aria-live="polite"
-            style={{...styles.box, display: 'grid', gap: 10, borderColor: 'var(--border-strong)', background: 'var(--bg-muted)'}}
+          <section
+            aria-label="AC 验收状态"
+            style={{...styles.box, display: 'grid', gap: 8, borderColor: 'var(--border-strong)', background: 'var(--bg-muted)'}}
           >
             <div style={{...styles.row, justifyContent: 'space-between'}}>
-              <strong>产品暂不可下载：需要先完成逐条 AC 验收</strong>
+              <strong>质量验收状态（不影响 ZIP 下载）</strong>
               <span style={{fontWeight: 700, color: 'var(--text-primary)'}}>
                 {manifest.acResults.length > 0
-                  ? `已通过 ${manifest.acResults.filter(item => item.status === 'passed').length}/${manifest.acResults.length}`
-                  : '尚无 AC'}
+                  ? `已通过 ${acceptanceCounts.passed}/${manifest.acResults.length}`
+                  : '未定义 AC'}
               </span>
             </div>
             {manifest.acResults.length > 0
               ? <p style={styles.muted}>
-                  下载 ZIP 前，必须让全部 {manifest.acResults.length} 条验收标准逐条通过。
-                  当前失败 {manifest.acResults.filter(item => item.status === 'failed').length} 条，
-                  未核验 {manifest.acResults.filter(item => item.status === 'unverified').length} 条。
-                  可先打开预览检查产品，再进入「逐条 AC 验收结果」执行验收；未通过项可安排返工，修复后重新验收。
+                  通过 {acceptanceCounts.passed} 条，失败 {acceptanceCounts.failed} 条，未核验 {acceptanceCounts.unverified} 条。
+                  AC 状态和验收证据仅用于质量追踪；无论验收结果如何，都可以下载当前产品 ZIP 快照。
+                  可在「逐条 AC 验收结果」中查看详情或按需执行验收。
                 </p>
               : <p style={styles.muted}>
-                  当前需求没有定义验收标准（AC），无法确认产品达到交付条件。
-                  请返回需求基线补充可观察、可执行的 AC，再重新生成产品。
+                  当前需求没有定义逐条 AC。产品快照仍可下载；后续如需质量追踪，可在需求中补充验收标准。
                 </p>}
-            {manifest.acResults.length > 0 && <button
-              type="button"
-              className="btn btn-primary"
-              style={{...styles.button, justifySelf: 'start'}}
-              onClick={() => setTab('acceptance')}
-            >前往逐条 AC 验收</button>}
-          </section>}
-          {acceptancePassed && <p role="status" style={{...styles.box, margin: 0, color: 'var(--green)'}}>
-            全部 {manifest.acResults.length} 条 AC 已逐条通过，可以下载 ZIP 并交付产品。
-          </p>}
+          </section>
 
           <div style={{...styles.box, display: 'grid', gap: 10, background: 'var(--bg-muted)'}}>
             <div style={{...styles.row, justifyContent: 'space-between'}}>
