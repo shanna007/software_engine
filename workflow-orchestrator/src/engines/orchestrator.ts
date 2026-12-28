@@ -1127,7 +1127,7 @@ export class WorkflowOrchestratorEngine {
         // example a deliberately flaky gate that fails once and then passes)
         // must retry the failed gate itself, not trigger speculative code repair.
         const hasStructuralDiagnostic =
-          /\\[PROJECT_INTEGRITY\\]|\\berror TS\\d+\\b|Failed to resolve import|Could not resolve|Module not found: Error|Cannot find (?:module|package)|does not provide an export named|is not exported by|Failed to load url/i
+          /\[PROJECT_INTEGRITY\]|\berror TS\d+\b|Failed to resolve import|Could not resolve|Module not found: Error|Cannot find (?:module|package)|does not provide an export named|is not exported by|Failed to load url/i
             .test(buildOutput);
         const diagnosticOutput = integrityFailure?.outputSummary ??
           (hasStructuralDiagnostic && !environmentFailure ? buildOutput : '');
