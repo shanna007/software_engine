@@ -71,7 +71,7 @@ async function run(): Promise<void> {
       '[PROJECT_INTEGRITY] {"category":"export_missing","path":"src/core/pomodoro.test.ts","relatedPath":"./index","message":"missing export"}',
       '[PROJECT_INTEGRITY] {"category":"dependency_missing","path":"tests/setup.ts","relatedPath":"@testing-library/jest-dom","message":"missing dependency"}',
       '[PROJECT_INTEGRITY] {"category":"import_missing","path":"tests/runner.ts","relatedPath":"./helper","message":"missing local module"}',
-    ].join('\\n');
+    ].join(String.fromCharCode(10));
     assert.deepEqual(
       selectProjectRepairNodes(multiOwnerNodes, multiFileDiagnostics).map(node => node.code).sort(),
       ['P2.CORE', 'P2.MANIFEST', 'P2.TESTS'],
