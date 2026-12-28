@@ -39,7 +39,7 @@ const NPM_INSTALL_COMMAND = 'npm install --include=dev --no-audit --no-fund';
 
 /**
  * npm ci reports stale/incomplete lockfiles in more than one format across npm
- * versions. Recover only from explicit EUSAGE lockfile-sync diagnostics.
+ * versions. Recover only from explicit missing-from-lockfile or EUSAGE sync diagnostics.
  */
 export function isNpmLockfileOutOfSync(output: string): boolean {
   const text = String(output ?? '');
