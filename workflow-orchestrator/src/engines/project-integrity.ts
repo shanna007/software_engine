@@ -43,9 +43,10 @@ function listSourceFiles(root: string, directory = ''): string[] {
 }
 
 function resolveLocalImport(root: string, importer: string, specifier: string): string | null {
-  const aliasPath = specifier.startsWith('@/') || specifier.startsWith('~/')
-    ? join('src', specifier.slice(2))
-    : specifier;
+  const cleanSpecifier = specifier.split(/[?#]/)[0] ?? specifier;
+  const aliasPath = cleanSpecifier.startsWith('@/') || cleanSpecifier.startsWith('~/')
+    ? join('src', cleanSpecifier.slice(2))
+    : cleanSpecifier;
   const normalized = aliasPath.startsWith('/')
     ? aliasPath.slice(1)
     : aliasPath.startsWith('src/')
@@ -64,7 +65,9 @@ function resolveLocalImport(root: string, importer: string, specifier: string): 
     '.mjs': ['.mts', '.d.mts'],
     '.cjs': ['.cts', '.d.cts'],
   };
-  const substituted = (sourceSubstitutions[explicitExtension] ?? [])
+  const isTypeScriptImporter = ['.ts', '.tsx', '.mts', '.cts']
+    .includes(extname(importer).toLowerCase());
+  const substituted = (isTypeScriptImporter ? sourceSubstitutions[explicitExtension] ?? [] : [])
     .map(extension => base.slice(0, -explicitExtension.length) + extension);
   const candidates = [base, ...substituted,
     ...RESOLVABLE_EXTENSIONS.map(ext => base + ext),
