@@ -37,6 +37,18 @@ function buildTypeScriptDiagnostics(output: string): string[] {
 
 const NPM_INSTALL_COMMAND = 'npm install --include=dev --no-audit --no-fund';
 
+/**
+ * npm ci reports stale/incomplete lockfiles in more than one format across npm
+ * versions. Recover only from explicit EUSAGE lockfile-sync diagnostics.
+ */
+export function isNpmLockfileOutOfSync(output: string): boolean {
+  const text = String(output ?? '');
+  const usageError = /npm\\s+(?:error|ERR!)\\s+code\\s+EUSAGE/i.test(text);
+  if (!usageError) return false;
+  return /can only install packages when your package\\.json/i.test(text) ||
+    /(?:npm\\s+(?:error|ERR!)\\s+)?Missing:\\s+[^\\r\\n]+\\s+from lock file/i.test(text);
+}
+
 async function recoverNpmPeerConflicts(
   runner: ISandboxProcessRunner,
   worktreePath: string,
@@ -194,8 +206,7 @@ export class ExecutionCertifier {
         installCommand === 'npm ci --include=dev --no-audit --no-fund' &&
         install.exitCode !== 0 &&
         !install.timedOut &&
-        /npm\s+error\s+code\s+EUSAGE/i.test(`${install.stdout}\n${install.stderr}`) &&
-        /can only install packages when your package\.json/i.test(`${install.stdout}\n${install.stderr}`);
+        isNpmLockfileOutOfSync(`${install.stdout}\\n${install.stderr}`);
       let dependencyOutput = installAttempts;
       if (lockfileOutOfSync) {
         let fallback = await this.runner.runCommandString(
@@ -302,8 +313,7 @@ export class ExecutionCertifier {
         installCommand === 'npm ci --include=dev --no-audit --no-fund' &&
         install.exitCode !== 0 &&
         !install.timedOut &&
-        /npm\s+error\s+code\s+EUSAGE/i.test(`${install.stdout}\n${install.stderr}`) &&
-        /can only install packages when your package\.json/i.test(`${install.stdout}\n${install.stderr}`);
+        isNpmLockfileOutOfSync(`${install.stdout}\\n${install.stderr}`);
       if (repairLockfileOutOfSync) {
         let fallback = await this.runner.runCommandString(
           'npm install --include=dev --no-audit --no-fund',
