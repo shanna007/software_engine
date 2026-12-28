@@ -1122,8 +1122,15 @@ export class WorkflowOrchestratorEngine {
         );
         const buildOutput = buildFailure?.outputSummary ?? '';
         const environmentFailure = /前置依赖安装失败|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|network timeout|registry.*unavailable/i.test(buildOutput);
+        // Only route back into Phase 2 when the gate output contains a
+        // concrete source/project diagnostic. Generic command failures (for
+        // example a deliberately flaky gate that fails once and then passes)
+        // must retry the failed gate itself, not trigger speculative code repair.
+        const hasStructuralDiagnostic =
+          /\\[PROJECT_INTEGRITY\\]|\\berror TS\\d+\\b|Failed to resolve import|Could not resolve|Module not found: Error|Cannot find (?:module|package)|does not provide an export named|is not exported by|Failed to load url/i
+            .test(buildOutput);
         const diagnosticOutput = integrityFailure?.outputSummary ??
-          (!environmentFailure ? buildOutput : '');
+          (hasStructuralDiagnostic && !environmentFailure ? buildOutput : '');
         const repairTarget = diagnosticOutput
           ? selectProjectRepairNode(currentNodes, diagnosticOutput)
           : undefined;
@@ -1134,7 +1141,7 @@ export class WorkflowOrchestratorEngine {
         // Phase 2 slice and its dependants. The latest P2 checkpoint preserves
         // unrelated parallel deliverables and prevents loss of accepted work.
         const targetNodeId = repairTarget?.id ??
-          node.restoreTargetCheckpointId ?? loopEdge?.targetNodeId ?? node.id;
+          (buildFailure?.id ?? node.restoreTargetCheckpointId ?? loopEdge?.targetNodeId ?? node.id);
         const resetSet = computeRewindSet(
           this.store.listGraphNodes(runId),
           edges,
