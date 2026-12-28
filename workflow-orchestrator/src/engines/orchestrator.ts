@@ -357,6 +357,14 @@ export class WorkflowOrchestratorEngine {
     if (run.status === 'running' || run.status === 'waiting_human') {
       throw new OrchestratorError('CONFLICT', '请先等待本轮产品生成结束，再开始逐条验收。', 409);
     }
+    return this.executeProductAcceptanceVerification(runId);
+  }
+
+  /** Finalization uses the same AC verifier before publishing the run as succeeded. */
+  private async executeProductAcceptanceVerification(
+    runId: string,
+  ): Promise<import('./product-manager.ts').ProductManifest> {
+    const run = this.store.getRun(runId);
     const version = this.store.getVersion(run.versionId);
     const results: ProductAcResult[] = [];
     for (const ac of version.goalSpec.acceptanceCriteria) {
@@ -395,7 +403,6 @@ export class WorkflowOrchestratorEngine {
     }
     return this.productManager.updateAcceptanceResults(runId, results);
   }
-
   reworkFailedAcceptance(runId: string): RunDetailSnapshot {
     const run = this.store.getRun(runId);
     if (run.status === 'running' || run.status === 'waiting_human') {
@@ -1640,9 +1647,12 @@ export class WorkflowOrchestratorEngine {
         worktreePath: run.worktreePath, nodes: this.store.listGraphNodes(runId),
         attempts: this.store.listAttempts(runId), goalSpec: version.goalSpec,
       });
+      // Execute AC-owned verification commands against the completed worktree before
+      // the run is published as succeeded. Missing commands stay unverified.
+      const verifiedManifest = await this.executeProductAcceptanceVerification(runId);
       this.appendProductAudit(
-        workflow.id, runId, '产物快照已生成',
-        `已保存 ${manifest.fileCount} 个文件和产物清单。`,
+        workflow.id, runId, '产物快照与 AC 验收已完成',
+        `已保存 ${manifest.fileCount} 个文件；AC ${verifiedManifest.acResults.filter(item => item.status === 'passed').length}/${verifiedManifest.acResults.length} 项通过。`,
       );
     } catch (error) {
       this.appendProductAudit(
