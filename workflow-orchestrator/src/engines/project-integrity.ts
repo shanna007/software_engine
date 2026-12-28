@@ -91,7 +91,7 @@ function moduleExports(source: string): {defaultExport: boolean; named: Set<stri
   return {defaultExport, named, hasStarReExport};
 }
 
-function inspectImportExportContract(importer: string, matchText: string, specifier: string, resolvedPath: string): ProjectIntegrityDiagnostic[] {
+function inspectImportExportContract(root: string, importer: string, matchText: string, specifier: string, resolvedPath: string): ProjectIntegrityDiagnostic[] {
   if (!/\.(?:[cm]?[jt]sx?)$/i.test(resolvedPath)) return [];
   const clause = /^\s*import\s+(?!\()([\s\S]*?)\s+from\s*['"][^'"]+['"]/.exec(matchText)?.[1]?.trim();
   if (!clause || clause.startsWith('type ')) return [];
@@ -105,6 +105,7 @@ function inspectImportExportContract(importer: string, matchText: string, specif
       if (!imported || imported === 'type' || exports.named.has(imported) || (imported === 'default' && exports.defaultExport)) continue;
       diagnostics.push({
         category: 'export_missing', path: importer, relatedPath: specifier,
+        targetPath: relative(root, resolvedPath).replace(/\\\\/g, '/'),
         message: '模块 ' + specifier + ' 未提供命名导出 ' + imported + '，但当前文件正在导入该名称。请统一 import/export 契约；不要仅修改一侧。',
       });
     }
@@ -275,7 +276,7 @@ export function inspectProjectStructure(
               : `本地模块导入 ${specifier} 无法解析。请检查路径、文件扩展名、大小写及 index 模块，不要重复安装 npm 依赖。`,
           });
         } else {
-          for (const diagnostic of inspectImportExportContract(file, match[0], specifier, resolved)) {
+          for (const diagnostic of inspectImportExportContract(root, file, match[0], specifier, resolved)) {
             addDiagnostic(diagnostics, diagnostic);
           }
         }
