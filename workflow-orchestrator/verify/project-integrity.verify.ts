@@ -119,6 +119,14 @@ async function run(): Promise<void> {
       ['P2.CORE-MODULE', 'P2.INDEX', 'P2.SCAFFOLD', 'P2.TEST', 'P2.UI-MODULE'].sort(),
       'one integrity report must route every independently-owned missing file/dependency to its P2 owner');
 
+    // Local import paths must preserve exact case even on case-insensitive Windows filesystems.
+    writeFileSync(join(root, 'src/main.tsx'),
+      "import { StrictMode } from 'react'; import { createRoot } from 'react-dom/client'; import App from './app'; const root = document.getElementById('root'); if (root) createRoot(root).render(<StrictMode><App /></StrictMode>);");
+    const caseMismatch = inspectProjectStructure(root, goal);
+    assert.ok(caseMismatch.some(item => item.category === 'import_missing' &&
+      item.path === 'src/main.tsx' && item.relatedPath === './app'),
+    'P2.INT must reject local imports whose path casing differs from the real file on Windows too');
+
     // Reproduce the reported Vite failure: main.tsx imports ./App, but App.tsx
     // was omitted from the generated product snapshot.
     rmSync(join(root, 'src/App.tsx'));
