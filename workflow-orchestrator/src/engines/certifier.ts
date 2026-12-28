@@ -71,7 +71,7 @@ export function resolveRuntimeProjectGateCommand(projectRoot: string, fallback: 
     existsSync(join(projectRoot, 'src', 'main.tsx'));
   if (isPlaceholderGate && hasFrontendEntry) return null;
   // A generic npm gate may reference scripts absent from the generated project.
-  return /npm\s+(?:run\s+build|test)/i.test(fallback) || isPlaceholderGate
+  return /npm\s+(?:run\s+build|test)/i.test(fallback)
     ? null
     : fallback.trim() || null;
 }
