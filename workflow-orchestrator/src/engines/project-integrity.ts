@@ -278,6 +278,11 @@ function diagnosticPathVariants(path: string): string[] {
     '.mjs': ['.mts'],
     '.cjs': ['.cts'],
   };
+  if (!extension) {
+    // Extensionless imports such as "./App" must route to the owner of
+    // App.tsx/App.jsx, not only to the importer whose path was diagnosed.
+    return [path, ...['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts'].map(ext => path + ext)];
+  }
   return [path, ...(substitutions[extension] ?? []).map(
     candidate => path.slice(0, -extension.length) + candidate,
   )];
