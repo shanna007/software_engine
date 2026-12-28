@@ -14,6 +14,9 @@ const npmCiMissingPackages = [
 assert.equal(isNpmLockfileOutOfSync(npmCiMissingPackages), true,
   'npm ci missing-from-lock-file diagnostics must trigger the lockfile recovery path');
 assert.equal(isNpmLockfileOutOfSync(
+  'npm error Missing: debug@4.4.3 from lock file',
+), true, 'the explicit missing-from-lock-file signature is sufficient even when npm omits the EUSAGE header');
+assert.equal(isNpmLockfileOutOfSync(
   'npm ERR! code EUSAGE\\nnpm ERR! The \`npm ci\` command can only install packages when your package.json and package-lock.json are in sync.',
 ), true, 'the older npm EUSAGE wording must remain supported');
 assert.equal(isNpmLockfileOutOfSync(
