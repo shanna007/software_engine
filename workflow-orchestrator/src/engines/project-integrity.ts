@@ -7,6 +7,7 @@ export interface ProjectIntegrityDiagnostic {
     'import_missing' | 'export_missing' | 'dependency_missing' | 'style_missing' | 'architecture_conflict';
   readonly path: string;
   readonly relatedPath?: string;
+  readonly candidatePaths?: readonly string[];
   readonly message: string;
 }
 
@@ -209,10 +210,22 @@ export function inspectProjectStructure(
         rawEntryPath.startsWith('/') ? rawEntryPath.slice(1) : rawEntryPath;
       const absolute = safeFile(root, entryPath);
       if (!absolute || !existsSync(absolute) || !lstatSync(absolute).isFile()) {
+        const candidatePaths = [
+          'src/main.tsx', 'src/main.ts', 'src/index.tsx', 'src/index.ts',
+          'src/main.jsx', 'src/main.js', 'src/index.jsx', 'src/index.js',
+          'main.tsx', 'main.ts', 'index.tsx', 'index.ts',
+        ].filter(candidate => {
+          const absoluteCandidate = safeFile(root, candidate);
+          if (!absoluteCandidate) return false;
+          try { return lstatSync(absoluteCandidate).isFile(); } catch { return false; }
+        });
         addDiagnostic(diagnostics, {
           category: 'entry_missing', path: entryPath,
           relatedPath: 'index.html',
-          message: `HTML 入口引用 ${src}，但对应文件不存在。请结合现有 src/index.ts、src/main.tsx 等实现确认架构后，修正引用或补齐真正的挂载入口；不要盲目创建重复入口。`,
+          candidatePaths,
+          message: `HTML 入口引用 ${src}，但对应文件不存在。${candidatePaths.length
+            ? `已发现可核对的入口候选：${candidatePaths.join(', ')}。`
+            : '未发现现成入口候选。'}请优先核对现有入口的挂载逻辑，再修正 HTML 引用或补齐真正的挂载入口；不要盲目创建重复入口。`,
         });
       }
       else if (/\.(tsx|jsx)$/.test(entryPath) &&
@@ -325,10 +338,11 @@ export function selectProjectRepairNodes(
     if (marker) {
       try {
         const item = JSON.parse(marker[1]!) as {
-          path?: string; relatedPath?: string; targetPath?: string; category?: string;
+          path?: string; relatedPath?: string; targetPath?: string; candidatePaths?: string[]; category?: string;
         };
         if (item.category !== 'dependency_missing' && item.path) paths.add(item.path);
         if (item.targetPath) paths.add(item.targetPath);
+        for (const candidate of item.candidatePaths ?? []) paths.add(candidate);
         if (item.relatedPath && item.relatedPath.includes('/') && !item.relatedPath.startsWith('./')) {
           paths.add(item.relatedPath);
         }
