@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync, mkdirSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {formatProjectIntegrityDiagnostics, inspectProjectStructure, selectProjectRepairNode} from '../src/engines/project-integrity.ts';
+import {formatProjectIntegrityDiagnostics, inspectProjectStructure, selectProjectRepairNode, selectProjectRepairNodes} from '../src/engines/project-integrity.ts';
 import {resolveRuntimeProjectGateCommand} from '../src/engines/certifier.ts';
 import type {GoalSpec, GraphNode} from '../src/shared/types.ts';
 
