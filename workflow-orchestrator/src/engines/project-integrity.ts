@@ -104,7 +104,7 @@ function inspectImportExportContract(importer: string, matchText: string, specif
       if (!imported || imported === 'type' || exports.named.has(imported)) continue;
       diagnostics.push({
         category: 'export_missing', path: importer, relatedPath: specifier,
-        message: \`模块 \${specifier} 未提供命名导出 \${imported}，但当前文件正在导入该名称。请统一 import/export 契约；不要仅修改一侧。\`,
+        message: `模块 \${specifier} 未提供命名导出 \${imported}，但当前文件正在导入该名称。请统一 import/export 契约；不要仅修改一侧。`,
       });
     }
   }
@@ -112,7 +112,7 @@ function inspectImportExportContract(importer: string, matchText: string, specif
   if (defaultClause && !defaultClause.startsWith('*') && /^[A-Za-z_$][\w$]*$/.test(defaultClause) && !exports.defaultExport) {
     diagnostics.push({
       category: 'export_missing', path: importer, relatedPath: specifier,
-      message: \`模块 \${specifier} 未提供 default export，但当前文件正在以默认导入 \${defaultClause} 引用它。请统一 import/export 契约。\`,
+      message: `模块 \${specifier} 未提供 default export，但当前文件正在以默认导入 \${defaultClause} 引用它。请统一 import/export 契约。`,
     });
   }
   return diagnostics;
