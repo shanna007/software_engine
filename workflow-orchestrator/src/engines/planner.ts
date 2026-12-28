@@ -68,6 +68,8 @@ export function projectVerificationCommand(
   projectRoot?: string,
 ): string {
   const context = [goalSpec.title, goalSpec.goal, goalSpec.rawMarkdown, ...goalSpec.constraints].join(' ').toLowerCase();
+  const configured = fallback.trim();
+  if (configured && !/^(?:npm\s+(?:run\s+build|test))(?:\s*&&\s*npm\s+(?:run\s+build|test))*$/i.test(configured)) return configured;
   let npmScripts: Record<string, unknown> | null = null;
   if (projectRoot && existsSync(join(projectRoot, 'package.json'))) {
     try {
