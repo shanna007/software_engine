@@ -102,6 +102,7 @@ export interface WorkflowCustomization {
 }
 
 export interface DesignSpecModule {
+  readonly id?: string;
   readonly name: string;
   readonly layer:
     'contract' | 'backend' | 'frontend' | 'data' | 'security' | 'integration';

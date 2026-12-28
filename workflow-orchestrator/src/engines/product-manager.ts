@@ -1,5 +1,6 @@
 import {
   copyFileSync,
+  existsSync,
   lstatSync,
   mkdirSync,
   readdirSync,
@@ -168,6 +169,15 @@ function makeTree(root: string, prefix = ''): ProductTreeNode[] {
         size: lstatSync(join(root, entry.name)).size,
       };
     });
+}
+
+/** Only an AC's own explicit verifier can certify that AC; project build gates are not substitutes. */
+function resolveAcceptanceVerificationCommand(
+  criterion: GoalSpec['acceptanceCriteria'][number],
+  _worktreePath: string,
+): string | null {
+  const command = criterion.verifyCommand?.trim();
+  return command || null;
 }
 
 function buildAcResults(input: SnapshotProductInput, nodes: GraphNode[]): ProductAcResult[] {
