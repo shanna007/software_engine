@@ -110,7 +110,7 @@ async function run(): Promise<void> {
       '[PROJECT_INTEGRITY] {"category":"import_missing","path":"src/index.ts","relatedPath":"./core/state","message":"missing core"}',
       '[PROJECT_INTEGRITY] {"category":"import_missing","path":"src/index.ts","relatedPath":"./ui/mount","message":"missing ui"}',
       '[PROJECT_INTEGRITY] {"category":"dependency_missing","path":"tests/setup.ts","relatedPath":"vitest","message":"missing test dependency"}',
-    ].join('\\n');
+    ].join('\n');
     const multiOwners = selectProjectRepairNodes(
       [scaffoldOwner, testOwner, uiModuleOwner, coreModuleOwner, indexOwner],
       multiDiagnostics,
