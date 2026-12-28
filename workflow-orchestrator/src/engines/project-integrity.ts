@@ -287,7 +287,7 @@ export function formatProjectIntegrityDiagnostics(
 }
 
 function normalizeRepairPath(value: string): string {
-  return value.replace(/\\\\/g, '/').replace(/^\\.\\//, '').replace(/\\/+/g, '/').toLowerCase();
+  return value.replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+/g, '/').toLowerCase();
 }
 
 function scopeMatches(scope: string, path: string): boolean {
@@ -298,22 +298,30 @@ function scopeMatches(scope: string, path: string): boolean {
   if (pattern.endsWith('/**')) return candidate.startsWith(pattern.slice(0, -2));
   if (pattern.startsWith('**/')) return candidate.endsWith(pattern.slice(3));
   if (!pattern.includes('*')) return false;
-  const escaped = pattern.split('*').map(part => part.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')).join('.*');
-  return new RegExp('^' + escaped + '$').test(candidate);
+
+  const parts = pattern.split('*');
+  let offset = 0;
+  for (let index = 0; index < parts.length; index += 1) {
+    const part = parts[index]!;
+    if (!part) continue;
+    const found = candidate.indexOf(part, offset);
+    if (found < 0 || (index === 0 && !pattern.startsWith('*') && found !== 0)) return false;
+    offset = found + part.length;
+  }
+  return pattern.endsWith('*') || offset === candidate.length;
 }
 
 /**
  * Route every distinct failing file to its most specific completed P2 owner.
- * This mirrors HANSER's file-evidence repair routing: one diagnostic batch may
- * require several independent owners (e.g. source exports, test setup and manifests).
+ * A diagnostic batch may require several independent owners.
  */
 export function selectProjectRepairNodes(
   nodes: readonly GraphNode[],
   diagnosticOutput: string,
 ): GraphNode[] {
   const paths = new Set<string>();
-  for (const line of diagnosticOutput.split('\\n')) {
-    const marker = line.match(/\\[PROJECT_INTEGRITY\\]\\s+(\\{.*\\})/);
+  for (const line of diagnosticOutput.split('\n')) {
+    const marker = line.match(/\[PROJECT_INTEGRITY\]\s+(\{.*\})/);
     if (marker) {
       try {
         const item = JSON.parse(marker[1]!) as {
@@ -321,8 +329,9 @@ export function selectProjectRepairNodes(
         };
         if (item.path) paths.add(item.path);
         if (item.targetPath) paths.add(item.targetPath);
-        if (item.relatedPath && (item.relatedPath.startsWith('.') || item.relatedPath.includes('/')) &&
-            !item.relatedPath.startsWith('./')) paths.add(item.relatedPath);
+        if (item.relatedPath && item.relatedPath.includes('/') && !item.relatedPath.startsWith('./')) {
+          paths.add(item.relatedPath);
+        }
         if (item.category === 'dependency_missing' || item.category === 'manifest_invalid' ||
             item.category === 'manifest_missing') {
           paths.add('package.json');
@@ -331,10 +340,10 @@ export function selectProjectRepairNodes(
         if (item.category === 'entry_missing' || item.category === 'entry_undefined') paths.add('index.html');
       } catch { /* ignore malformed diagnostic lines */ }
     }
-    for (const match of line.matchAll(/(?:^|[\\s("'"\\/])((?:src|app|pages|components|tests?|test|__tests__)\\/[\\w./-]+\\.(?:tsx?|jsx?|css|scss|sass|html|json))(?::\\d+(?::\\d+)?|\\()/gim)) {
+    for (const match of line.matchAll(/(?:^|[\s("'\/])((?:src|app|pages|components|tests?|test|__tests__)\/[\w./-]+\.(?:tsx?|jsx?|css|scss|sass|html|json))(?::\d+(?::\d+)?|\()/gim)) {
       paths.add(match[1]!);
     }
-    const rootFile = /\\b(index\\.html|package\\.json|package-lock\\.json|tsconfig\\.json|vite\\.config\\.[cm]?[jt]s|vitest\\.config\\.[cm]?[jt]s)(?::|\\()/i.exec(line)?.[1];
+    const rootFile = /\b(index\.html|package\.json|package-lock\.json|tsconfig\.json|vite\.config\.[cm]?[jt]s|vitest\.config\.[cm]?[jt]s)(?::|\()/i.exec(line)?.[1];
     if (rootFile) paths.add(rootFile);
     const viteImport = /Failed to resolve import ["']([^"']+)["'] from ["']([^"']+)["']/i.exec(line);
     if (viteImport?.[2]) paths.add(viteImport[2]);
@@ -355,8 +364,7 @@ export function selectProjectRepairNodes(
 
   for (const path of paths) {
     const scored = candidates.map(node => {
-      const matching = node.fileScope
-        .filter(scope => scopeMatches(scope, path))
+      const matching = node.fileScope.filter(scope => scopeMatches(scope, path))
         .map(scope => normalizeRepairPath(scope).length);
       return {node, score: matching.length ? Math.max(...matching) : 0};
     }).filter(item => item.score > 0)
