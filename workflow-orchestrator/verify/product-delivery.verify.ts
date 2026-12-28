@@ -23,8 +23,8 @@ async function run(): Promise<void> {
     writeFileSync(join(worktree, 'package.json'), JSON.stringify({scripts: {dev: 'vite', build: 'tsc -b && vite build', test: 'vitest run'}}));
     const goalSpec = {title: '网页端番茄钟', goal: '构建一个可运行的浏览器端番茄钟', rawMarkdown: '# 已确认需求\n\n实现基础番茄钟。',
       constraints: [], acceptanceCriteria: [], requirements: []} as unknown as GoalSpec;
-    assert.equal(projectVerificationCommand(goalSpec, 'echo Verification gate passed'), 'npm run build && npm test',
-      'web projects must pass a real build and test gate, not the workspace echo placeholder');
+    assert.equal(projectVerificationCommand(goalSpec, 'echo Verification gate passed'), 'auto',
+      'web projects must defer conventional verification selection until the generated package.json exists');
     const scoped = ensureProjectScaffoldScopes(goalSpec, {slices: [{executorKind: 'agent', assignedRole: 'worker',
       fileScope: ['src/components/**'], rationale: 'Implement the feature'}]} as never);
     const scaffoldScope = scoped.slices[0]!.fileScope;
