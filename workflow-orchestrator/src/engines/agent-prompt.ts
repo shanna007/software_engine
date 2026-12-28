@@ -181,6 +181,12 @@ function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): st
     '网页前端必须包含 package.json（声明真实依赖及 dev/build/test/start 脚本）、index.html、TypeScript 配置、构建工具配置（优先 Vite）、src/main.ts 或 src/main.tsx、应用入口组件、样式文件，以及可运行的测试。',
     'package.json 的 dev 脚本必须能启动本地开发服务器，build 脚本必须完成生产构建，test 脚本必须执行真实测试；不得用 echo、空测试或永远通过的占位命令伪造验收。',
     'TypeScript 浏览器项目不得只交付 .ts/.tsx 文件；必须把 HTML 入口、依赖、模块解析、构建配置和启动命令一并交付。Vite 项目的 base 必须配置为相对路径（./），确保 dist 构建产物可以从子路径预览。',
+    '入口与导出契约必须逐项核对：index.html 的 module script 必须指向真实存在的入口；React 入口必须挂载到 HTML 中真实存在的容器；每个 import 的命名导入必须由目标模块同名导出，默认导入必须由目标模块 default export 提供。尤其 App 组件不得混用 import { App } 与 export default，或 import App 与 export function App。',
+    '生成或修改入口后，必须从 index.html 开始追踪完整依赖链，核对文件路径、扩展名、大小写、导出形式、CSS 引入和 mount id；不得仅凭文件存在就认为入口可运行。若修改导出方式，必须同步检查并更新所有引用方。',
+    'UI/UX 必须先形成统一视觉系统再实现：定义主辅色、背景层级、字体层级、间距尺度、圆角、阴影、按钮和表单状态；页面需有清晰的信息层级、真实内容、明确主操作和一致的组件样式。',
+    '面向真实使用场景设计完整状态：初始、加载、空数据、成功、失败、禁用、提交中和窄屏布局。桌面与移动端均不得出现内容溢出、遮挡、不可点击或仅靠颜色表达状态的问题。',
+    '禁止用一屏堆叠同质卡片、默认浏览器控件、无意义渐变、占位文案或装饰性图表冒充高质量产品界面；优先使用克制的设计语言、合理留白、可读排版、清晰对齐和一致的交互反馈。',
+    '前端任务结束前必须复核实际页面入口、构建产物资源路径和关键交互；如环境提供浏览器/截图能力，应在桌面与窄屏视口检查真实渲染结果，并修复明显的布局、层级和可用性问题。',
   );
   if (isBackend) lines.push(
     '后端必须包含明确的应用入口、依赖清单、配置样例、健康检查或可验证 API、测试和启动命令；涉及数据库时提供 schema/migration 与初始化说明。',
