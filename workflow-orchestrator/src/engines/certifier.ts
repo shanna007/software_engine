@@ -36,9 +36,13 @@ function buildTypeScriptDiagnostics(output: string): string[] {
 
 
 export function resolveRuntimeProjectGateCommand(projectRoot: string, fallback: string): string | null {
-  // Preserve an explicit, concrete verification command before inferring generic npm scripts.
+  // The built-in demo's echo command is a placeholder, never evidence that a generated
+  // application builds. Keep real user-supplied commands, but resolve the placeholder
+  // against the actual project manifest and fail closed when no project gate exists.
   const explicit = fallback.trim();
-  if (explicit && !/^(?:npm\s+(?:run\s+build|test))(?:\s*&&\s*npm\s+(?:run\s+build|test))*$/i.test(explicit)) return explicit;
+  const isPlaceholderGate = /^echo\s+["']?verification gate passed["']?$/i.test(explicit);
+  if (explicit && !isPlaceholderGate &&
+      !/^(?:npm\s+(?:run\s+build|test))(?:\s*&&\s*npm\s+(?:run\s+build|test))*$/i.test(explicit)) return explicit;
   const packagePath = join(projectRoot, 'package.json');
   if (existsSync(packagePath)) {
     try {
@@ -59,9 +63,17 @@ export function resolveRuntimeProjectGateCommand(projectRoot: string, fallback: 
   if (existsSync(join(projectRoot, 'Cargo.toml'))) return 'cargo test';
   if (['pyproject.toml', 'pytest.ini', 'setup.cfg', 'tox.ini'].some(file => existsSync(join(projectRoot, file))) ||
       existsSync(join(projectRoot, 'tests'))) return 'python -m pytest';
-  // A preconfigured fallback is accepted only when it is not the generic
-  // npm gate that may reference scripts absent from the generated project.
-  return /npm\s+(?:run\s+build|test)/i.test(fallback) ? null : fallback.trim() || null;
+  // Do not let the demo echo placeholder certify a real frontend project.
+  // For projects without package.json, require an actual project-specific gate;
+  // a bare HTML/TSX app must not be marked verified by printing a green message.
+  const hasFrontendEntry = existsSync(join(projectRoot, 'index.html')) ||
+    existsSync(join(projectRoot, 'src', 'App.tsx')) ||
+    existsSync(join(projectRoot, 'src', 'main.tsx'));
+  if (isPlaceholderGate && hasFrontendEntry) return null;
+  // A generic npm gate may reference scripts absent from the generated project.
+  return /npm\s+(?:run\s+build|test)/i.test(fallback) || isPlaceholderGate
+    ? null
+    : fallback.trim() || null;
 }
 
 const NPM_INSTALL_COMMAND = 'npm install --include=dev --no-audit --no-fund';
