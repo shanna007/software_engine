@@ -294,17 +294,18 @@ function scopeMatches(scope: string, path: string): boolean {
   return false;
 }
 
-export function selectProjectRepairNode(
+export function selectProjectRepairNodes(
   nodes: readonly GraphNode[],
   diagnosticOutput: string,
-): GraphNode | undefined {
+): GraphNode[] {
   const paths = new Set<string>();
   for (const line of diagnosticOutput.split('\n')) {
     const marker = line.match(/\[PROJECT_INTEGRITY\]\s+(\{.*\})/);
     if (marker) {
       try {
-        const item = JSON.parse(marker[1]!) as {path?: string; relatedPath?: string};
+        const item = JSON.parse(marker[1]!) as {category?: string; path?: string; relatedPath?: string};
         if (item.path) paths.add(normalizeProjectPath(item.path));
+        if (item.category === 'dependency_missing') paths.add('package.json');
         if (item.path && item.relatedPath) {
           const resolvedTarget = resolveDiagnosticImportPath(item.path, item.relatedPath);
           if (resolvedTarget) {
@@ -332,11 +333,20 @@ export function selectProjectRepairNode(
   const scored = candidates.map(node => {
     const matching = node.fileScope.filter(scope => [...paths].some(path => scopeMatches(scope, path)));
     return {node, score: matching.reduce((best, scope) => Math.max(best, scope.length), 0)};
-  }).filter(item => item.score > 0).sort((a, b) => b.score - a.score);
-  if (scored.length > 0) return scored[0]!.node;
-  return candidates.find(node => node.fileScope.some(scope =>
+  }).filter(item => item.score > 0).sort((a, b) => b.score - a.score ||
+    a.node.code.localeCompare(b.node.code));
+  if (scored.length > 0) return scored.map(item => item.node);
+  const fallback = candidates.find(node => node.fileScope.some(scope =>
     ['package.json', 'index.html', 'src/main.ts', 'src/main.tsx'].includes(scope))) ??
     candidates.find(node => /integrat|scaffold|frontend|前端|脚手架|集成/i.test(
       [node.title, node.assignedRole, node.planningRationale].join(' '))) ??
     candidates[0];
+  return fallback ? [fallback] : [];
+}
+
+export function selectProjectRepairNode(
+  nodes: readonly GraphNode[],
+  diagnosticOutput: string,
+): GraphNode | undefined {
+  return selectProjectRepairNodes(nodes, diagnosticOutput)[0];
 }
