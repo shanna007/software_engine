@@ -327,13 +327,15 @@ export function selectProjectRepairNodes(
         const item = JSON.parse(marker[1]!) as {
           path?: string; relatedPath?: string; targetPath?: string; category?: string;
         };
-        if (item.path) paths.add(item.path);
+        if (item.category !== 'dependency_missing' && item.path) paths.add(item.path);
         if (item.targetPath) paths.add(item.targetPath);
         if (item.relatedPath && item.relatedPath.includes('/') && !item.relatedPath.startsWith('./')) {
           paths.add(item.relatedPath);
         }
         if (item.category === 'dependency_missing' || item.category === 'manifest_invalid' ||
             item.category === 'manifest_missing') {
+          // The missing package is fixed in the dependency manifest/lockfile,
+          // not by rewriting the importing test or source file.
           paths.add('package.json');
           paths.add('package-lock.json');
         }
