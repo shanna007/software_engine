@@ -15,6 +15,7 @@ import {dirname, join} from 'node:path';
 import {executeAgentCoder, getAgentCoderConfig, RunConcurrencyLimiter} from '../adapters/agent-coder.ts';
 import {buildAgentTaskPrompt} from './agent-prompt.ts';
 import {selectProjectRepairNode} from './project-integrity.ts';
+import {hasNoTestExecutionEvidence, resolveAcceptanceVerificationCommand} from './acceptance-policy.ts';
 import {ProductManager, type ProductAcResult} from './product-manager.ts';
 import {buildRehydrationCapsule} from '../core/cognitive.ts';
 import {renderUbiquitousLanguageSection} from '../core/ddd.ts';
@@ -357,23 +358,40 @@ export class WorkflowOrchestratorEngine {
       throw new OrchestratorError('CONFLICT', '请先等待本轮产品生成结束，再开始逐条验收。', 409);
     }
     const version = this.store.getVersion(run.versionId);
-    const nodes = this.store.listGraphNodes(runId);
     const results: ProductAcResult[] = [];
     for (const ac of version.goalSpec.acceptanceCriteria) {
+      const nodes = this.store.listGraphNodes(runId);
       const requirement = version.goalSpec.requirements.find(item =>
         item.id === ac.requirementId || item.code === ac.requirementId);
       const linked = nodes.filter(node => node.id === ac.evidenceNodeId ||
         node.requirementRefs.includes(ac.id) || node.requirementRefs.includes(ac.code) ||
         (!!requirement && (node.requirementRefs.includes(requirement.id) || node.requirementRefs.includes(requirement.code))));
-      const command = ac.verifyCommand?.trim() || linked.find(node => node.gateCommand?.trim())?.gateCommand?.trim();
-      const base = {id: ac.id, criterion: ac.label, nodeCode: linked.map(node => node.code).join(', ') || undefined, gateCommand: command || undefined};
+      // A generic module gate is not an AC-specific test. Never substitute it for
+      // a missing AC command: that made unrelated green builds look like feature proof.
+      const command = resolveAcceptanceVerificationCommand(ac, run.worktreePath);
+      const base = {
+        id: ac.id,
+        criterion: ac.label,
+        nodeCode: linked.map(node => node.code).join(', ') || undefined,
+        gateCommand: command || undefined,
+      };
       if (!command) {
-        results.push({...base, status: 'unverified', evidence: '没有为该验收标准配置独立可执行的 verifyCommand，不能将其计为通过。请在需求/测试任务中补充对应 AC 测试命令。'});
+        results.push({...base, status: 'unverified',
+          evidence: '没有为该验收标准配置独立可执行的 verifyCommand，且无法从项目已声明的测试脚本安全推导。模块级 build/test 门禁不能替代 AC 独立验收。'});
         continue;
       }
       const outcome = await this.certifier.runShellGate(run, {gateCommand: command});
-      results.push({...base, status: outcome.passed ? 'passed' : 'failed',
-        evidence: `${outcome.summary}${outcome.output ? `\n${outcome.output.slice(0, 1200)}` : ''}`});
+      const executionEvidence = [outcome.summary, outcome.output].filter(Boolean).join('\\n');
+      const noTestsExecuted = hasNoTestExecutionEvidence(executionEvidence);
+      const passed = outcome.passed && outcome.exitCode === 0 && !noTestsExecuted;
+      results.push({...base, status: passed ? 'passed' : 'failed',
+        evidence: [
+          '验收命令：' + command,
+          '退出码：' + outcome.exitCode,
+          outcome.summary,
+          noTestsExecuted ? '验收命令未执行任何测试用例，拒绝标记通过。' : '',
+          outcome.output?.slice(0, 1200) ?? '',
+        ].filter(Boolean).join('\\n')});
     }
     return this.productManager.updateAcceptanceResults(runId, results);
   }
