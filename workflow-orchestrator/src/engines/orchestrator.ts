@@ -381,7 +381,7 @@ export class WorkflowOrchestratorEngine {
         continue;
       }
       const outcome = await this.certifier.runShellGate(run, {gateCommand: command});
-      const executionEvidence = [outcome.summary, outcome.output].filter(Boolean).join('\\n');
+      const executionEvidence = [outcome.summary, outcome.output].filter(Boolean).join('\n');
       const noTestsExecuted = hasNoTestExecutionEvidence(executionEvidence);
       const passed = outcome.passed && outcome.exitCode === 0 && !noTestsExecuted;
       results.push({...base, status: passed ? 'passed' : 'failed',
@@ -391,7 +391,7 @@ export class WorkflowOrchestratorEngine {
           outcome.summary,
           noTestsExecuted ? '验收命令未执行任何测试用例，拒绝标记通过。' : '',
           outcome.output?.slice(0, 1200) ?? '',
-        ].filter(Boolean).join('\\n')});
+        ].filter(Boolean).join('\n')});
     }
     return this.productManager.updateAcceptanceResults(runId, results);
   }

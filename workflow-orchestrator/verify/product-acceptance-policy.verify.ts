@@ -4,17 +4,17 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {hasNoTestExecutionEvidence, resolveAcceptanceVerificationCommand} from '../src/engines/acceptance-policy.ts';
 import {ProductManager} from '../src/engines/product-manager.ts';
-import type {GoalSpec} from '../src/shared/types.ts';
+import type {GoalSpec, GraphNode, NodeAttemptRecord} from '../src/shared/types.ts';
 
 async function run(): Promise<void> {
   assert.equal(resolveAcceptanceVerificationCommand({verifyCommand: ' npm test -- -t AC-01 '}), 'npm test -- -t AC-01');
   assert.equal(resolveAcceptanceVerificationCommand({verifyCommand: '   '}), null);
   assert.equal(resolveAcceptanceVerificationCommand({}), null,
     'a generic module gate must not be substituted for an AC-owned command');
-  assert.equal(hasNoTestExecutionEvidence('# tests 0\\n# pass 0'), true);
+  assert.equal(hasNoTestExecutionEvidence('# tests 0\n# pass 0'), true);
   assert.equal(hasNoTestExecutionEvidence('No test files found'), true);
   assert.equal(hasNoTestExecutionEvidence('No tests matched the pattern'), true);
-  assert.equal(hasNoTestExecutionEvidence('# tests 14\\n# pass 14'), false);
+  assert.equal(hasNoTestExecutionEvidence('# tests 14\n# pass 14'), false);
   assert.equal(hasNoTestExecutionEvidence('14 passing'), false);
 
   const root = mkdtempSync(join(tmpdir(), 'ac-honesty-'));
@@ -51,13 +51,13 @@ async function run(): Promise<void> {
       runId: 'run-fixture',
       versionNumber: 1,
       worktreePath: worktree,
-      nodes: [],
-      attempts: [],
+      nodes: [{id: 'node-1', code: 'P2.UI', requirementRefs: ['AC-01'], gateCommand: 'npm run build', status: 'succeeded'} as unknown as GraphNode],
+      attempts: [{runId: 'run-fixture', nodeId: 'node-1', attemptNumber: 1, startedAt: new Date().toISOString(), status: 'succeeded', gatePassed: true, gateOutput: 'build passed'} as unknown as NodeAttemptRecord],
       goalSpec,
     });
     assert.equal(manifest.acResults[0]?.status, 'unverified',
       'an AC without an explicit or safely derived test command must remain unverified');
-    assert.equal(manifest.acResults[0]?.gateCommand, null);
+    assert.equal(manifest.acResults[0]?.gateCommand, undefined);
     await assert.rejects(() => manager.updateAcceptanceResults('run-fixture', [
       {id: 'AC-01', criterion: '页面可打开', status: 'passed'},
     ]), /独立验收命令和非空执行证据/);

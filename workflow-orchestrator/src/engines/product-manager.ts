@@ -194,34 +194,25 @@ function buildAcResults(input: SnapshotProductInput, nodes: GraphNode[]): Produc
     );
     const results = linked.map(node => {
       const attempt = latest.get(node.id);
-      let status: ProductAcResult['status'] = 'unverified';
-      if (node.status === 'failed' || attempt?.status === 'failed' ||
-          attempt?.gatePassed === false) {
-        status = 'failed';
-      } else if (ac.verifyCommand?.trim() &&
-          node.gateCommand?.trim() === ac.verifyCommand.trim() &&
-          node.status === 'succeeded' && attempt?.status === 'succeeded' &&
-          attempt.gatePassed === true) {
-        // Only an exact AC-owned command can seed a pass; generic module gates
-        // remain engineering evidence, not proof that this criterion works.
-        status = 'passed';
-      }
+      // A node/build gate is engineering evidence only. AC status becomes
+      // passed exclusively after verifyProductAcceptance runs its own command.
+      const status: ProductAcResult['status'] =
+        node.status === 'failed' || attempt?.status === 'failed' ||
+        attempt?.gatePassed === false ? 'failed' : 'unverified';
       return {node, attempt, status};
     });
-    const status = results.some(result => result.status === 'failed') ? 'failed' :
-      results.length && results.every(result => result.status === 'passed') ?
-        'passed' : 'unverified';
+    const status = results.some(result => result.status === 'failed') ? 'failed' : 'unverified';
     const evidence = results.map(({node, attempt}) => {
       const text = attempt?.gateOutput || attempt?.errorMessage || attempt?.outputSummary;
       return text ? `${node.code}: ${text}` : '';
-    }).filter(Boolean).join('\\n');
-    const commands = [...new Set(linked.map(node => node.gateCommand).filter(Boolean))];
+    }).filter(Boolean).join('\n');
     return {
       id: ac.id,
       criterion: ac.label,
       status,
       nodeCode: linked.length ? linked.map(node => node.code).join(', ') : undefined,
-      gateCommand: resolveAcceptanceVerificationCommand(ac, input.worktreePath) || commands.join('\\n') || undefined,
+      // Do not display a generic module gate as though it were AC-specific.
+      gateCommand: resolveAcceptanceVerificationCommand(ac, input.worktreePath) || undefined,
       evidence: evidence || undefined,
     };
   });
