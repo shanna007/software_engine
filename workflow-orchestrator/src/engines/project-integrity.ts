@@ -4,7 +4,7 @@ import type {GraphNode, GoalSpec} from '../shared/types.ts';
 
 export interface ProjectIntegrityDiagnostic {
   readonly category: 'manifest_invalid' | 'manifest_missing' | 'entry_missing' | 'entry_undefined' |
-    'import_missing' | 'dependency_missing' | 'style_missing' | 'architecture_conflict';
+    'import_missing' | 'export_missing' | 'dependency_missing' | 'style_missing' | 'architecture_conflict';
   readonly path: string;
   readonly relatedPath?: string;
   readonly message: string;
@@ -70,6 +70,52 @@ function packageName(specifier: string): string | null {
     ? specifier.split('/').slice(0, 2).join('/')
     : specifier.split('/')[0] ?? '';
   return BUILTIN_MODULES.has(root) ? null : root;
+}
+
+function moduleExports(source: string): {defaultExport: boolean; named: Set<string>; hasStarReExport: boolean} {
+  const named = new Set<string>();
+  let defaultExport = /\bexport\s+default\b/.test(source);
+  const hasStarReExport = /\bexport\s+\*\s+from\s*['"]/.test(source);
+  for (const match of source.matchAll(/\bexport\s+(?:declare\s+)?(?:async\s+)?(?:const|let|var|function|class|interface|type|enum)\s+([A-Za-z_$][\w$]*)/g)) {
+    named.add(match[1]!);
+  }
+  for (const match of source.matchAll(/\bexport\s*\{([^}]+)\}/g)) {
+    for (const item of (match[1] ?? '').split(',')) {
+      const parts = item.trim().replace(/^type\s+/, '').split(/\s+as\s+/);
+      const exported = (parts[1] ?? parts[0] ?? '').trim();
+      if (exported === 'default') defaultExport = true;
+      else if (exported) named.add(exported);
+    }
+  }
+  return {defaultExport, named, hasStarReExport};
+}
+
+function inspectImportExportContract(importer: string, matchText: string, specifier: string, resolvedPath: string): ProjectIntegrityDiagnostic[] {
+  if (!/\.(?:[cm]?[jt]sx?)$/i.test(resolvedPath)) return [];
+  const clause = /^\s*import\s+(?!\()([\s\S]*?)\s+from\s*['"][^'"]+['"]/.exec(matchText)?.[1]?.trim();
+  if (!clause || clause.startsWith('type ')) return [];
+  const exports = moduleExports(readFileSync(resolvedPath, 'utf8'));
+  if (exports.hasStarReExport) return [];
+  const diagnostics: ProjectIntegrityDiagnostic[] = [];
+  const namedClause = /\{([^}]+)\}/.exec(clause)?.[1];
+  if (namedClause) {
+    for (const raw of namedClause.split(',')) {
+      const imported = raw.trim().replace(/^type\s+/, '').split(/\s+as\s+/)[0]?.trim();
+      if (!imported || imported === 'type' || exports.named.has(imported)) continue;
+      diagnostics.push({
+        category: 'export_missing', path: importer, relatedPath: specifier,
+        message: \`模块 \${specifier} 未提供命名导出 \${imported}，但当前文件正在导入该名称。请统一 import/export 契约；不要仅修改一侧。\`,
+      });
+    }
+  }
+  const defaultClause = clause.split('{')[0]?.trim().replace(/,$/, '').trim() ?? '';
+  if (defaultClause && !defaultClause.startsWith('*') && /^[A-Za-z_$][\w$]*$/.test(defaultClause) && !exports.defaultExport) {
+    diagnostics.push({
+      category: 'export_missing', path: importer, relatedPath: specifier,
+      message: \`模块 \${specifier} 未提供 default export，但当前文件正在以默认导入 \${defaultClause} 引用它。请统一 import/export 契约。\`,
+    });
+  }
+  return diagnostics;
 }
 
 function addDiagnostic(
@@ -216,6 +262,10 @@ export function inspectProjectStructure(
               : `本地模块导入 ${specifier} 无法解析。请检查路径、文件扩展名、大小写及 index 模块，不要重复安装 npm 依赖。`,
           });
         }
+        } else {
+          for (const diagnostic of inspectImportExportContract(file, match[0], specifier, resolved)) {
+            addDiagnostic(diagnostics, diagnostic);
+          }
       } else {
         const name = packageName(specifier);
         if (name && !declared.has(name)) {
