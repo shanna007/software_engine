@@ -64,6 +64,33 @@ async function run(): Promise<void> {
     assert.ok(diagnostics.some(item => item.category === 'architecture_conflict' && item.path === 'src/main.tsx'),
       'a React/TSX entry without a ReactDOM mount must be rejected before the build gate');
 
+    // NodeNext TypeScript source may import emitted .js paths while the
+    // worktree contains only the corresponding .ts source files.
+    mkdirSync(join(root, 'src/core'), {recursive: true});
+    writeFileSync(join(root, 'src/core/index.ts'),
+      "export { usePomodoro } from './pomodoro.js'; export * from './session.js'; export * from './ticker.js';");
+    writeFileSync(join(root, 'src/core/pomodoro.ts'), 'export function usePomodoro() { return {}; }');
+    writeFileSync(join(root, 'src/core/session.ts'),
+      "import { usePomodoro } from './pomodoro.js'; export const createSession = usePomodoro;");
+    writeFileSync(join(root, 'src/core/ticker.ts'),
+      "import { usePomodoro } from './pomodoro.js'; export const createTicker = usePomodoro;");
+    const nodeNextImports = inspectProjectStructure(root, goal);
+    assert.ok(!nodeNextImports.some(item => item.category === 'import_missing' &&
+      item.path.startsWith('src/core/')),
+    'runtime .js specifiers must resolve to matching TypeScript source files');
+
+    rmSync(join(root, 'src/core/pomodoro.ts'));
+    const genuinelyMissingCore = inspectProjectStructure(root, goal);
+    const missingPomodoro = genuinelyMissingCore.find(item =>
+      item.category === 'import_missing' && item.path === 'src/core/index.ts' &&
+      item.relatedPath === './pomodoro.js');
+    assert.ok(missingPomodoro, 'a .js import with no .js/.ts/.tsx target must remain a real integrity error');
+    const coreOwner = makeNode('P2.CORE', ['src/core/pomodoro.ts']);
+    const uiOwner = makeNode('P2.UI', ['src/App.tsx']);
+    assert.equal(selectProjectRepairNode([coreOwner, uiOwner],
+      formatProjectIntegrityDiagnostics([missingPomodoro]))?.code, 'P2.CORE',
+    'missing relative imports must route to the task owning the resolved target source path');
+
     const output = formatProjectIntegrityDiagnostics(diagnostics);
     const nodes = [
       makeNode('P2.LOGIC', ['src/core/**']),
