@@ -3,7 +3,7 @@ import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync}
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {CapabilityHub} from '../src/adapters/index.ts';
-import {ExecutionCertifier} from '../src/engines/certifier.ts';
+import {ExecutionCertifier, resolveRuntimeProjectGateCommand} from '../src/engines/certifier.ts';
 import {WorkflowOrchestratorEngine} from '../src/engines/orchestrator.ts';
 import {WorkflowPlannerEngine} from '../src/engines/planner.ts';
 import {
@@ -47,6 +47,27 @@ async function run(): Promise<void> {
   const store = new OrchestratorStore(join(tempRoot, 'exec.sqlite'));
 
   try {
+    // The demo's echo placeholder must never certify a generated frontend.
+    const frontendWithoutBuild = join(tempRoot, 'frontend-without-build');
+    mkdirSync(join(frontendWithoutBuild, 'src'), {recursive: true});
+    writeFileSync(join(frontendWithoutBuild, 'index.html'), '<div id="root"></div>');
+    writeFileSync(join(frontendWithoutBuild, 'src', 'App.tsx'), 'export default function App() {}');
+    writeFileSync(join(frontendWithoutBuild, 'package.json'),
+      JSON.stringify({scripts: {dev: 'vite'}}));
+    assert.equal(resolveRuntimeProjectGateCommand(frontendWithoutBuild, 'echo Verification gate passed'), null,
+      'a frontend with only a dev script must not pass through the demo echo placeholder');
+
+    const frontendWithBuild = join(tempRoot, 'frontend-with-build');
+    mkdirSync(frontendWithBuild, {recursive: true});
+    writeFileSync(join(frontendWithBuild, 'package.json'),
+      JSON.stringify({scripts: {dev: 'vite', build: 'vite build'}}));
+    assert.equal(resolveRuntimeProjectGateCommand(frontendWithBuild, 'echo Verification gate passed'),
+      'npm run build',
+      'a generated frontend must execute its declared build script instead of the echo placeholder');
+
+    assert.equal(resolveRuntimeProjectGateCommand(frontendWithBuild, 'node verify-app.mjs'),
+      'node verify-app.mjs',
+      'a real explicit project verifier must remain supported');
     const vault = new HostSecretVault(join(tempRoot, 'secrets.json'));
     const runner = new SandboxProcessRunner();
     const worktrees = new GitWorktreeManager(runner);
