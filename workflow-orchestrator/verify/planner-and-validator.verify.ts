@@ -7,9 +7,9 @@ import {BUILTIN_DESIGN_SPEC_PRESETS} from '../src/core/presets.ts';
 import {exportWorkflowPlan} from '../src/core/pm-planner.ts';
 import {hasForwardCycle} from '../src/core/twin-graph.ts';
 import {computeCapabilityHealthProfile} from '../src/core/telemetry.ts';
-import type {NodeAttemptRecord} from '../src/shared/types.ts';
+import type {GoalSpec, NodeAttemptRecord, PmDecompositionReport} from '../src/shared/types.ts';
 import {CognitiveConsolidator} from '../src/engines/dreaming.ts';
-import {WorkflowPlannerEngine} from '../src/engines/planner.ts';
+import {ensureProjectScaffoldScopes, WorkflowPlannerEngine} from '../src/engines/planner.ts';
 import {OrchestratorStore} from '../src/store/database.ts';
 
 function run(): void {
@@ -17,6 +17,26 @@ function run(): void {
   const store = new OrchestratorStore(join(tempRoot, 'planner.sqlite'));
 
   try {
+    const webGoal = {
+      title: '网页番茄钟', goal: 'React 浏览器端应用', rawMarkdown: '', constraints: [],
+    } as unknown as GoalSpec;
+    const scaffoldSlice = {
+      code: 'P2.UI', executorKind: 'agent', assignedRole: 'worker',
+      fileScope: ['index.html'], rationale: '建立前端入口',
+    };
+    const unownedCore = ensureProjectScaffoldScopes(webGoal, {
+      slices: [scaffoldSlice],
+    } as unknown as PmDecompositionReport);
+    assert.ok(unownedCore.slices[0]!.fileScope.includes('src/core/**'),
+      'web scaffold ownership must cover otherwise-unowned core modules');
+    const ownedCore = ensureProjectScaffoldScopes(webGoal, {
+      slices: [scaffoldSlice, {
+        ...scaffoldSlice, code: 'P2.CORE', fileScope: ['src/core/**'],
+      }],
+    } as unknown as PmDecompositionReport);
+    assert.ok(!ownedCore.slices[0]!.fileScope.includes('src/core/**'),
+      'the scaffold slice must not overlap a core module slice that already owns src/core/**');
+
     const ws = store.createWorkspace({
       name: 'Verify Repo',
       rootPath: join(tempRoot, 'repo'),
