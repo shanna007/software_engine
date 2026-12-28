@@ -31,6 +31,7 @@ async function run(): Promise<void> {
     writeFileSync(join(root, 'index.html'),
       '<!doctype html><html><head><link rel="stylesheet" href="/styles.css"></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>');
     writeFileSync(join(root, 'src/main.tsx'), "import React from 'react'; import App from './App';");
+    writeFileSync(join(root, 'src/BrokenEntry.tsx'), "import { App } from './App';");
     writeFileSync(join(root, 'src/App.tsx'),
       "import './App.css'; import './missing-module'; import axios from 'axios'; export default App;");
     const goal = {title: '网页番茄钟', goal: '构建浏览器端 React 应用', constraints: [], rawMarkdown: ''} as unknown as GoalSpec;
@@ -39,6 +40,9 @@ async function run(): Promise<void> {
     assert.ok(diagnostics.some(item => item.category === 'style_missing' && item.relatedPath === '/styles.css'));
     assert.ok(diagnostics.some(item => item.category === 'import_missing' && item.relatedPath === './missing-module'));
     assert.ok(diagnostics.some(item => item.category === 'dependency_missing' && item.relatedPath === 'axios'));
+    assert.ok(diagnostics.some(item => item.category === 'export_missing' && item.path === 'src/BrokenEntry.tsx' &&
+      item.relatedPath === './App' && /命名导出 App/.test(item.message)),
+    'named import of App must be rejected when App.tsx only provides a default export');
     assert.ok(!diagnostics.some(item => item.category === 'entry_missing'), 'existing HTML module entry must resolve');
     assert.ok(diagnostics.some(item => item.category === 'architecture_conflict' && item.path === 'src/main.tsx'),
       'a React/TSX entry without a ReactDOM mount must be rejected before the build gate');
