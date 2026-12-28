@@ -54,14 +54,20 @@ function projectScaffoldFileScopes(goalSpec: GoalSpec): string[] {
 
 export function projectVerificationCommand(goalSpec: GoalSpec, fallback: string): string {
   const context = [goalSpec.title, goalSpec.goal, goalSpec.rawMarkdown, ...goalSpec.constraints].join(' ').toLowerCase();
-  if (/网页|网站|web端|web app|website|browser|浏览器|前端|react|vue|vite/.test(context)) return 'npm run build && npm test';
-  if (/python|fastapi|django|flask/.test(context)) return 'python -m pytest';
-  if (/golang|go 语言/.test(context)) return 'go test ./...';
-  if (/java|spring boot|maven/.test(context)) return 'mvn test';
-  if (/rust|cargo/.test(context)) return 'cargo test';
-  if (/\.net|csharp|c#|asp\.net/.test(context)) return 'dotnet test';
-  if (/node(?:\.js)?|javascript|express|nestjs|后端服务/.test(context)) return 'npm run build && npm test';
-  return fallback;
+  const explicit = fallback.trim();
+  const conventional = new Set([
+    '', 'npm test', 'npm run build && npm test', 'npm run build',
+    'python -m pytest', 'go test ./...', 'mvn test', 'cargo test', 'dotnet test',
+  ]);
+  // The project does not exist yet at planning time. Defer conventional
+  // command selection until the generated worktree and its manifests exist.
+  if (/网页|网站|web端|web app|website|browser|浏览器|前端|react|vue|vite|node(?:\\.js)?|javascript|express|nestjs|后端服务/.test(context)) {
+    return explicit && !conventional.has(explicit) ? explicit : 'auto';
+  }
+  if (/python|fastapi|django|flask|golang|go 语言|java|spring boot|maven|rust|cargo|\\.net|csharp|c#|asp\\.net/.test(context)) {
+    return explicit && !conventional.has(explicit) ? explicit : 'auto';
+  }
+  return explicit || 'auto';
 }
 export function ensureProjectScaffoldScopes(goalSpec: GoalSpec, report: PmDecompositionReport): PmDecompositionReport {
   const required = projectScaffoldFileScopes(goalSpec);
