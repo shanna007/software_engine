@@ -47,6 +47,10 @@ async function run(): Promise<void> {
   const store = new OrchestratorStore(join(tempRoot, 'exec.sqlite'));
 
   try {
+    assert.equal(resolveRuntimeProjectGateCommand(tempRoot, 'echo Verification gate passed'),
+      'echo Verification gate passed',
+      'the standalone demo may retain its echo gate when no generated project exists');
+
     // The demo's echo placeholder must never certify a generated frontend.
     const frontendWithoutBuild = join(tempRoot, 'frontend-without-build');
     mkdirSync(join(frontendWithoutBuild, 'src'), {recursive: true});
