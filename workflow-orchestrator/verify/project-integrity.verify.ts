@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync, mkdirSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {formatProjectIntegrityDiagnostics, inspectProjectStructure, selectProjectRepairNode} from '../src/engines/project-integrity.ts';
+import {formatProjectIntegrityDiagnostics, inspectProjectStructure, selectProjectRepairNode, selectProjectRepairNodes} from '../src/engines/project-integrity.ts';
 import type {GoalSpec, GraphNode} from '../src/shared/types.ts';
 
 function makeNode(code: string, fileScope: string[]): GraphNode {
@@ -60,6 +60,22 @@ async function run(): Promise<void> {
     assert.equal(selectProjectRepairNode(nodes,
       "src/core/timer.ts(12,3): error TS2339: Property 'start' does not exist.")?.code,
     'P2.LOGIC', 'core logic compiler failures must route to the core module owner');
+
+    const multiOwnerNodes = [
+      makeNode('P2.CORE', ['src/core/**']),
+      makeNode('P2.TESTS', ['tests/**']),
+      makeNode('P2.MANIFEST', ['package.json', 'package-lock.json']),
+    ];
+    const multiFileDiagnostics = [
+      '[PROJECT_INTEGRITY] {"category":"export_missing","path":"src/core/p1.contract.spec.ts","relatedPath":"./index","message":"missing export"}',
+      '[PROJECT_INTEGRITY] {"category":"export_missing","path":"src/core/pomodoro.test.ts","relatedPath":"./index","message":"missing export"}',
+      '[PROJECT_INTEGRITY] {"category":"dependency_missing","path":"tests/setup.ts","relatedPath":"@testing-library/jest-dom","message":"missing dependency"}',
+    ].join('\\n');
+    assert.deepEqual(
+      selectProjectRepairNodes(multiOwnerNodes, multiFileDiagnostics).map(node => node.code).sort(),
+      ['P2.CORE', 'P2.MANIFEST', 'P2.TESTS'],
+      'one diagnostic batch must route each failing source/test/manifest path to its owning P2 task',
+    );
 
     writeFileSync(join(root, 'index.html'),
       '<!doctype html><html><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>');
