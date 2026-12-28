@@ -261,11 +261,11 @@ export function inspectProjectStructure(
               ? `样式导入 ${specifier} 无法解析。请补齐真实样式文件或修正导入路径。`
               : `本地模块导入 ${specifier} 无法解析。请检查路径、文件扩展名、大小写及 index 模块，不要重复安装 npm 依赖。`,
           });
-        }
         } else {
           for (const diagnostic of inspectImportExportContract(file, match[0], specifier, resolved)) {
             addDiagnostic(diagnostics, diagnostic);
           }
+        }
       } else {
         const name = packageName(specifier);
         if (name && !declared.has(name)) {
