@@ -97,6 +97,9 @@ async function run(): Promise<void> {
     assert.equal(selectProjectRepairNode([coreOwner, uiOwner],
       formatProjectIntegrityDiagnostics([missingPomodoro]))?.code, 'P2.CORE',
     'missing relative imports must route to the task owning the resolved target source path');
+    assert.equal(selectProjectRepairNode([coreOwner, uiOwner],
+      '✘ [ERROR] No matching export in "src/core/index.ts" for import "usePomodoro"')?.code, 'P2.CORE',
+    'esbuild missing-export errors must route to the owner of the exporting module');
 
     const output = formatProjectIntegrityDiagnostics(diagnostics);
     const nodes = [
