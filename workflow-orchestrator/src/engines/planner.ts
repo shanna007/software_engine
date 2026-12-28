@@ -59,12 +59,12 @@ export function projectVerificationCommand(goalSpec: GoalSpec, fallback: string)
     '', 'npm test', 'npm run build && npm test', 'npm run build',
     'python -m pytest', 'go test ./...', 'mvn test', 'cargo test', 'dotnet test',
   ]);
-  // The project does not exist yet at planning time. Defer conventional
-  // command selection until the generated worktree and its manifests exist.
-  if (/网页|网站|web端|web app|website|browser|浏览器|前端|react|vue|vite|node(?:\\.js)?|javascript|express|nestjs|后端服务/.test(context)) {
+  // The generated project is not available during planning. Resolve conventional
+  // commands later, against the package/build manifests in the actual worktree.
+  if (/网页|网站|web端|web app|website|browser|浏览器|前端|react|vue|vite|node(?:\.js)?|javascript|express|nestjs|后端服务/.test(context)) {
     return explicit && !conventional.has(explicit) ? explicit : 'auto';
   }
-  if (/python|fastapi|django|flask|golang|go 语言|java|spring boot|maven|rust|cargo|\\.net|csharp|c#|asp\\.net/.test(context)) {
+  if (/python|fastapi|django|flask|golang|go 语言|java|spring boot|maven|rust|cargo|\.net|csharp|c#|asp\.net/.test(context)) {
     return explicit && !conventional.has(explicit) ? explicit : 'auto';
   }
   return explicit || 'auto';
