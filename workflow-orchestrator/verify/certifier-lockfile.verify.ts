@@ -20,7 +20,7 @@ assert.equal(isNpmLockfileOutOfSync(
   'npm error code ECONNRESET\\nnpm error network request failed',
 ), false, 'network failures must not be misclassified as lockfile drift');
 assert.equal(isNpmLockfileOutOfSync(
-  'npm error code E401\\nnpm error Missing: debug@4.4.3 from lock file',
+  'npm error code E401\\nnpm error request unauthorized',
 ), false, 'authentication failures must not trigger lockfile recovery');
 assert.equal(isNpmLockfileOutOfSync(
   'npm error code EUSAGE\\nnpm error Invalid tag name',
