@@ -25,6 +25,10 @@ function safeFile(root: string, candidate: string): string | null {
   return absolute;
 }
 
+function normalizeProjectPath(value: string): string {
+  return value.replace(/\\/g, '/').replace(/^\.\/+/, '');
+}
+
 function listSourceFiles(root: string, directory = ''): string[] {
   const absolute = join(root, directory);
   if (!existsSync(absolute)) return [];
@@ -237,9 +241,9 @@ export function formatProjectIntegrityDiagnostics(
 }
 
 function scopeMatches(scope: string, path: string): boolean {
-  const normalizedPath = path.replaceAll('\\\\', '/');
+  const normalizedPath = normalizeProjectPath(path);
   const normalized = normalizedPath.startsWith('./') ? normalizedPath.slice(2) : normalizedPath;
-  const normalizedScope = scope.replaceAll('\\\\', '/');
+  const normalizedScope = normalizeProjectPath(scope);
   const pattern = normalizedScope.startsWith('./') ? normalizedScope.slice(2) : normalizedScope;
   if (pattern === '**' || pattern === normalized) return true;
   if (pattern.endsWith('/**')) return normalized.startsWith(pattern.slice(0, -2));
@@ -257,14 +261,14 @@ export function selectProjectRepairNode(
     if (marker) {
       try {
         const item = JSON.parse(marker[1]!) as {path?: string; relatedPath?: string};
-        if (item.path) paths.add(item.path);
+        if (item.path) paths.add(normalizeProjectPath(item.path));
         if (item.relatedPath && (item.relatedPath.startsWith('.') || item.relatedPath.includes('/'))) {
           paths.add(item.relatedPath);
         }
       } catch { /* ignore malformed diagnostic lines */ }
     }
     for (const match of line.matchAll(/(?:^|[\s("'\/])((?:src|app|pages|components|tests?|test|__tests__)\/[\w./-]+\.(?:tsx?|jsx?|css|scss|sass|html|json))(?::\d+(?::\d+)?|\()/gim)) {
-      paths.add(match[1]!);
+      paths.add(normalizeProjectPath(match[1]!));
     }
     const rootFile = /\b(index\.html|package\.json|tsconfig\.json|vite\.config\.[cm]?[jt]s|vitest\.config\.[cm]?[jt]s)(?::|\()/i.exec(line)?.[1];
     if (rootFile) paths.add(rootFile);

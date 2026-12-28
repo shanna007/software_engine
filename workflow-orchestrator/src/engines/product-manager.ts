@@ -386,7 +386,7 @@ function buildPreviewShell(bundledJs: string, manifest: ProductManifest): string
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f0f2f5;font-family:system-ui,"Segoe UI","Microsoft YaHei",sans-serif}
 </style></head><body>
 ${bannerBlock(manifest)}
-<div id="app"></div>
+<div id="root"></div><div id="app"></div>
 <script>${bundledJs}</script>
 </body></html>`;
 }
@@ -506,7 +506,7 @@ export class ProductManager {
       totalBytes: files.reduce((sum, file) => sum + file.size, 0),
     };
     // 浏览器预览：TS/JS 单文件入口会被打包为自包含页面；HTML 入口在访问时注入横幅。
-    const previewPath = await this.buildPreviewPage(filesDir, manifest);
+    const previewPath = await this.buildPreviewPage(filesDir, manifest, input.worktreePath);
     const finalFiles = collectFiles(makeTree(filesDir));
     const finalManifest: ProductManifest = {
       ...manifest,
@@ -592,46 +592,53 @@ export class ProductManager {
   private async buildPreviewPage(
     filesDir: string,
     manifest: ProductManifest,
+    dependencyRoot?: string,
   ): Promise<string | null> {
     const allFiles = collectFiles(makeTree(filesDir));
     const htmlEntry =
       allFiles.find(file => file.path === 'dist/index.html') ??
       allFiles.find(file => /(^|\/)index\.html$/i.test(file.path)) ??
       allFiles.find(file => /\.html?$/i.test(file.path));
-    if (htmlEntry) {
-      return htmlEntry.path;
-    }
-    const scriptEntry =
-      ['src/index.ts', 'index.ts', 'src/index.mjs', 'index.mjs',
-        'src/index.js', 'index.js']
-        .map(candidate => allFiles.find(file => file.path === candidate))
-        .find((file): file is ProductTreeNode => Boolean(file)) ??
-      allFiles.find(file => /\.ts$/.test(file.path));
-    if (!scriptEntry) {
-      return null;
-    }
-    let bundledJs: string;
-    try {
-      const esbuild = await import('esbuild');
-      const result = await esbuild.build({
-        entryPoints: [join(filesDir, ...scriptEntry.path.split('/'))],
-        bundle: true,
-        platform: 'browser',
-        format: 'iife',
-        target: 'es2020',
-        write: false,
-        logLevel: 'silent',
-      });
-      bundledJs = result.outputFiles?.[0]?.text ?? '';
-    } catch {
-      // esbuild 不可用（如生产环境未安装开发依赖）时降级为无预览，不阻断快照。
-      return null;
-    }
-    if (!bundledJs) {
-      return null;
-    }
+    if (htmlEntry) return htmlEntry.path;
+
     const previewDir = join(filesDir, '_preview');
-    mkdirSync(previewDir, {recursive: true});
+    const cachedBundlePath = join(previewDir, 'bundle.js');
+    let bundledJs = '';
+    if (existsSync(cachedBundlePath)) {
+      bundledJs = readFileSync(cachedBundlePath, 'utf8');
+    } else {
+      const scriptEntry =
+        ['src/main.tsx', 'src/index.tsx', 'main.tsx', 'index.tsx',
+          'src/main.jsx', 'src/index.jsx', 'main.jsx', 'index.jsx',
+          'src/index.ts', 'index.ts', 'src/main.ts', 'main.ts',
+          'src/index.mjs', 'index.mjs', 'src/index.js', 'index.js']
+          .map(candidate => allFiles.find(file => file.path === candidate))
+          .find((file): file is ProductTreeNode => Boolean(file));
+      if (!scriptEntry) return null;
+      try {
+        const esbuild = await import('esbuild');
+        const result = await esbuild.build({
+          entryPoints: [join(filesDir, ...scriptEntry.path.split('/'))],
+          absWorkingDir: dependencyRoot ?? filesDir,
+          nodePaths: dependencyRoot ? [join(dependencyRoot, 'node_modules')] : [],
+          bundle: true,
+          platform: 'browser',
+          format: 'iife',
+          target: 'es2020',
+          jsx: 'automatic',
+          jsxImportSource: 'react',
+          write: false,
+          logLevel: 'silent',
+        });
+        bundledJs = result.outputFiles?.[0]?.text ?? '';
+      } catch {
+        // Keep the product snapshot usable even when optional preview bundling cannot resolve dependencies.
+        return null;
+      }
+      if (!bundledJs) return null;
+      mkdirSync(previewDir, {recursive: true});
+      writeFileSync(cachedBundlePath, bundledJs, 'utf8');
+    }
     writeFileSync(
       join(previewDir, 'index.html'),
       buildPreviewShell(bundledJs, manifest),
@@ -639,7 +646,6 @@ export class ProductManager {
     );
     return '_preview/index.html';
   }
-
   /**
    * 预览站点读取：默认文档为 manifest.previewPath（缺失时回退 index.html），
    * HTML 响应按需注入 AC 横幅；路径穿越与符号链接一律拒绝。

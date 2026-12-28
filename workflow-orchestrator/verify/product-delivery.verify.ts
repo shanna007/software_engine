@@ -32,6 +32,17 @@ async function run(): Promise<void> {
       assert.ok(scaffoldScope.includes(required), `the first implementation slice must be allowed to create ${required}`);
     }
 
+    const scriptWorkspace = join(root, 'script-workspace');
+    mkdirSync(scriptWorkspace, {recursive: true});
+    writeFileSync(join(scriptWorkspace, 'package.json'), JSON.stringify({scripts: {build: 'vite build', dev: 'vite'}}));
+    assert.equal(projectVerificationCommand(goalSpec, 'echo fallback', scriptWorkspace), 'npm run build',
+      'P3 must not invoke npm test when the existing project does not declare a test script');
+    writeFileSync(join(scriptWorkspace, 'package.json'), JSON.stringify({scripts: {test: 'vitest run'}}));
+    assert.equal(projectVerificationCommand(goalSpec, 'echo fallback', scriptWorkspace), 'npm test',
+      'P3 should run the declared test script when no build script exists');
+    writeFileSync(join(scriptWorkspace, 'package.json'), JSON.stringify({scripts: {build: 'vite build', test: 'vitest run'}}));
+    assert.equal(projectVerificationCommand(goalSpec, 'echo fallback', scriptWorkspace), 'npm run build && npm test');
+
     const manager = new ProductManager(dataDir);
     const manifest = await manager.snapshotRunProduct({workflowId: 'wf-test', workflowTitle: '网页端番茄钟', runId: 'run-test',
       versionNumber: 1, worktreePath: worktree, nodes: [], attempts: [], goalSpec});
@@ -70,7 +81,20 @@ async function run(): Promise<void> {
     const downloadableZip = manager.buildZip('run-test');
     assert.ok(downloadableZip.buffer.length > 0, 'ZIP becomes available only after all ACs pass');
 
-    const node = {code: 'WEB.01', title: '搭建网页应用', description: '实现网页端应用', kind: 'task',
+    const tsxWorktree = join(root, 'tsx-workspace');
+    mkdirSync(join(tsxWorktree, 'src'), {recursive: true});
+    mkdirSync(join(tsxWorktree, 'node_modules', 'react'), {recursive: true});
+    writeFileSync(join(tsxWorktree, 'package.json'), JSON.stringify({scripts: {build: 'vite build'}, dependencies: {react: '^19.0.0'}}));
+    writeFileSync(join(tsxWorktree, 'node_modules', 'react', 'jsx-runtime.js'),
+      'exports.jsx = (type, props) => ({type, props}); exports.jsxs = exports.jsx;');
+    writeFileSync(join(tsxWorktree, 'src', 'main.tsx'),
+      "const root = document.getElementById('root'); if (root) root.textContent = 'TSX preview works';");
+    const tsxManifest = await manager.snapshotRunProduct({workflowId: 'wf-tsx', workflowTitle: 'TSX fixture',
+      runId: 'run-tsx', versionNumber: 1, worktreePath: tsxWorktree, nodes: [], attempts: [], goalSpec});
+    assert.equal(tsxManifest.previewPath, '_preview/index.html',
+      'a TSX-only product with resolvable project dependencies must receive a browser preview');
+    assert.ok(manager.readSiteFile('run-tsx', '')?.content.toString('utf8').includes('TSX preview works'));
+\n    const node = {code: 'WEB.01', title: '搭建网页应用', description: '实现网页端应用', kind: 'task',
       assignedRole: 'worker', outputContract: '完整网页工程', fileScope: []} as unknown as GraphNode;
     const prompt = buildAgentTaskPrompt({node, goalSpec, upstreamLines: [], worktreePath: worktree, roleName: 'frontend'}).prompt;
     for (const required of ['package.json', 'index.html', 'vite.config.ts', 'src/main.tsx', 'npm run dev', 'npm run build', 'AC 编号']) {

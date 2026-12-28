@@ -48,6 +48,9 @@ async function run(): Promise<void> {
       makeNode('P2.LOGIC', ['src/core/**']),
       makeNode('P2.UI', ['index.html', 'src/**', 'src/main.tsx', 'src/App.tsx', 'src/App.css']),
     ];
+    assert.equal(selectProjectRepairNode(nodes,
+      '[PROJECT_INTEGRITY] {"path":"src\\App.tsx","relatedPath":".\\App.css","message":"Windows path diagnostic"}')?.code,
+    'P2.UI', 'Windows-style diagnostic paths must normalize before file-scope routing');
     assert.equal(selectProjectRepairNode(nodes, output)?.code, 'P2.UI',
       'the repair router must choose the Phase 2 slice whose file scope owns the broken import');
     assert.equal(selectProjectRepairNode(nodes,

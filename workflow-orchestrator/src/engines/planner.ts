@@ -4,6 +4,8 @@
  */
 
 import {randomUUID} from 'node:crypto';
+import {existsSync, readFileSync} from 'node:fs';
+import {join} from 'node:path';
 import type {ProviderSecretLookup} from '../adapters/contracts.ts';
 import {
   analyzeChangeImpact,
@@ -52,15 +54,43 @@ function projectScaffoldFileScopes(goalSpec: GoalSpec): string[] {
   return [];
 }
 
-export function projectVerificationCommand(goalSpec: GoalSpec, fallback: string): string {
+export function projectVerificationCommand(
+  goalSpec: GoalSpec,
+  fallback: string,
+  projectRoot?: string,
+): string {
   const context = [goalSpec.title, goalSpec.goal, goalSpec.rawMarkdown, ...goalSpec.constraints].join(' ').toLowerCase();
-  if (/网页|网站|web端|web app|website|browser|浏览器|前端|react|vue|vite/.test(context)) return 'npm run build && npm test';
-  if (/python|fastapi|django|flask/.test(context)) return 'python -m pytest';
-  if (/golang|go 语言/.test(context)) return 'go test ./...';
-  if (/java|spring boot|maven/.test(context)) return 'mvn test';
-  if (/rust|cargo/.test(context)) return 'cargo test';
-  if (/\.net|csharp|c#|asp\.net/.test(context)) return 'dotnet test';
-  if (/node(?:\.js)?|javascript|express|nestjs|后端服务/.test(context)) return 'npm run build && npm test';
+  let npmScripts: Record<string, unknown> | null = null;
+  if (projectRoot && existsSync(join(projectRoot, 'package.json'))) {
+    try {
+      const manifest = JSON.parse(readFileSync(join(projectRoot, 'package.json'), 'utf8')) as {
+        scripts?: Record<string, unknown>;
+      };
+      npmScripts = manifest.scripts ?? {};
+    } catch {
+      // P2.INT reports malformed package.json; preserve the configured fallback.
+    }
+  }
+  const npmGate = (): string => {
+    if (!npmScripts) return 'npm run build && npm test';
+    const commands: string[] = [];
+    if (typeof npmScripts.build === 'string' && npmScripts.build.trim()) commands.push('npm run build');
+    if (typeof npmScripts.test === 'string' && npmScripts.test.trim()) commands.push('npm test');
+    return commands.length ? commands.join(' && ') : fallback;
+  };
+  if (/网页|网站|web端|web app|website|browser|浏览器|前端|react|vue|vite/.test(context)) return npmGate();
+  if (/python|fastapi|django|flask/.test(context)) {
+    if (!projectRoot || ['pyproject.toml', 'pytest.ini', 'setup.cfg', 'tox.ini', 'tests']
+      .some(file => existsSync(join(projectRoot, file)))) return 'python -m pytest';
+    return fallback;
+  }
+  if (/golang|go 语言/.test(context)) return !projectRoot || existsSync(join(projectRoot, 'go.mod')) ? 'go test ./...' : fallback;
+  if (/java|spring boot|maven/.test(context)) return !projectRoot || existsSync(join(projectRoot, 'pom.xml')) ? 'mvn test' : fallback;
+  if (/rust|cargo/.test(context)) return !projectRoot || existsSync(join(projectRoot, 'Cargo.toml')) ? 'cargo test' : fallback;
+  if (/\.net|csharp|c#|asp\.net/.test(context)) return !projectRoot ||
+    existsSync(join(projectRoot, 'global.json')) || existsSync(join(projectRoot, 'Directory.Build.props')) ||
+    existsSync(join(projectRoot, 'tests')) ? 'dotnet test' : fallback;
+  if (/node(?:\.js)?|javascript|express|nestjs|后端服务/.test(context)) return npmGate();
   return fallback;
 }
 export function ensureProjectScaffoldScopes(goalSpec: GoalSpec, report: PmDecompositionReport): PmDecompositionReport {
@@ -126,7 +156,7 @@ export class WorkflowPlannerEngine {
     const health = this.store.listCapabilityHealth();
     const domainTerms = this.store.listDomainTerms(workspaceId);
     const effectiveReport = ensureProjectScaffoldScopes(goalSpec, report);
-    const effectiveVerifyCommand = projectVerificationCommand(goalSpec, verifyCommand);
+    const workspace = this.store.getWorkspace(workspaceId);\n    const effectiveVerifyCommand = projectVerificationCommand(goalSpec, verifyCommand, workspace.rootPath);
     const planned = planTwinGraphFromGoalSpec({
       scopeId: workflowId,
       goalSpec,
