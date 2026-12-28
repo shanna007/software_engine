@@ -108,7 +108,8 @@ async function run(): Promise<void> {
     assert.equal(tsxManifest.previewPath, '_preview/index.html',
       'a TSX-only product with resolvable project dependencies must receive a browser preview');
     assert.ok(manager.readSiteFile('run-tsx', '')?.content.toString('utf8').includes('TSX preview works'));
-\n    const node = {code: 'WEB.01', title: '搭建网页应用', description: '实现网页端应用', kind: 'task',
+
+    const node = {code: 'WEB.01', title: '搭建网页应用', description: '实现网页端应用', kind: 'task',
       assignedRole: 'worker', outputContract: '完整网页工程', fileScope: []} as unknown as GraphNode;
     const prompt = buildAgentTaskPrompt({node, goalSpec, upstreamLines: [], worktreePath: worktree, roleName: 'frontend'}).prompt;
     for (const required of ['package.json', 'index.html', 'vite.config.ts', 'src/main.tsx', 'npm run dev', 'npm run build', 'AC 编号']) {

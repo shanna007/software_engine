@@ -36,6 +36,9 @@ function buildTypeScriptDiagnostics(output: string): string[] {
 
 
 export function resolveRuntimeProjectGateCommand(projectRoot: string, fallback: string): string | null {
+  // Preserve an explicit, concrete verification command before inferring generic npm scripts.
+  const explicit = fallback.trim();
+  if (explicit && !/^(?:npm\s+(?:run\s+build|test))(?:\s*&&\s*npm\s+(?:run\s+build|test))*$/i.test(explicit)) return explicit;
   const packagePath = join(projectRoot, 'package.json');
   if (existsSync(packagePath)) {
     try {

@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {formatProjectIntegrityDiagnostics, inspectProjectStructure, selectProjectRepairNode} from '../src/engines/project-integrity.ts';
 import {resolveRuntimeProjectGateCommand} from '../src/engines/certifier.ts';
+import {resolveRuntimeProjectGateCommand} from '../src/engines/certifier.ts';
 import type {GoalSpec, GraphNode} from '../src/shared/types.ts';
 
 function makeNode(code: string, fileScope: string[]): GraphNode {
@@ -21,6 +22,13 @@ function makeNode(code: string, fileScope: string[]): GraphNode {
 }
 
 async function run(): Promise<void> {
+  const explicitGateRoot = mkdtempSync(join(tmpdir(), 'explicit-runtime-gate-'));
+  try {
+    writeFileSync(join(explicitGateRoot, 'package.json'), JSON.stringify({scripts: {}}));
+    assert.equal(resolveRuntimeProjectGateCommand(explicitGateRoot, 'node src/index.mjs'), 'node src/index.mjs');
+    writeFileSync(join(explicitGateRoot, 'package.json'), JSON.stringify({scripts: {build: 'vite build'}}));
+    assert.equal(resolveRuntimeProjectGateCommand(explicitGateRoot, 'npm run build && npm test'), 'npm run build');
+  } finally { rmSync(explicitGateRoot, {recursive: true, force: true}); }
   const gateRoot = mkdtempSync(join(tmpdir(), 'runtime-gate-verify-'));
   try {
     writeFileSync(join(gateRoot, 'package.json'), JSON.stringify({scripts: {build: 'vite build'}}));
