@@ -6,6 +6,7 @@ import {OrchestratorError} from '../shared/errors.ts';
 const ROLE_NAMES = new Set([
   'requirements',
   'designer',
+  'uiux',
   'scaffold',
   'backend',
   'persistence',
@@ -87,6 +88,7 @@ export function resolveOrchestrationRole(node: RoleResolutionNode): string {
   ].join(' ').toLowerCase();
   const rules: Array<[RegExp, string]> = [
     [/需求|requirement|prd/, 'requirements'],
+    [/ui.?ux|用户体验|视觉设计|交互设计|设计系统|design tokens|visual design/, 'uiux'],
     [/设计|架构|design|architecture/, 'designer'],
     [/脚手架|初始化|scaffold|bootstrap/, 'scaffold'],
     [/持久化|数据库|存储|persistence|database|storage/, 'persistence'],
