@@ -498,7 +498,7 @@
     },
     "workflow-orchestrator/ci/browser-smoke.mjs": {
       "sha256": "91d131c86d2630d2da61792f0634b79bf06dff794b277b2bf241d33ade5a0075",
-      "reason": "P7：在 CI 中启动真实编排器 Web Runtime，以 Chromium 检查 React 渲染、导航、命令面板、桌面/窄屏溢出并保存截图证据。"
+      "reason": "P7：在 CI 中启动真实编排器 Web Runtime，以 Chromium 检查 React 渲染、导航、命令面板、桌面/窄屏溢出并保存截图证据。；P7 基线核对后重新固定当前内容 SHA-256。"
     },
     "requirements-engineering/src/convergence.ts": {
       "sha256": "529b82356dee901aec9a86e1d9a09f4547232b93e8c7b0711faef2aedc4fed6c",
@@ -506,6 +506,22 @@
     },
     "workflow-orchestrator/src/engines/acceptance-policy.ts": {
       "sha256": "ca5ddd456efd45836c65fb8014fbdd62868e8bbcfc74ea7308390d653afe20ab",
+      "reason": "P7：登记 P6 基线已有的新增源码。；P7 基线核对后重新固定当前内容 SHA-256。"
+    },
+    "workflow-orchestrator/src/engines/npm-peer-dependency-repair.ts": {
+      "sha256": "56ab6d2e01137a5fb66e0e3fbad1fae8c624c546dec6af0d6ee03d246540ae23",
+      "reason": "P7：登记 P6 基线已有的新增源码。；P7 基线核对后重新固定当前内容 SHA-256。"
+    },
+    "workflow-orchestrator/verify/npm-peer-dependency-repair.verify.ts": {
+      "sha256": "04bf41e947b6a64a242dda81286553f52062dda50a57132e14e6fcb0a2f0771b",
+      "reason": "P7：登记 P6 基线已有的新增源码。；P7 基线核对后重新固定当前内容 SHA-256。"
+    },
+    "workflow-orchestrator/verify/product-acceptance-policy.verify.ts": {
+      "sha256": "0fde4a726c0c8dec607837ca4f9e5737363e66cef53aacfadbef0c4e79b7be75",
+      "reason": "P7：登记 P6 基线已有的新增源码。；P7 基线核对后重新固定当前内容 SHA-256。"
+    },
+    "workflow-orchestrator/verify/product-delivery.verify.ts": {
+      "sha256": "cde44fe7bd40104b91c17efafec0648a6416085093320cbfd397575d6a3604ed",
       "reason": "P7：登记 P6 基线已有的新增源码。；P7 基线核对后重新固定当前内容 SHA-256。"
     }
   }
