@@ -1,0 +1,17 @@
+{
+  "id": "html-doctype-guard",
+  "name": "HTML 文档类型声明",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "检查每个 HTML 文件首行是否为 <!DOCTYPE html>，避免怪异模式渲染。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "web",
+    "html",
+    "交付"
+  ],
+  "rules": [
+    "html-doctype"
+  ]
+}

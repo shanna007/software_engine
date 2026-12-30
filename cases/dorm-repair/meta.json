@@ -1,0 +1,17 @@
+{
+  "id": "dorm-repair",
+  "title": "宿舍报修与维修派单系统",
+  "domain": "后勤服务",
+  "summary": "学生报修、维修工派单、进度追踪、完工确认与回访。",
+  "scale": {
+    "requirements": 8,
+    "acceptance": 4,
+    "modules": 4
+  },
+  "tags": [
+    "后勤服务",
+    "校园",
+    "案例模板"
+  ],
+  "specFile": "case.md"
+}

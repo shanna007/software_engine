@@ -1,0 +1,16 @@
+{
+  "id": "dockerfile-root-user",
+  "name": "Dockerfile 非 root 用户检查",
+  "version": "1.0.0",
+  "category": "workflow",
+  "description": "检查存在 Dockerfile 但未通过 USER 指令切换到非 root 用户。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "docker",
+    "安全"
+  ],
+  "rules": [
+    "dockerfile-root-user"
+  ]
+}

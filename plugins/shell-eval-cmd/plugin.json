@@ -1,0 +1,16 @@
+{
+  "id": "shell-eval-cmd",
+  "name": "Shell eval 使用检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "扫描 shell 脚本中的 eval 命令拼接。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "shell",
+    "安全"
+  ],
+  "rules": [
+    "shell-eval-cmd"
+  ]
+}

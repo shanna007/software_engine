@@ -1,0 +1,17 @@
+{
+  "id": "html-title-guard",
+  "name": "HTML 标题检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "检查 HTML 是否包含非空 <title>，缺失时给出告警。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "web",
+    "html",
+    "可访问性"
+  ],
+  "rules": [
+    "html-title"
+  ]
+}

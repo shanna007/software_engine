@@ -1,0 +1,16 @@
+{
+  "id": "js-document-write",
+  "name": "JS document.write 检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "检查 document.write( 调用（阻塞解析且易被注入）。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "javascript",
+    "安全"
+  ],
+  "rules": [
+    "js-document-write"
+  ]
+}

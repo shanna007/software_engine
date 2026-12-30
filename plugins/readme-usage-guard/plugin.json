@@ -1,0 +1,16 @@
+{
+  "id": "readme-usage-guard",
+  "name": "README 使用说明检查",
+  "version": "1.0.0",
+  "category": "documentation",
+  "description": "检查 README 是否包含安装与运行/使用说明（关键词：install/安装、run/start/使用）。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "文档",
+    "交接"
+  ],
+  "rules": [
+    "readme-usage"
+  ]
+}

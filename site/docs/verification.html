@@ -1,0 +1,86 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>编排器文档站 · 验证体系</title>
+<meta name="description" content="编排器验证体系：节点证据契约、独立浏览器门禁、缺陷台账与定向返工、项目结构静态预检、交付包干净目录复验与 V-Bench。">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><span class="logo">编</span>编排器 · 文档站</a>
+  <nav class="links">
+    <a href="index.html">首页</a>
+    <a class="on" href="verification.html">验证体系</a>
+    <a href="benchmark.html">V-Bench 基准</a>
+    <a href="cli.html">bpq CLI</a>
+    <a href="extensions.html">扩展中心</a>
+    <a href="acceptance.html">实跑验收</a>
+    <a href="../index.html">落地页 ↗</a>
+  </nav>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <span class="kicker">验证不是事后跑一次，而是可证明的证据链</span>
+  <h1>验证体系：<span class="grad">五层确定性断言</span></h1>
+  <p>从「节点交付什么证据」到「独立浏览器实测」到「缺陷定向派单」到「产物离机复验」，每一层都有可复跑的确定性断言。</p>
+</div></section>
+
+<main class="wrap">
+  <div class="kpis">
+    <div class="kpi"><div class="v">5 <small>层</small></div><div class="l">证据契约 → 独立门禁 → 缺陷台账 → 静态预检 → 交付复验</div></div>
+    <div class="kpi"><div class="v">26 <small>门禁</small></div><div class="l">verify 门禁 + 38 需求/设计测试 · <code>check.mjs</code> exit 0</div></div>
+    <div class="kpi"><div class="v">73/73</div><div class="l">交付包干净目录复验测试通过 + 独立门禁 PASS</div></div>
+    <div class="kpi"><div class="v">0 <small>误报</small></div><div class="l">V-Bench v2 对照 6/6 通过（48 缺陷 48/48 检出）</div></div>
+  </div>
+
+  <h2>五层验证</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>1 · 节点证据契约</h3>
+      <p>任务节点完成前必须提交对应证据（测试输出、AC 命令结果、代码改动）；门禁只承认与验收标准对齐的真实输出，拒绝「只写说明文件」的实施切片。</p>
+    </div>
+    <div class="card">
+      <h3>2 · AC 验收命令 + 独立浏览器门禁</h3>
+      <p><code>P3.GATE</code> 逐条执行 15 项 AC 验收命令（<code>node --test</code>），并启动真实 Edge/Chromium：登录 → 搜索过滤 → 加购 → 下单 → 查询订单 → 换端口重启验证 SQLite 持久化。两层独立、各有盲区、取并集。</p>
+    </div>
+    <div class="card">
+      <h3>3 · 缺陷台账与定向返工</h3>
+      <p>把门禁失败拆成带文件路径 / 节点范围的结构化缺陷（<code>defect-ledger.ts</code>），按 fileScope 精准派单到责任节点；无路径缺陷才走整包回退。缺陷复现标记、人工豁免、核销率可视。</p>
+    </div>
+    <div class="card">
+      <h3>4 · 项目结构静态预检</h3>
+      <p><code>src/engines/project-integrity.ts</code> 在 <code>P3.GATE</code> 内静态检查 <code>package.json</code> 合法性、<code>src/**</code> 相对导入可解析、外部包已声明、静态 HTML module 入口/样式表；✖ 行带 importer 路径可派单。真实产物 0 误报。</p>
+    </div>
+    <div class="card">
+      <h3>5 · 交付包干净目录复验</h3>
+      <p><code>scripts/delivery-reverify.mts</code>：解压 v2 ZIP → 校验 SHA-256 → 干净目录 <code>node --test</code> <strong>73/73</strong> → 空库启动真实服务冒烟 → 独立浏览器门禁 <strong>PASS</strong>（10.1s）。</p>
+    </div>
+    <div class="card">
+      <h3>验证系统自身也被验证</h3>
+      <p>V-Bench 用 48 个种子缺陷 + 6 个对照检验「测试层 + 浏览器门禁」能否拦住已知缺陷且不误报；<code>--ablation</code> 三配置消融证明两层互补。详见 <a href="benchmark.html">V-Bench v2 →</a></p>
+    </div>
+  </div>
+
+  <h2>一处关键教训：契约对齐（R1 → R2）</h2>
+  <div class="panel amber">
+    <p><strong>R1 <code>run-1a9e8c24</code></strong>：24/24 task 全部成功、首轮 175 文件、自写 34 测试全过，但 <code>P3.GATE</code> 连续 4 次失败（<code>package.json</code> test 安全标志、AC 测试导入启发式、黑盒 HTTP 测试、空库无种子商品），2h32m 未收敛、人工取消。</p>
+    <p><strong>复盘</strong>：根因不是编码能力，而是验证契约没有对齐 CLI 的产出形态。于是做了两件事：把「宿主门禁契约」写进 <code>agent-coder</code> 提示词（<code>agent-prompt.ts</code> <code>formatVerificationContract</code>），放宽 helper / 黑盒 HTTP 集成测试的启发式（<code>certifier.ts</code> <code>collectLocalHelperContent</code>）。</p>
+    <p><strong>R2 <code>run-e445001c</code></strong>：同一模型（<code>deepseek-v4.1-flash</code>）、同一并发 3、同一门禁，第 1 轮 <strong>succeeded</strong>：0 返工 · 97 分钟 · 172 文件 · 15/15 AC · 独立浏览器门禁 PASS · 独立复验 43/43。<a href="acceptance.html">验收详情 →</a></p>
+  </div>
+
+  <h2>验证命令</h2>
+  <table>
+    <tr><th>命令</th><th>覆盖</th><th>预期</th></tr>
+    <tr><td><code>node scripts/check.mjs</code></td><td>参考一致性（137 文件 / 74 localFixes / 44 localAdditions）· typecheck · build · 26 个 verify 门禁 · 38 测试</td><td>exit 0，<code>ALL VERIFICATION GATES PASSED</code></td></tr>
+    <tr><td><code>node scripts/verify-reference.mjs</code></td><td>参考文件 sha256 与 localFixes / localAdditions 登记</td><td>PASS</td></tr>
+    <tr><td><code>node workflow-orchestrator/node_modules/tsx/dist/cli.mjs benchmark/vbench-multi.mts --jobs 3</code></td><td>V-Bench v2 两产物 × 54 突变体</td><td>生成 <code>benchmark/results/vbench-v2.md</code></td></tr>
+    <tr><td><code>node workflow-orchestrator/node_modules/tsx/dist/cli.mjs workflow-orchestrator/scripts/delivery-reverify.mts</code></td><td>交付 ZIP 干净目录复验</td><td>73/73 + 门禁 PASS</td></tr>
+  </table>
+  <p class="muted">深入阅读：<code>docs/verification-system.md</code>、<code>benchmark/README.md</code>。</p>
+</main>
+
+<footer><div class="wrap"><span>编排器 · 验证体系</span><span><a href="index.html">← 文档站首页</a> · <a href="benchmark.html">V-Bench 基准 →</a></span></div></footer>
+</body>
+</html>

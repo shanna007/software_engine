@@ -1,0 +1,15 @@
+{
+  "id": "sqlite-service",
+  "name": "SQLite 数据服务模板",
+  "version": "1.0.0",
+  "category": "service",
+  "description": "使用 node:sqlite 的内存数据库服务：建表、插入、查询与约束测试。",
+  "entry": "src/repo.mjs",
+  "engine": "node>=24",
+  "testCommand": "node --test",
+  "tags": [
+    "node",
+    "sqlite",
+    "persistence"
+  ]
+}

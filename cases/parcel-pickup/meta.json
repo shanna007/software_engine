@@ -1,0 +1,17 @@
+{
+  "id": "parcel-pickup",
+  "title": "校园代取快递与跑腿",
+  "domain": "校园服务",
+  "summary": "代取需求发布、接单、路径跑腿费、确认与评价。",
+  "scale": {
+    "requirements": 8,
+    "acceptance": 4,
+    "modules": 4
+  },
+  "tags": [
+    "校园服务",
+    "校园",
+    "案例模板"
+  ],
+  "specFile": "case.md"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "html-viewport-guard",
+  "name": "响应式 viewport 检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "检查 HTML 是否声明 viewport meta，保证移动端按设备宽度渲染。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "web",
+    "html",
+    "响应式"
+  ],
+  "rules": [
+    "html-viewport"
+  ]
+}

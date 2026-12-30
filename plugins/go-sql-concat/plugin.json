@@ -1,0 +1,17 @@
+{
+  "id": "go-sql-concat",
+  "name": "Go SQL 拼接注入面",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "检查 Query/Exec 调用中拼接变量或模板字符串的 SQL。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "go",
+    "安全",
+    "sql"
+  ],
+  "rules": [
+    "go-sql-concat"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "internship-tracker",
+  "title": "实习进度跟踪与鉴定",
+  "domain": "教务",
+  "summary": "实习岗位登记、周志提交、导师评语与鉴定导出。",
+  "scale": {
+    "requirements": 8,
+    "acceptance": 4,
+    "modules": 4
+  },
+  "tags": [
+    "教务",
+    "校园",
+    "案例模板"
+  ],
+  "specFile": "case.md"
+}

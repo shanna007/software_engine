@@ -1,0 +1,16 @@
+{
+  "id": "console-guard",
+  "name": "生产日志调用检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "检查业务源码中直接调用的 console.log / console.debug（跳过脚本、CLI 与测试）。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "日志",
+    "交付"
+  ],
+  "rules": [
+    "no-console-log"
+  ]
+}

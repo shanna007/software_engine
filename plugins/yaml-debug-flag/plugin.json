@@ -1,0 +1,16 @@
+{
+  "id": "yaml-debug-flag",
+  "name": "YAML 调试开关检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "扫描 YAML 配置中的 debug: true。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "配置",
+    "安全"
+  ],
+  "rules": [
+    "yaml-debug-flag"
+  ]
+}

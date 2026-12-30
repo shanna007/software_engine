@@ -1,0 +1,16 @@
+{
+  "id": "html-empty-href",
+  "name": "HTML 空链接检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "检查 <a href=\"#\"> / href=\"\" / javascript:void(0) 形式的空链接。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "web",
+    "可访问性"
+  ],
+  "rules": [
+    "html-empty-href"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "py-wildcard-import",
+  "name": "Python 通配导入检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "检查 from ... import * 通配导入。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "python",
+    "可维护性"
+  ],
+  "rules": [
+    "py-wildcard-import"
+  ]
+}

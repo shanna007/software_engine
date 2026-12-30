@@ -1,0 +1,3 @@
+﻿start script: node scripts/start.mjs (HOST=127.0.0.1 PORT=4312)
+GET /healthz -> 200 {"status":"ok","uptimeMs":2384}
+GET /readyz -> 200 {"status":"ready"}

@@ -1,0 +1,17 @@
+{
+  "id": "go-insecure-tls",
+  "name": "Go TLS 校验关闭检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "检查 tls.Config 中 InsecureSkipVerify: true。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "go",
+    "安全",
+    "tls"
+  ],
+  "rules": [
+    "go-insecure-tls"
+  ]
+}

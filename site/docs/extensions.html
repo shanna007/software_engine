@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>编排器文档站 · 扩展中心（89 个审计插件 · 204 条技能 · 36 个 API 预设）</title>
+<meta name="description" content="编排器扩展中心：89 个审计插件（5 分类 / 97 条规则）、204 条技能库、36 个多供应商 API 预设（89 个候选模型），含 CLI / HTTP / 工作台入口与回归门禁。">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><span class="logo">编</span>编排器 · 文档站</a>
+  <nav class="links">
+    <a href="index.html">首页</a>
+    <a href="verification.html">验证体系</a>
+    <a href="benchmark.html">V-Bench 基准</a>
+    <a href="cli.html">bpq CLI</a>
+    <a class="on" href="extensions.html">扩展中心</a>
+    <a href="acceptance.html">实跑验收</a>
+    <a href="../index.html">落地页 ↗</a>
+  </nav>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <span class="kicker">扩展生态 · 审计插件 · 技能库 · 模型供应商 API 预设</span>
+  <h1>扩展中心：<span class="grad">89 个审计插件 + 204 条技能 + 36 个 API 预设</span></h1>
+  <p>仓库根 <code>plugins/</code> 下每个目录是一个可独立加载的审计插件（<code>plugin.json</code> + <code>index.mjs</code>），<code>skills/</code> 下每张 <code>SKILL.md</code> 是一张技能卡；启动时幂等写入 SQLite，<code>bpq extensions</code> / <code>bpq skills</code> / <code>bpq presets</code> 与工作台「扩展中心」视图共用同一套数据。</p>
+</div></section>
+
+<main class="wrap">
+  <div class="kpis">
+    <div class="kpi"><div class="v">89 <small>插件</small></div><div class="l">5 分类 · 97 条规则 · 纯 ESM 零依赖</div></div>
+    <div class="kpi"><div class="v">89/89 <small>命中</small></div><div class="l">缺陷夹具 94 条发现（阻断 1 / 严重 40 / 轻微 53）· 干净夹具 0 发现</div></div>
+    <div class="kpi"><div class="v">204 <small>技能</small></div><div class="l">内置 4 条 + <code>skills/</code> 技能卡 200 张（5 分类）</div></div>
+    <div class="kpi"><div class="v">36 <small>API 预设</small></div><div class="l">4 种协议 · 89 个候选模型 · 本地 3 个</div></div>
+  </div>
+
+  <h2>审计插件（89 个）</h2>
+  <table>
+    <tr><th>分类</th><th>id</th><th>名称</th><th>规则</th><th>说明</th></tr>
+    <tr><td>验证</td><td><code>test-presence-guard</code></td><td>测试资产存在性</td><td><code>tests-present</code></td><td>项目含代码文件但没有任何测试文件（*.test.* / tests/ / verify/）时给出阻断信号。</td></tr>
+    <tr><td>验证</td><td><code>debugger-guard</code></td><td>调试断点拦截</td><td><code>no-debugger</code></td><td>检查业务代码中遗留的 debugger 语句，避免交付物在浏览器里意外暂停。</td></tr>
+    <tr><td>验证</td><td><code>no-eval-guard</code></td><td>动态代码执行检查</td><td><code>no-eval</code></td><td>扫描源码中的 eval( 与 new Function( 调用，提示改用安全解析或显式函数。</td></tr>
+    <tr><td>验证</td><td><code>empty-catch-guard</code></td><td>空异常吞咽检查</td><td><code>no-empty-catch</code></td><td>定位空的 catch 块（catch {} / catch (e) {}），这类写法会静默吞掉真实错误。</td></tr>
+    <tr><td>验证</td><td><code>type-suppression-guard</code></td><td>类型抑制注释检查</td><td><code>no-type-suppression</code></td><td>扫描 TypeScript 源码中的 @ts-ignore / @ts-nocheck / @ts-expect-error，避免用注释掩盖类型错误。</td></tr>
+    <tr><td>验证</td><td><code>secret-scan</code></td><td>密钥与凭据扫描</td><td><code>secret.private-key</code> <code>secret.aws-access-key</code> <code>secret.api-key-sk</code> <code>secret.github-token</code> <code>secret.hardcoded-credential</code></td><td>扫描交付目录中疑似泄露的私钥、云访问密钥、API Key、GitHub Token 与硬编码口令，命中即阻断。</td></tr>
+    <tr><td>验证</td><td><code>secret-fallback-guard</code></td><td>敏感配置默认值兜底检查</td><td><code>secret-fallback</code></td><td>扫描 KEY / TOKEN / SECRET / PASSWORD 环境变量使用 || 或 ?? 回退到硬编码字面量的写法。</td></tr>
+    <tr><td>验证</td><td><code>shell-injection-guard</code></td><td>命令注入面检查</td><td><code>shell-injection</code></td><td>扫描 exec / execSync / execFileSync 中拼接变量或模板字符串的调用。</td></tr>
+    <tr><td>验证</td><td><code>weak-hash-guard</code></td><td>弱哈希算法检查</td><td><code>weak-hash</code></td><td>扫描 createHash/createHmac 使用 md5 或 sha1 的调用。</td></tr>
+    <tr><td>验证</td><td><code>dependency-pin-guard</code></td><td>依赖版本固定检查</td><td><code>pinned-dependencies</code></td><td>扫描 package.json，依赖声明为 * / latest / 空串等未固定写法时给出告警。</td></tr>
+    <tr><td>验证</td><td><code>compose-privileged</code></td><td>Compose 特权模式检查</td><td><code>compose-privileged</code></td><td>检查 docker-compose 中的 privileged: true。</td></tr>
+    <tr><td>验证</td><td><code>go-panic</code></td><td>Go panic 使用检查</td><td><code>go-panic</code></td><td>扫描业务代码中的 panic( 调用。</td></tr>
+    <tr><td>验证</td><td><code>go-sql-concat</code></td><td>Go SQL 拼接注入面</td><td><code>go-sql-concat</code></td><td>检查 Query/Exec 调用中拼接变量或模板字符串的 SQL。</td></tr>
+    <tr><td>验证</td><td><code>go-insecure-tls</code></td><td>Go TLS 校验关闭检查</td><td><code>go-insecure-tls</code></td><td>检查 tls.Config 中 InsecureSkipVerify: true。</td></tr>
+    <tr><td>验证</td><td><code>no-innerhtml-guard</code></td><td>innerHTML 注入面检查</td><td><code>no-innerhtml</code></td><td>扫描 innerHTML / outerHTML 赋值与 dangerouslySetInnerHTML，提示改用文本节点或净化。</td></tr>
+    <tr><td>验证</td><td><code>java-empty-catch</code></td><td>Java 空 catch 块检查</td><td><code>java-empty-catch</code></td><td>检查 Java 中的空 catch 块。</td></tr>
+    <tr><td>验证</td><td><code>js-document-write</code></td><td>JS document.write 检查</td><td><code>js-document-write</code></td><td>检查 document.write( 调用（阻塞解析且易被注入）。</td></tr>
+    <tr><td>验证</td><td><code>js-localstorage-secret</code></td><td>JS localStorage 敏感值检查</td><td><code>js-localstorage-secret</code></td><td>检查把 token 写入 localStorage 的调用。</td></tr>
+    <tr><td>验证</td><td><code>py-eval-exec</code></td><td>Python 动态执行检查</td><td><code>py-eval-exec</code></td><td>扫描 Python 源码中的 eval( / exec( 调用。</td></tr>
+    <tr><td>验证</td><td><code>py-bare-except</code></td><td>Python 裸 except 检查</td><td><code>py-bare-except</code></td><td>检查 Python 代码中的裸 except:，它会吞掉包括 KeyboardInterrupt 在内的所有异常。</td></tr>
+    <tr><td>验证</td><td><code>py-os-system</code></td><td>Python os.system 调用检查</td><td><code>py-os-system</code></td><td>扫描 os.system( 直接执行 shell 命令。</td></tr>
+    <tr><td>验证</td><td><code>py-shell-true</code></td><td>Python shell=True 检查</td><td><code>py-shell-true</code></td><td>扫描 subprocess 调用中 shell=True 的写法。</td></tr>
+    <tr><td>验证</td><td><code>py-sql-fstring</code></td><td>Python SQL f-string 注入面</td><td><code>py-sql-fstring</code></td><td>检查 execute(f"...") 形式的 SQL 字符串拼接。</td></tr>
+    <tr><td>验证</td><td><code>py-verify-false</code></td><td>Python TLS 校验关闭检查</td><td><code>py-verify-false</code></td><td>扫描 requests 等调用中 verify=False 关闭证书校验的写法。</td></tr>
+    <tr><td>验证</td><td><code>shell-rm-rf-var</code></td><td>Shell 变量递归删除检查</td><td><code>shell-rm-rf-var</code></td><td>检查 rm -rf 后直接引用变量（路径为空时风险极大）。</td></tr>
+    <tr><td>验证</td><td><code>shell-curl-pipe-sh</code></td><td>Shell 远程脚本直管检查</td><td><code>shell-curl-pipe-sh</code></td><td>检查 curl/wget 管道到 sh/bash 的写法。</td></tr>
+    <tr><td>验证</td><td><code>shell-eval-cmd</code></td><td>Shell eval 使用检查</td><td><code>shell-eval-cmd</code></td><td>扫描 shell 脚本中的 eval 命令拼接。</td></tr>
+    <tr><td>验证</td><td><code>sql-update-without-where</code></td><td>SQL 无 WHERE 更新检查</td><td><code>sql-update-without-where</code></td><td>检查没有 WHERE 条件的 UPDATE 语句。</td></tr>
+    <tr><td>验证</td><td><code>sql-delete-without-where</code></td><td>SQL 无 WHERE 删除检查</td><td><code>sql-delete-without-where</code></td><td>检查没有 WHERE 条件的 DELETE 语句。</td></tr>
+    <tr><td>验证</td><td><code>sql-drop-table</code></td><td>SQL DROP TABLE 检查</td><td><code>sql-drop-table</code></td><td>检查 SQL/迁移脚本中的 DROP TABLE。</td></tr>
+    <tr><td>验证</td><td><code>terraform-open-cidr</code></td><td>Terraform 全开放 CIDR 检查</td><td><code>terraform-open-cidr</code></td><td>扫描 Terraform 配置中的 0.0.0.0/0 全开放网段。</td></tr>
+    <tr><td>质量</td><td><code>html-button-type-guard</code></td><td>按钮 type 属性检查</td><td><code>html-button-type</code></td><td>检查 &lt;button&gt; 是否声明 type，避免表单内按钮默认触发提交。</td></tr>
+    <tr><td>质量</td><td><code>large-file-guard</code></td><td>大文件与单文件规模检查</td><td><code>large-file</code></td><td>标记超过 120 KB 的文本/源码文件（排除锁文件与压缩产物），提示拆分或外置资产。</td></tr>
+    <tr><td>质量</td><td><code>http-url-guard</code></td><td>明文 HTTP 地址检查</td><td><code>no-insecure-http</code></td><td>扫描业务代码中硬编码的非本机 http:// 地址，提醒改用 HTTPS 或配置注入。</td></tr>
+    <tr><td>质量</td><td><code>console-guard</code></td><td>生产日志调用检查</td><td><code>no-console-log</code></td><td>检查业务源码中直接调用的 console.log / console.debug（跳过脚本、CLI 与测试）。</td></tr>
+    <tr><td>质量</td><td><code>html-img-alt-guard</code></td><td>图片 alt 属性检查</td><td><code>html-img-alt</code></td><td>检查 &lt;img&gt; 标签是否缺少 alt 属性。</td></tr>
+    <tr><td>质量</td><td><code>html-viewport-guard</code></td><td>响应式 viewport 检查</td><td><code>html-viewport</code></td><td>检查 HTML 是否声明 viewport meta，保证移动端按设备宽度渲染。</td></tr>
+    <tr><td>质量</td><td><code>anchor-blank-rel-guard</code></td><td>新窗口链接安全属性</td><td><code>anchor-blank-rel</code></td><td>检查 target="_blank" 的外链是否带 rel="noopener"，防止反向标签劫持。</td></tr>
+    <tr><td>质量</td><td><code>todo-guard</code></td><td>遗留 TODO 注释统计</td><td><code>no-todo</code></td><td>统计代码里遗留的 TODO / FIXME / HACK / XXX 注释，提醒把欠账显式化。</td></tr>
+    <tr><td>质量</td><td><code>hardcoded-ip-guard</code></td><td>硬编码公网 IP 检查</td><td><code>hardcoded-ip</code></td><td>扫描源码中硬编码的公网 IPv4 地址（排除回环/内网/保留网段）。</td></tr>
+    <tr><td>质量</td><td><code>ci-action-tag</code></td><td>CI Action 版本固定检查</td><td><code>ci-action-tag</code></td><td>检查 GitHub Actions 中 uses: owner/action@tag 未固定到 commit SHA。</td></tr>
+    <tr><td>质量</td><td><code>cookie-flags-guard</code></td><td>Cookie 安全属性检查</td><td><code>cookie-flags</code></td><td>扫描 Set-Cookie 响应头是否缺少 HttpOnly 或 SameSite 属性。</td></tr>
+    <tr><td>质量</td><td><code>cors-wildcard-guard</code></td><td>CORS 通配来源检查</td><td><code>cors-wildcard</code></td><td>扫描 Access-Control-Allow-Origin 或 cors 配置被设为 * 的写法。</td></tr>
+    <tr><td>质量</td><td><code>css-important</code></td><td>CSS !important 检查</td><td><code>css-important</code></td><td>扫描样式表中的 !important 覆盖。</td></tr>
+    <tr><td>质量</td><td><code>css-outline-none</code></td><td>CSS 移除焦点轮廓检查</td><td><code>css-outline-none</code></td><td>检查 CSS 中的 outline: none / 0（破坏键盘焦点可见性）。</td></tr>
+    <tr><td>质量</td><td><code>dockerfile-add</code></td><td>Dockerfile ADD 指令检查</td><td><code>dockerfile-add</code></td><td>检查 Dockerfile 中的 ADD 指令（优先 COPY）。</td></tr>
+    <tr><td>质量</td><td><code>dockerfile-apt-recommends</code></td><td>Dockerfile apt 冗余包检查</td><td><code>dockerfile-apt-recommends</code></td><td>检查 apt-get install 未加 --no-install-recommends。</td></tr>
+    <tr><td>质量</td><td><code>go-fmt-print</code></td><td>Go 调试输出检查</td><td><code>go-fmt-print</code></td><td>扫描 Go 源码中的 fmt.Print/Println/Printf 调试输出。</td></tr>
+    <tr><td>质量</td><td><code>go-context-todo</code></td><td>Go context.TODO 遗留检查</td><td><code>go-context-todo</code></td><td>检查遗留的 context.TODO() 占位调用。</td></tr>
+    <tr><td>质量</td><td><code>go-http-no-timeout</code></td><td>Go HTTP Client 超时缺失</td><td><code>go-http-no-timeout</code></td><td>检查 &amp;http.Client{} 空结构体（默认无超时）。</td></tr>
+    <tr><td>质量</td><td><code>html-title-guard</code></td><td>HTML 标题检查</td><td><code>html-title</code></td><td>检查 HTML 是否包含非空 &lt;title&gt;，缺失时给出告警。</td></tr>
+    <tr><td>质量</td><td><code>html-empty-href</code></td><td>HTML 空链接检查</td><td><code>html-empty-href</code></td><td>检查 &lt;a href="#"&gt; / href="" / javascript:void(0) 形式的空链接。</td></tr>
+    <tr><td>质量</td><td><code>html-doctype-guard</code></td><td>HTML 文档类型声明</td><td><code>html-doctype</code></td><td>检查每个 HTML 文件首行是否为 &lt;!DOCTYPE html&gt;，避免怪异模式渲染。</td></tr>
+    <tr><td>质量</td><td><code>html-lang-guard</code></td><td>HTML 语言属性检查</td><td><code>html-lang</code></td><td>检查 &lt;html&gt; 标签是否声明 lang 属性。</td></tr>
+    <tr><td>质量</td><td><code>html-tabindex-positive</code></td><td>HTML 正 tabindex 检查</td><td><code>html-tabindex-positive</code></td><td>检查 tabindex="1..9" 正数（打乱自然焦点顺序）。</td></tr>
+    <tr><td>质量</td><td><code>duplicate-id-guard</code></td><td>HTML 重复 id 检查</td><td><code>html-duplicate-id</code></td><td>检查单个 HTML 文件内是否存在重复的 id 属性。</td></tr>
+    <tr><td>质量</td><td><code>java-system-out</code></td><td>Java 标准输出调试检查</td><td><code>java-system-out</code></td><td>扫描 Java 源码中的 System.out.println 调试输出。</td></tr>
+    <tr><td>质量</td><td><code>java-print-stack-trace</code></td><td>Java 堆栈直出检查</td><td><code>java-print-stack-trace</code></td><td>检查 printStackTrace() 直接打印堆栈的写法。</td></tr>
+    <tr><td>质量</td><td><code>java-thread-sleep</code></td><td>Java Thread.sleep 检查</td><td><code>java-thread-sleep</code></td><td>扫描 Java 源码中的 Thread.sleep( 调用。</td></tr>
+    <tr><td>质量</td><td><code>js-alert-call</code></td><td>JS alert 弹窗检查</td><td><code>js-alert-call</code></td><td>扫描前端代码中的 alert( 弹窗调用。</td></tr>
+    <tr><td>质量</td><td><code>js-var-declaration</code></td><td>JS var 声明检查</td><td><code>js-var-declaration</code></td><td>扫描 JS/TS 代码中的 var 声明，提示改用 let/const。</td></tr>
+    <tr><td>质量</td><td><code>nginx-server-tokens</code></td><td>Nginx 版本号暴露检查</td><td><code>nginx-server-tokens</code></td><td>检查 nginx.conf 中 server_tokens on。</td></tr>
+    <tr><td>质量</td><td><code>py-debug-print</code></td><td>Python 调试输出检查</td><td><code>py-debug-print</code></td><td>扫描 Python 源码中的 print( 调试输出（跳过测试）。</td></tr>
+    <tr><td>质量</td><td><code>py-wildcard-import</code></td><td>Python 通配导入检查</td><td><code>py-wildcard-import</code></td><td>检查 from ... import * 通配导入。</td></tr>
+    <tr><td>质量</td><td><code>sql-select-star</code></td><td>SQL SELECT * 检查</td><td><code>sql-select-star</code></td><td>扫描 SQL 中的 SELECT *（宽表与索引失效风险）。</td></tr>
+    <tr><td>质量</td><td><code>yaml-debug-flag</code></td><td>YAML 调试开关检查</td><td><code>yaml-debug-flag</code></td><td>扫描 YAML 配置中的 debug: true。</td></tr>
+    <tr><td>文档</td><td><code>editorconfig-missing</code></td><td>.editorconfig 缺失检查</td><td><code>editorconfig-missing</code></td><td>存在 package.json 但根目录缺少 .editorconfig 时提醒统一缩进与换行风格。</td></tr>
+    <tr><td>文档</td><td><code>changelog-guard</code></td><td>变更日志检查</td><td><code>changelog-present</code></td><td>提醒维护 CHANGELOG.md：缺失或内容少于 200 字符时给出轻微告警。</td></tr>
+    <tr><td>文档</td><td><code>license-guard</code></td><td>许可证文件检查</td><td><code>license-present</code></td><td>检查项目根目录是否存在 LICENSE / LICENSE.md 且内容非空。</td></tr>
+    <tr><td>文档</td><td><code>file-header-guard</code></td><td>源文件头注释检查</td><td><code>file-header</code></td><td>检查源码文件前两行是否有用途/职责说明注释，最多报告 10 个缺失文件。</td></tr>
+    <tr><td>文档</td><td><code>json-placeholder-value</code></td><td>JSON 占位值检查</td><td><code>json-placeholder-value</code></td><td>扫描 JSON 中的 changeme / TODO / placeholder 占位值。</td></tr>
+    <tr><td>文档</td><td><code>markdown-unclosed-fence</code></td><td>Markdown 代码块闭合检查</td><td><code>markdown-unclosed-fence</code></td><td>统计 Markdown 中 ``` 围栏数量，数量为奇数说明存在未闭合代码块。</td></tr>
+    <tr><td>文档</td><td><code>readme-usage-guard</code></td><td>README 使用说明检查</td><td><code>readme-usage</code></td><td>检查 README 是否包含安装与运行/使用说明（关键词：install/安装、run/start/使用）。</td></tr>
+    <tr><td>文档</td><td><code>readme-guard</code></td><td>README 完整性检查</td><td><code>readme-present</code> <code>readme-substantial</code></td><td>检查根目录是否存在 README.md 且内容达到最小可读长度（200 字符）。</td></tr>
+    <tr><td>流程</td><td><code>dockerignore-missing</code></td><td>.dockerignore 缺失检查</td><td><code>dockerignore-missing</code></td><td>存在 Dockerfile 但缺少 .dockerignore 时提醒，避免把 node_modules / .env 打进构建上下文。</td></tr>
+    <tr><td>流程</td><td><code>gitignore-guard</code></td><td>.gitignore 覆盖检查</td><td><code>gitignore-present</code> <code>gitignore-env</code></td><td>检查项目是否提供 .gitignore；存在 .env 时进一步核对 .env 已被忽略。</td></tr>
+    <tr><td>流程</td><td><code>lockfile-presence-guard</code></td><td>锁文件存在性检查</td><td><code>lockfile-present</code></td><td>存在 package.json 但缺少任何锁文件时提醒补充，保证依赖可复现。</td></tr>
+    <tr><td>流程</td><td><code>placeholder-test-script-guard</code></td><td>占位测试脚本检查</td><td><code>placeholder-test-script</code></td><td>识别 package.json 中仍为 "no test specified" 之类占位命令的 test 脚本。</td></tr>
+    <tr><td>流程</td><td><code>workflow-permissions</code></td><td>CI 工作流权限声明检查</td><td><code>workflow-permissions</code></td><td>检查 .github/workflows/*.yml 是否缺少显式 permissions 声明。</td></tr>
+    <tr><td>流程</td><td><code>dockerfile-root-user</code></td><td>Dockerfile 非 root 用户检查</td><td><code>dockerfile-root-user</code></td><td>检查存在 Dockerfile 但未通过 USER 指令切换到非 root 用户。</td></tr>
+    <tr><td>流程</td><td><code>dockerfile-latest-tag</code></td><td>Dockerfile latest 标签检查</td><td><code>dockerfile-latest-tag</code></td><td>检查 Dockerfile 中 FROM ...:latest 的不固定基础镜像。</td></tr>
+    <tr><td>流程</td><td><code>json-validity-guard</code></td><td>JSON 文件可解析性</td><td><code>valid-json</code></td><td>逐个解析仓库内的 .json 文件，报告语法错误的 JSON。</td></tr>
+    <tr><td>流程</td><td><code>k8s-latest-image</code></td><td>K8s latest 镜像标签检查</td><td><code>k8s-latest-image</code></td><td>扫描 YAML 中 image: ...:latest 的不固定镜像。</td></tr>
+    <tr><td>流程</td><td><code>package-engines-guard</code></td><td>Node 运行时声明检查</td><td><code>engines-field</code></td><td>检查 package.json 是否声明 engines.node，明确支持的 Node 版本。</td></tr>
+    <tr><td>流程</td><td><code>package-script-guard</code></td><td>package.json 脚本检查</td><td><code>package-json-valid</code> <code>package-scripts</code></td><td>校验 package.json 是否为合法 JSON，以及是否声明 test 与 start/dev/serve 入口脚本。</td></tr>
+    <tr><td>流程</td><td><code>package-meta-guard</code></td><td>package.json 元信息检查</td><td><code>package-meta</code></td><td>检查 package.json 是否声明 name / version / description / license 四项基础元信息。</td></tr>
+    <tr><td>流程</td><td><code>shell-strict-mode</code></td><td>Shell 严格模式检查</td><td><code>shell-strict-mode</code></td><td>检查 shell 脚本是否缺少 set -e / set -euo pipefail 严格模式。</td></tr>
+    <tr><td>流程</td><td><code>tsconfig-strict-guard</code></td><td>TypeScript strict 检查</td><td><code>tsconfig-strict</code></td><td>存在 tsconfig.json 且未开启 strict 时给出告警。</td></tr>
+    <tr><td>集成</td><td><code>env-example-guard</code></td><td>环境变量模板检查</td><td><code>env-example</code> <code>env-example-keys</code></td><td>存在 .env 但缺少 .env.example 时告警，并对比两份文件的配置项是否齐全。</td></tr>
+  </table>
+
+  <h2>运行审计与退出码</h2>
+  <pre><code>bpq extensions                              # 插件列表 + 启用状态（--json 机读）
+bpq extensions run --dir &lt;目录&gt;              # 对目录运行已启用插件；指定 id 时忽略启用状态
+bpq extensions run secret-scan debugger-guard --dir &lt;目录&gt;
+bpq skills                                  # 技能库（204 条）
+bpq presets                                 # API 预设目录（36 个）</code></pre>
+  <div class="panel blue">
+    <p><strong>判定与退出码：</strong>无阻断、无严重、无失败 → <code>PASS</code>（退出 0）；有严重发现 → <code>WARN</code>（退出 1）；有阻断发现或插件执行失败 → <code>BLOCKED</code>（退出 1）。单个插件抛错只影响自身，其他插件结果照常返回；启用/禁用状态持久化在 SQLite <code>extension_states</code> 表。</p>
+  </div>
+
+  <h2>技能库（204 条）</h2>
+  <table>
+    <tr><th>分类</th><th>slug</th><th>标题</th><th>稳定时长</th><th>使用次数</th><th>来源</th></tr>
+    <tr><td>规划</td><td><code>pm-modular-decomposition</code></td><td>项目管理模块化任务切片与独立文件范围</td><td>48h</td><td>3</td><td>内置</td></tr>
+    <tr><td>测试</td><td><code>fail-closed-gates</code></td><td>失败即阻断的验证与有界返工</td><td>64h</td><td>4</td><td>内置</td></tr>
+    <tr><td>治理</td><td><code>worktree-isolation-safety</code></td><td>Git 隔离工作目录路径限制与环境变量清理</td><td>72h</td><td>5</td><td>内置</td></tr>
+    <tr><td>后端</td><td><code>ddd-ubiquitous-guard</code></td><td>领域驱动设计统一术语对齐</td><td>36h</td><td>2</td><td>内置</td></tr>
+    <tr><td>规划</td><td><code>acceptance-criteria-executable</code></td><td>验收标准可执行化</td><td>72h</td><td>4</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>acceptance-workshop-plan</code></td><td>验收工作坊计划</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>access-review-cadence</code></td><td>权限复审节奏</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>accessibility-automation</code></td><td>可访问性自动检查</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>api-deprecation-policy</code></td><td>API 弃用策略</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>api-versioning-strategy</code></td><td>API 版本策略</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>architecture-decision-record</code></td><td>架构决策记录</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>aria-live-updates</code></td><td>动态区域播报</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>arrange-act-assert</code></td><td>三段式用例结构</td><td>48h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>artifact-retention</code></td><td>产物保留策略</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>assumption-log</code></td><td>假设与待确认清单</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>audit-evidence-index</code></td><td>证据索引</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>audit-log-immutable</code></td><td>审计日志只追加</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>audit-trail-completeness</code></td><td>审计记录完整性</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>auth-session-revocation</code></td><td>会话与撤销语义</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>autofocus-discipline</code></td><td>自动聚焦克制</td><td>36h</td><td>1</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>background-job-idempotency</code></td><td>后台任务幂等</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>backlog-grooming</code></td><td>待办列表梳理</td><td>36h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>backup-policy</code></td><td>备份策略</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>boundary-value-analysis</code></td><td>边界值分析</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>branch-protection-policy</code></td><td>分支保护策略</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>browser-gate-flakiness-audit</code></td><td>浏览器门禁稳定性审查</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>browser-gate-journey</code></td><td>浏览器门禁主旅程</td><td>72h</td><td>4</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>budget-and-cost-cap</code></td><td>预算与成本上限</td><td>36h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>bulk-operation-batching</code></td><td>批量操作分批</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>cache-invalidation</code></td><td>缓存失效策略</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>change-request-triage</code></td><td>变更请求分诊</td><td>36h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>changelog-maintenance</code></td><td>变更日志维护</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>circuit-breaker</code></td><td>熔断保护</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>code-ownership-map</code></td><td>代码归属地图</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>color-contrast-check</code></td><td>色彩对比度检查</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>commit-message-convention</code></td><td>提交信息规范</td><td>48h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>compatibility-matrix</code></td><td>兼容性矩阵</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>component-state-colocation</code></td><td>组件状态就近管理</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>concurrency-test</code></td><td>并发测试</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>constraint-inventory</code></td><td>约束清单盘点</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>contract-negotiation-notes</code></td><td>接口契约协商记录</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>contract-test-for-api</code></td><td>接口契约测试</td><td>72h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>cost-tracking</code></td><td>成本跟踪</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>coverage-target-review</code></td><td>覆盖率目标评审</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>cross-team-interface-agreement</code></td><td>跨团队接口约定</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>data-classification</code></td><td>数据分级分类</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>data-integrity-checks</code></td><td>数据完整性检查</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>data-retention-policy</code></td><td>数据保留与删除策略</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>database-backup-drill</code></td><td>备份演练</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>date-relative-display</code></td><td>相对时间显示</td><td>36h</td><td>1</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>db-migration-reversibility</code></td><td>迁移可回滚</td><td>72h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>defect-reproduction-minimization</code></td><td>缺陷最小化复现</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>defect-triage-severity</code></td><td>缺陷分级与派单</td><td>48h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>definition-of-done</code></td><td>完成定义</td><td>72h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>definition-of-ready</code></td><td>就绪定义</td><td>72h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>dependency-graph-sketch</code></td><td>需求依赖草图</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>dependency-license-review</code></td><td>依赖与许可证审查</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>dependency-timeout</code></td><td>外部依赖超时</td><td>48h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>dependency-update-cadence</code></td><td>依赖更新节奏</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>destructive-confirmation</code></td><td>破坏性操作确认</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>disabled-state-explanation</code></td><td>禁用原因提示</td><td>36h</td><td>1</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>documentation-evidence-chain</code></td><td>文档与证据链一致性</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>documentation-plan</code></td><td>文档计划</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>documentation-review</code></td><td>文档评审</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>empty-cart-guidance</code></td><td>空购物车引导</td><td>36h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>empty-database-bootstrap</code></td><td>空库启动测试</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>empty-state-design</code></td><td>空状态与首屏引导</td><td>36h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>environment-inventory</code></td><td>环境清单</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>equivalence-partitioning</code></td><td>等价类划分</td><td>36h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>error-boundary</code></td><td>错误边界兜底</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>error-message-assertion</code></td><td>错误文案断言</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>error-response-schema</code></td><td>统一错误响应结构</td><td>48h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>error-taxonomy-and-status</code></td><td>错误分类与 HTTP 状态码</td><td>36h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>estimation-calibration</code></td><td>估算校准</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>exploratory-testing-timebox</code></td><td>探索式测试时限</td><td>36h</td><td>1</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>failure-mode-catalog</code></td><td>失败模式目录</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>feature-flag-lifecycle</code></td><td>特性开关生命周期</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>feedback-loop-plan</code></td><td>反馈回路设计</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>file-preview-before-upload</code></td><td>上传前预览</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>file-upload-validation</code></td><td>上传校验</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>final-submission-checklist</code></td><td>最终提交清单</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>flaky-test-quarantine</code></td><td>不稳定测试隔离</td><td>36h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>focus-visible-styling</code></td><td>焦点可见样式</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>font-loading-fallback</code></td><td>字体加载回退</td><td>36h</td><td>1</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>form-autosave-draft</code></td><td>表单草稿自动保存</td><td>48h</td><td>1</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>form-field-affordance</code></td><td>表单字段可辨识</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>form-validation-accessibility</code></td><td>表单校验与可访问性</td><td>48h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>frontend-state-boundaries</code></td><td>前端状态分层</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>gateway-timeout-test</code></td><td>网关超时测试</td><td>48h</td><td>1</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>glossary-alignment</code></td><td>术语表对齐</td><td>72h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>graceful-shutdown</code></td><td>优雅停机</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>handoff-checklist</code></td><td>交接检查清单</td><td>72h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>health-and-readiness</code></td><td>健康与就绪探针</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>idempotency-key-store</code></td><td>幂等键存储</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>idempotency-test</code></td><td>幂等性测试</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>idempotent-write-endpoints</code></td><td>幂等写接口设计</td><td>72h</td><td>4</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>image-alt-policy</code></td><td>图片替代文本</td><td>36h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>incident-response-runbook</code></td><td>故障响应手册</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>index-review-checklist</code></td><td>索引评审清单</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>input-size-limits</code></td><td>输入大小上限</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>input-validation-at-edge</code></td><td>边界输入校验</td><td>48h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>issue-triage-sla</code></td><td>问题分诊时限</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>iteration-retrospective</code></td><td>迭代回顾模板</td><td>48h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>keyboard-shortcut-map</code></td><td>快捷键说明</td><td>36h</td><td>1</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>license-header-standard</code></td><td>许可证头规范</td><td>48h</td><td>1</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>loading-skeleton</code></td><td>加载骨架屏</td><td>36h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>long-text-clamp</code></td><td>长文本截断</td><td>36h</td><td>1</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>milestone-checkpoints</code></td><td>里程碑检查点</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>modal-focus-trap</code></td><td>模态框焦点管理</td><td>48h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>module-boundary-decomposition</code></td><td>模块边界与文件范围切分</td><td>48h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>money-integer-units</code></td><td>金额整数存储</td><td>72h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>mutation-operator-list</code></td><td>突变算子清单</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>mutation-thinking-checklist</code></td><td>突变思维检查清单</td><td>48h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>mvp-slice-definition</code></td><td>最小可验证切片定义</td><td>48h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>n-plus-one-query-guard</code></td><td>N+1 查询防护</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>negative-auth-matrix</code></td><td>鉴权反向矩阵</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>negative-test-matrix</code></td><td>反向用例矩阵</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>network-fault-injection</code></td><td>网络故障注入</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>non-goal-documentation</code></td><td>非目标记录</td><td>36h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>number-input-mobile</code></td><td>数字输入键盘</td><td>36h</td><td>1</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>offline-behavior</code></td><td>离线行为</td><td>48h</td><td>1</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>offline-ci-constraints</code></td><td>离线 CI 约束</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>onboarding-path-design</code></td><td>首次使用路径设计</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>optimistic-cart-merge</code></td><td>购物车乐观合并</td><td>48h</td><td>1</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>optimistic-locking</code></td><td>乐观锁版本号</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>optimistic-ui-rollback</code></td><td>乐观更新与回滚</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>pagination-and-filter-contracts</code></td><td>分页与筛选契约</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>pagination-cursor-vs-offset</code></td><td>分页游标与偏移</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>pagination-edge-cases</code></td><td>分页边界用例</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>pagination-load-more</code></td><td>加载更多模式</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>password-visibility-toggle</code></td><td>密码可见切换</td><td>36h</td><td>1</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>performance-budget-check</code></td><td>性能预算检查</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>permission-matrix-definition</code></td><td>权限矩阵定义</td><td>72h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>pii-minimization</code></td><td>个人信息最小化</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>post-fix-verification</code></td><td>修复后复验</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>price-formatting-locale</code></td><td>价格格式化</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>print-and-export-view</code></td><td>打印与导出视图</td><td>36h</td><td>1</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>priority-moscow</code></td><td>优先级 MoSCoW 划分</td><td>36h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>pull-request-review-checklist</code></td><td>评审清单</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>quality-attribute-scenarios</code></td><td>质量属性场景</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>query-param-sync</code></td><td>筛选同步地址栏</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>rate-limiting</code></td><td>限流策略</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>read-replica-consistency</code></td><td>读写分离一致性</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>regression-test-selection</code></td><td>回归测试选择</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>release-artifact-manifest</code></td><td>发布产物清单</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>release-note-template</code></td><td>发布说明模板</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>release-regression-matrix</code></td><td>发布回归矩阵</td><td>48h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>release-train-planning</code></td><td>发布列车规划</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>reproducible-verification</code></td><td>可复跑验证</td><td>72h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>request-id-propagation</code></td><td>请求标识透传</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>requirement-clarification-questions</code></td><td>需求澄清问题清单</td><td>48h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>responsive-breakpoint-contract</code></td><td>响应式断点约定</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>responsive-layout-breakpoints</code></td><td>响应式断点与触控目标</td><td>36h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>responsive-visual-check</code></td><td>响应式视觉检查</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>rest-resource-naming</code></td><td>REST 资源命名规范</td><td>48h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>restart-persistence-test</code></td><td>重启持久化测试</td><td>72h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>retry-with-backoff</code></td><td>退避重试</td><td>48h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>risk-first-planning</code></td><td>风险优先的规划排序</td><td>48h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>risk-register-maintenance</code></td><td>风险登记册</td><td>72h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>rollback-and-recovery-plan</code></td><td>回滚与恢复预案</td><td>72h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>rollback-test</code></td><td>回滚演练测试</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>rollout-strategy</code></td><td>灰度与回滚策略</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>scenario-prioritization</code></td><td>场景优先级排序</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>scope-boundary-statement</code></td><td>范围边界声明</td><td>48h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>scope-change-impact-map</code></td><td>需求变更影响面清单</td><td>36h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>search-debounce</code></td><td>搜索防抖</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>search-ranking-stability</code></td><td>搜索结果稳定性</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>secret-handling-checklist</code></td><td>密钥处理检查清单</td><td>72h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>secret-rotation</code></td><td>密钥轮换</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>secret-storage-standard</code></td><td>密钥存放标准</td><td>72h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>signature-constant-time</code></td><td>签名常量时间比较</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>skeleton-vs-spinner</code></td><td>骨架与转圈选择</td><td>36h</td><td>1</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>snapshot-review-policy</code></td><td>快照评审规范</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>soft-delete-policy</code></td><td>软删除策略</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>sql-injection-defense</code></td><td>SQL 注入防护</td><td>72h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>sqlite-transaction-boundaries</code></td><td>SQLite 事务边界与 WAL</td><td>72h</td><td>4</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>staging-parity-check</code></td><td>预发环境一致性</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>stakeholder-map</code></td><td>干系人与角色地图</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>status-badge-consistency</code></td><td>状态徽标一致性</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>structured-logging</code></td><td>结构化日志</td><td>48h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>success-metrics-definition</code></td><td>成功指标定义</td><td>72h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>table-overflow-strategy</code></td><td>表格窄屏策略</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>team-onboarding-guide</code></td><td>新人上手手册</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>test-data-builder</code></td><td>测试数据构造器</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>test-isolation-check</code></td><td>测试隔离检查</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>test-ownership-rules</code></td><td>测试归属规则</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>test-pyramid-for-delivery</code></td><td>交付测试金字塔</td><td>72h</td><td>4</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>test-report-evidence-archive</code></td><td>测试证据归档</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>test-timing-budget</code></td><td>测试时间预算</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>third-party-notice</code></td><td>第三方声明</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>timezone-utc-storage</code></td><td>时区统一存储</td><td>48h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>toast-and-inline-feedback</code></td><td>提示位置选择</td><td>36h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>tool-version-pinning</code></td><td>工具版本固定</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>touch-target-size</code></td><td>触控目标尺寸</td><td>36h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>traceability-matrix</code></td><td>追踪矩阵维护</td><td>72h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>transaction-isolation-choice</code></td><td>事务隔离级别选择</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>unique-constraint-idempotency</code></td><td>唯一约束幂等</td><td>72h</td><td>3</td><td>技能卡</td></tr>
+    <tr><td>测试</td><td><code>upload-edge-cases</code></td><td>上传边界用例</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>user-journey-mapping</code></td><td>用户旅程梳理</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>前端</td><td><code>visible-focus-and-keyboard</code></td><td>键盘可达与可见焦点</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>vulnerability-disclosure</code></td><td>漏洞披露流程</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>规划</td><td><code>wave-planning-dependencies</code></td><td>波次规划与依赖汇聚</td><td>48h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>后端</td><td><code>webhook-signature</code></td><td>Webhook 签名校验</td><td>72h</td><td>2</td><td>技能卡</td></tr>
+    <tr><td>治理</td><td><code>worktree-boundary-discipline</code></td><td>工作树边界纪律</td><td>72h</td><td>4</td><td>技能卡</td></tr>
+  </table>
+
+  <h2>多供应商 API 预设（36 个）</h2>
+  <p class="muted">按协议：<code>openai-compatible</code> 33 · <code>anthropic-messages</code> 1 · <code>gemini</code> 1 · <code>ollama</code> 1。默认通道 <code>opencode-go</code> 的默认模型为 <code>deepseek-v4.1-flash</code>；本地预设（Ollama / vLLM / LM Studio）Base URL 指向 <code>127.0.0.1</code>。</p>
+  <table>
+    <tr><th>id</th><th>名称</th><th>协议</th><th>区域</th><th>默认模型</th><th>密钥环境变量</th></tr>
+    <tr><td><code>opencode-go</code></td><td>OpenCode Go（订阅直连）</td><td><code>openai-compatible</code></td><td>国际</td><td><code>deepseek-v4.1-flash</code></td><td><code>OPENCODE_GO_API_KEY</code></td></tr>
+    <tr><td><code>deepseek</code></td><td>DeepSeek 官方</td><td><code>openai-compatible</code></td><td>国内</td><td><code>deepseek-v4.1-flash</code></td><td><code>DEEPSEEK_API_KEY</code></td></tr>
+    <tr><td><code>openai</code></td><td>OpenAI</td><td><code>openai-compatible</code></td><td>国际</td><td><code>gpt-5</code></td><td><code>OPENAI_API_KEY</code></td></tr>
+    <tr><td><code>anthropic</code></td><td>Anthropic Claude</td><td><code>anthropic-messages</code></td><td>国际</td><td><code>claude-sonnet-4-5</code></td><td><code>ANTHROPIC_API_KEY</code></td></tr>
+    <tr><td><code>gemini</code></td><td>Google Gemini</td><td><code>gemini</code></td><td>国际</td><td><code>gemini-2.5-pro</code></td><td><code>GEMINI_API_KEY</code> <code>GOOGLE_API_KEY</code></td></tr>
+    <tr><td><code>azure-openai</code></td><td>Azure OpenAI</td><td><code>openai-compatible</code></td><td>国际</td><td><code>gpt-5</code></td><td><code>AZURE_OPENAI_API_KEY</code> <code>AZURE_OPENAI_ENDPOINT</code></td></tr>
+    <tr><td><code>openrouter</code></td><td>OpenRouter 聚合网关</td><td><code>openai-compatible</code></td><td>国际</td><td><code>openai/gpt-5</code></td><td><code>OPENROUTER_API_KEY</code></td></tr>
+    <tr><td><code>groq</code></td><td>Groq 高速推理</td><td><code>openai-compatible</code></td><td>国际</td><td><code>llama-3.3-70b-versatile</code></td><td><code>GROQ_API_KEY</code></td></tr>
+    <tr><td><code>mistral</code></td><td>Mistral AI</td><td><code>openai-compatible</code></td><td>国际</td><td><code>mistral-large-latest</code></td><td><code>MISTRAL_API_KEY</code></td></tr>
+    <tr><td><code>xai</code></td><td>xAI Grok</td><td><code>openai-compatible</code></td><td>国际</td><td><code>grok-4</code></td><td><code>XAI_API_KEY</code></td></tr>
+    <tr><td><code>together</code></td><td>Together AI</td><td><code>openai-compatible</code></td><td>国际</td><td><code>deepseek-ai/DeepSeek-V3</code></td><td><code>TOGETHER_API_KEY</code></td></tr>
+    <tr><td><code>fireworks</code></td><td>Fireworks AI</td><td><code>openai-compatible</code></td><td>国际</td><td><code>accounts/fireworks/models/deepseek-v3</code></td><td><code>FIREWORKS_API_KEY</code></td></tr>
+    <tr><td><code>perplexity</code></td><td>Perplexity</td><td><code>openai-compatible</code></td><td>国际</td><td><code>sonar-pro</code></td><td><code>PERPLEXITY_API_KEY</code></td></tr>
+    <tr><td><code>cohere</code></td><td>Cohere</td><td><code>openai-compatible</code></td><td>国际</td><td><code>command-a-03-2025</code></td><td><code>COHERE_API_KEY</code></td></tr>
+    <tr><td><code>cerebras</code></td><td>Cerebras</td><td><code>openai-compatible</code></td><td>国际</td><td><code>gpt-oss-120b</code></td><td><code>CEREBRAS_API_KEY</code></td></tr>
+    <tr><td><code>deepinfra</code></td><td>DeepInfra</td><td><code>openai-compatible</code></td><td>国际</td><td><code>deepseek-ai/DeepSeek-V3</code></td><td><code>DEEPINFRA_API_KEY</code></td></tr>
+    <tr><td><code>github-models</code></td><td>GitHub Models</td><td><code>openai-compatible</code></td><td>国际</td><td><code>openai/gpt-4.1</code></td><td><code>GITHUB_TOKEN</code></td></tr>
+    <tr><td><code>moonshot</code></td><td>Moonshot Kimi</td><td><code>openai-compatible</code></td><td>国内</td><td><code>kimi-k2-0905-preview</code></td><td><code>MOONSHOT_API_KEY</code> <code>KIMI_API_KEY</code></td></tr>
+    <tr><td><code>zhipu</code></td><td>智谱 GLM</td><td><code>openai-compatible</code></td><td>国内</td><td><code>glm-4.6</code></td><td><code>ZHIPU_API_KEY</code></td></tr>
+    <tr><td><code>dashscope</code></td><td>阿里云百炼 Qwen</td><td><code>openai-compatible</code></td><td>国内</td><td><code>qwen3-coder-plus</code></td><td><code>DASHSCOPE_API_KEY</code></td></tr>
+    <tr><td><code>siliconflow</code></td><td>硅基流动 SiliconFlow</td><td><code>openai-compatible</code></td><td>国内</td><td><code>deepseek-ai/DeepSeek-V3</code></td><td><code>SILICONFLOW_API_KEY</code></td></tr>
+    <tr><td><code>ark</code></td><td>火山方舟 Ark</td><td><code>openai-compatible</code></td><td>国内</td><td><code>doubao-seed-1.6</code></td><td><code>ARK_API_KEY</code></td></tr>
+    <tr><td><code>qianfan</code></td><td>百度千帆</td><td><code>openai-compatible</code></td><td>国内</td><td><code>ernie-4.5-turbo-128k</code></td><td><code>QIANFAN_API_KEY</code></td></tr>
+    <tr><td><code>hunyuan</code></td><td>腾讯混元</td><td><code>openai-compatible</code></td><td>国内</td><td><code>hunyuan-turbos-latest</code></td><td><code>HUNYUAN_API_KEY</code></td></tr>
+    <tr><td><code>minimax</code></td><td>MiniMax</td><td><code>openai-compatible</code></td><td>国内</td><td><code>MiniMax-M2</code></td><td><code>MINIMAX_API_KEY</code></td></tr>
+    <tr><td><code>stepfun</code></td><td>阶跃星辰 StepFun</td><td><code>openai-compatible</code></td><td>国内</td><td><code>step-3</code></td><td><code>STEPFUN_API_KEY</code></td></tr>
+    <tr><td><code>ollama</code></td><td>Ollama 本地推理</td><td><code>ollama</code></td><td>本地</td><td><code>qwen3:32b</code></td><td><code>OLLAMA_API_KEY</code></td></tr>
+    <tr><td><code>vllm</code></td><td>vLLM 自托管</td><td><code>openai-compatible</code></td><td>本地</td><td><code>local-model</code></td><td><code>VLLM_API_KEY</code></td></tr>
+    <tr><td><code>lmstudio</code></td><td>LM Studio 本地服务</td><td><code>openai-compatible</code></td><td>本地</td><td><code>local-model</code></td><td><code>LMSTUDIO_API_KEY</code></td></tr>
+    <tr><td><code>nvidia-nim</code></td><td>NVIDIA NIM</td><td><code>openai-compatible</code></td><td>国际</td><td><code>meta/llama-3.3-70b-instruct</code></td><td><code>NVIDIA_API_KEY</code></td></tr>
+    <tr><td><code>huggingface</code></td><td>Hugging Face Inference Providers</td><td><code>openai-compatible</code></td><td>国际</td><td><code>meta-llama/Llama-3.3-70B-Instruct</code></td><td><code>HF_TOKEN</code></td></tr>
+    <tr><td><code>cloudflare-workers-ai</code></td><td>Cloudflare Workers AI</td><td><code>openai-compatible</code></td><td>国际</td><td><code>@cf/meta/llama-3.3-70b-instruct-fp8-fast</code></td><td><code>CLOUDFLARE_API_TOKEN</code> <code>CLOUDFLARE_ACCOUNT_ID</code></td></tr>
+    <tr><td><code>sambanova</code></td><td>SambaNova Cloud</td><td><code>openai-compatible</code></td><td>国际</td><td><code>Meta-Llama-3.3-70B-Instruct</code></td><td><code>SAMBANOVA_API_KEY</code></td></tr>
+    <tr><td><code>nebius</code></td><td>Nebius AI Studio</td><td><code>openai-compatible</code></td><td>国际</td><td><code>deepseek-ai/DeepSeek-V3</code></td><td><code>NEBIUS_API_KEY</code></td></tr>
+    <tr><td><code>spark</code></td><td>讯飞星火 Spark</td><td><code>openai-compatible</code></td><td>国内</td><td><code>4.0Ultra</code></td><td><code>SPARK_API_KEY</code></td></tr>
+    <tr><td><code>baichuan</code></td><td>百川智能 Baichuan</td><td><code>openai-compatible</code></td><td>国内</td><td><code>Baichuan4-Turbo</code></td><td><code>BAICHUAN_API_KEY</code></td></tr>
+  </table>
+
+  <h2>HTTP API 与工作台</h2>
+  <table>
+    <tr><th>入口</th><th>说明</th></tr>
+    <tr><td><code>GET /api/extensions</code></td><td>插件列表：清单字段 + <code>enabled</code> / <code>path</code> / <code>updatedAt</code>、<code>issues</code>、<code>summary{ total, enabled, categories }</code></td></tr>
+    <tr><td><code>POST /api/extensions/:id/toggle</code></td><td>体 <code>{ enabled }</code>，写入 <code>extension_states</code>；未知 id → 404</td></tr>
+    <tr><td><code>POST /api/extensions/run</code></td><td>体 <code>{ dir?, ids? }</code>，缺省运行已启用插件；写一条审计台账；目录不存在或未知 id → 404</td></tr>
+    <tr><td><code>GET /api/api-presets</code></td><td>预设目录 + 汇总（协议计数 / 本地数 / 模型数）</td></tr>
+    <tr><td><code>GET /api/skills</code> · <code>POST /api/skills</code></td><td>技能库读取与新增/更新（内置 4 + 技能卡 200 条）</td></tr>
+    <tr><td>工作台「扩展中心」</td><td>插件分类筛选与启用开关、运行审计（目录 / 汇总 / 逐插件发现）、API 预设搜索与协议筛选、技能库与 MCP 服务池</td></tr>
+  </table>
+
+  <h2>回归门禁</h2>
+  <table>
+    <tr><th>门禁</th><th>覆盖</th></tr>
+    <tr><td><code>verify/extension-registry.verify.ts</code></td><td>清单校验（9 类非法拒绝）· 目录发现与 issues · finding 归一化与异常隔离 · 89 个内置插件 / 5 分类 · 缺陷夹具 89/89 命中（94 条：阻断 1 / 严重 40 / 轻微 53）· 干净夹具 0 发现 · SQLite 状态持久化 · HTTP 端到端</td></tr>
+    <tr><td><code>verify/api-presets.verify.ts</code></td><td>36 预设字段约束 · 4 协议覆盖 · 远端 HTTPS / 本地回环 · 默认模型在候选列表 · 查询 / 搜索 / payload 一致</td></tr>
+    <tr><td><code>verify/skill-library.verify.ts</code></td><td>技能卡解析（7 类非法拒绝）· 目录发现 · 仓库 200 张卡 / 5 分类 · SQLite 幂等写入（4+200=204）· HTTP /api/skills</td></tr>
+    <tr><td><code>verify/bpq-cli.verify.ts</code></td><td>14 组用例：扩展/预设/技能命令与退出码</td></tr>
+  </table>
+  <p class="muted">深入阅读：<code>docs/extensions.md</code> · <code>docs/api-presets.md</code> · <code>docs/skills.md</code> · <code>docs/bpq-cli.md</code>。</p>
+</main>
+
+<footer><div class="wrap"><span>编排器 · 扩展中心（插件 / 技能 / API 预设）</span><span><a href="cli.html">← bpq CLI</a> · <a href="acceptance.html">实跑验收 →</a></span></div></footer>
+</body>
+</html>

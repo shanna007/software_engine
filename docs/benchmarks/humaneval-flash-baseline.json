@@ -1,0 +1,242 @@
+{
+  "meta": {
+    "model": "deepseek-flash",
+    "dataset": "D:\\test\\orchestrator\\bpq-feat-reference-alignment-472cd7a\\workflow-orchestrator\\scripts\\benchmarks\\HumanEval.jsonl.gz",
+    "startedAt": "2026-12-15T05:06:50.687Z",
+    "durationMs": 12733
+  },
+  "options": {
+    "dataset": "D:\\test\\orchestrator\\bpq-feat-reference-alignment-472cd7a\\workflow-orchestrator\\scripts\\benchmarks\\HumanEval.jsonl.gz",
+    "limit": 20,
+    "offset": 0,
+    "step": 8,
+    "model": "deepseek-flash",
+    "python": "D:\\ProgramData\\miniconda3\\python.exe",
+    "maxTokens": 4096,
+    "outDir": "D:\\test\\orchestrator\\bpq-feat-reference-alignment-472cd7a\\workflow-orchestrator\\work\\benchmarks",
+    "pipeline": null
+  },
+  "results": [
+    {
+      "taskId": "HumanEval/0",
+      "entryPoint": "has_close_elements",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 761,
+      "inputTokens": 184,
+      "outputTokens": 165,
+      "costUsd": 0.000253,
+      "error": ""
+    },
+    {
+      "taskId": "HumanEval/8",
+      "entryPoint": "sum_product",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 579,
+      "inputTokens": 165,
+      "outputTokens": 144,
+      "costUsd": 0.000222,
+      "error": ""
+    },
+    {
+      "taskId": "HumanEval/16",
+      "entryPoint": "count_distinct_characters",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 608,
+      "inputTokens": 130,
+      "outputTokens": 73,
+      "costUsd": 0.000127,
+      "error": ""
+    },
+    {
+      "taskId": "HumanEval/24",
+      "entryPoint": "largest_divisor",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 560,
+      "inputTokens": 107,
+      "outputTokens": 96,
+      "costUsd": 0.000147,
+      "error": ""
+    },
+    {
+      "taskId": "HumanEval/32",
+      "entryPoint": "find_zero",
+      "passed": false,
+      "exitCode": 1,
+      "durationMs": 1532,
+      "inputTokens": 318,
+      "outputTokens": 408,
+      "costUsd": 0.000585,
+      "error": "Traceback (most recent call last):\r\n  File \"C:\\Users\\ROG\\AppData\\Local\\Temp\\bpq-humaneval-baseline-LNzm0B\\check.py\", line 42, in <module>\r\n    check(candidate)\r\n    ~~~~~^^^^^^^^^^^\r\n  File \"C:\\Users\\ROG\\AppData\\Local\\Temp\\bpq-humaneval-baseline-LNzm0B\\check.py\", line 37, in check\r\n    assert math.fabs(poly(coeffs, solution)) < 1e-4\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nAssertionError"
+    },
+    {
+      "taskId": "HumanEval/40",
+      "entryPoint": "triples_sum_to_zero",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 842,
+      "inputTokens": 224,
+      "outputTokens": 239,
+      "costUsd": 0.000354,
+      "error": ""
+    },
+    {
+      "taskId": "HumanEval/48",
+      "entryPoint": "is_palindrome",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 467,
+      "inputTokens": 134,
+      "outputTokens": 79,
+      "costUsd": 0.000135,
+      "error": ""
+    },
+    {
+      "taskId": "HumanEval/56",
+      "entryPoint": "correct_bracketing",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 495,
+      "inputTokens": 152,
+      "outputTokens": 65,
+      "costUsd": 0.000124,
+      "error": ""
+    },
+    {
+      "taskId": "HumanEval/64",
+      "entryPoint": "vowels_count",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 735,
+      "inputTokens": 179,
+      "outputTokens": 191,
+      "costUsd": 0.000283,
+      "error": ""
+    },
+    {
+      "taskId": "HumanEval/72",
+      "entryPoint": "will_it_fly",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 543,
+      "inputTokens": 285,
+      "outputTokens": 28,
+      "costUsd": 0.000119,
+      "error": ""
+    },
+    {
+      "taskId": "HumanEval/80",
+      "entryPoint": "is_happy",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 493,
+      "inputTokens": 178,
+      "outputTokens": 62,
+      "costUsd": 0.000128,
+      "error": ""
+    },
+    {
+      "taskId": "HumanEval/88",
+      "entryPoint": "sort_array",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 552,
+      "inputTokens": 258,
+      "outputTokens": 44,
+      "costUsd": 0.00013,
+      "error": ""
+    },
+    {
+      "taskId": "HumanEval/96",
+      "entryPoint": "count_up_to",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 634,
+      "inputTokens": 201,
+      "outputTokens": 106,
+      "costUsd": 0.000188,
+      "error": ""
+    },
+    {
+      "taskId": "HumanEval/104",
+      "entryPoint": "unique_digits",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 646,
+      "inputTokens": 162,
+      "outputTokens": 129,
+      "costUsd": 0.000203,
+      "error": ""
+    },
+    {
+      "taskId": "HumanEval/112",
+      "entryPoint": "reverse_delete",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 402,
+      "inputTokens": 219,
+      "outputTokens": 38,
+      "costUsd": 0.000111,
+      "error": ""
+    },
+    {
+      "taskId": "HumanEval/120",
+      "entryPoint": "maximum",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 399,
+      "inputTokens": 268,
+      "outputTokens": 21,
+      "costUsd": 0.000106,
+      "error": ""
+    },
+    {
+      "taskId": "HumanEval/128",
+      "entryPoint": "prod_signs",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 543,
+      "inputTokens": 177,
+      "outputTokens": 96,
+      "costUsd": 0.000168,
+      "error": ""
+    },
+    {
+      "taskId": "HumanEval/136",
+      "entryPoint": "largest_smallest_integers",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 1116,
+      "inputTokens": 206,
+      "outputTokens": 76,
+      "costUsd": 0.000153,
+      "error": ""
+    },
+    {
+      "taskId": "HumanEval/144",
+      "entryPoint": "simplify",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 464,
+      "inputTokens": 211,
+      "outputTokens": 31,
+      "costUsd": 0.000101,
+      "error": ""
+    },
+    {
+      "taskId": "HumanEval/152",
+      "entryPoint": "compare",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 360,
+      "inputTokens": 284,
+      "outputTokens": 24,
+      "costUsd": 0.000114,
+      "error": ""
+    }
+  ],
+  "pipelineSummary": null
+}

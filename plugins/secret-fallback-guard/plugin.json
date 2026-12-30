@@ -1,0 +1,16 @@
+{
+  "id": "secret-fallback-guard",
+  "name": "敏感配置默认值兜底检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "扫描 KEY / TOKEN / SECRET / PASSWORD 环境变量使用 || 或 ?? 回退到硬编码字面量的写法。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "安全",
+    "配置"
+  ],
+  "rules": [
+    "secret-fallback"
+  ]
+}

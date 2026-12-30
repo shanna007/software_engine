@@ -1,0 +1,37 @@
+# P2.T14 FR-16 systemd unit for the campus second-hand marketplace.
+# Install on the host (do NOT commit secrets):
+#   sudo cp src/ops/deploy/campus-market.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now campus-market
+# Put SESSION_SECRET / PII_ENCRYPTION_KEY / CAMPUS_SSO_SECRET /
+# PAYMENT_CALLBACK_SECRET into /etc/campus-marketplace.env (chmod 600) and
+# reference it with EnvironmentFile= below; never store them in this repo.
+[Unit]
+Description=Campus Second-hand Marketplace (Node.js 24 + node:sqlite)
+Documentation=file:///opt/campus-marketplace/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=campus-market
+Group=campus-market
+WorkingDirectory=/opt/campus-marketplace
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+Environment=DB_PATH=/var/lib/campus-marketplace/app.db
+Environment=UPLOAD_DIR=/var/lib/campus-marketplace/uploads
+# EnvironmentFile=/etc/campus-marketplace.env
+ExecStart=/usr/bin/node src/web/server.mjs
+# FR-16: restart with no manual intervention after any abnormal exit.
+Restart=always
+RestartSec=2
+KillSignal=SIGTERM
+TimeoutStopSec=15
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/var/lib/campus-marketplace
+
+[Install]
+WantedBy=multi-user.target

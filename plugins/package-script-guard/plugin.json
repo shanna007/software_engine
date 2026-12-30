@@ -1,0 +1,17 @@
+{
+  "id": "package-script-guard",
+  "name": "package.json 脚本检查",
+  "version": "1.0.0",
+  "category": "workflow",
+  "description": "校验 package.json 是否为合法 JSON，以及是否声明 test 与 start/dev/serve 入口脚本。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "交付",
+    "脚本"
+  ],
+  "rules": [
+    "package-json-valid",
+    "package-scripts"
+  ]
+}

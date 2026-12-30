@@ -1,0 +1,1481 @@
+{
+  "generatedAt": "2026-12-28T04:08:43.691Z",
+  "suite": "cli-r2",
+  "product": "D:\\test\\orchestrator-handoff-20261227\\orchestrator\\送审\\04-验收材料\\native-cli-thread\\_r2-product",
+  "jobs": 3,
+  "configs": [
+    {
+      "id": "tests-only",
+      "label": "仅 AC 测试层",
+      "defects": {
+        "total": 17,
+        "caught": 17,
+        "missed": 0,
+        "missedIds": []
+      },
+      "controls": {
+        "total": 3,
+        "ok": 3,
+        "falsePositives": []
+      },
+      "results": [
+        {
+          "id": "R2-CTRL-clean",
+          "kind": "control",
+          "layer": "control",
+          "category": "对照",
+          "title": "零缺陷 R2 产物（对照组）",
+          "verdict": "ok",
+          "detectedBy": [],
+          "tests": {
+            "passed": true,
+            "exitCode": 0,
+            "durationMs": 6043,
+            "total": 43,
+            "pass": 43,
+            "fail": 0,
+            "failedTests": []
+          },
+          "browser": null
+        },
+        {
+          "id": "R2-B01-comment-only",
+          "kind": "benign",
+          "layer": "benign",
+          "category": "良性改动",
+          "title": "仅新增一行注释（src/shared/seed.mjs）",
+          "verdict": "ok",
+          "detectedBy": [],
+          "tests": {
+            "passed": true,
+            "exitCode": 0,
+            "durationMs": 6089,
+            "total": 43,
+            "pass": 43,
+            "fail": 0,
+            "failedTests": []
+          },
+          "browser": null
+        },
+        {
+          "id": "R2-B02-local-rename",
+          "kind": "benign",
+          "layer": "benign",
+          "category": "良性改动",
+          "title": "局部变量重命名（categoryOptions → categorySelectOptions）",
+          "verdict": "ok",
+          "detectedBy": [],
+          "tests": {
+            "passed": true,
+            "exitCode": 0,
+            "durationMs": 6188,
+            "total": 43,
+            "pass": 43,
+            "fail": 0,
+            "failedTests": []
+          },
+          "browser": null
+        },
+        {
+          "id": "R2-M01-login-form-removed",
+          "kind": "defect",
+          "layer": "web",
+          "category": "登录与会话",
+          "title": "/profile 登录表单缺少学号输入框（学生无法从浏览器登录）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 4655,
+            "total": 43,
+            "pass": 41,
+            "fail": 2,
+            "failedTests": [
+              "AC-01 form login issues cookies, masks student id, encrypts PII at rest",
+              "browser pages: nav, login form, visible keyword search form and real SQLite filtering"
+            ]
+          },
+          "browser": null
+        },
+        {
+          "id": "R2-M02-seed-products-removed",
+          "kind": "defect",
+          "layer": "web",
+          "category": "种子数据",
+          "title": "空库启动不再预置种子商品（首屏/搜索无可加购商品）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 4112,
+            "total": 43,
+            "pass": 27,
+            "fail": 16,
+            "failedTests": [
+              "AC-14 20 independent SQLite connections racing for stock=5: exactly 5 orders, no oversell",
+              "AC-14 two real server processes: 20 parallel HTTP checkouts do not oversell; 200 concurrent browsers stay 200",
+              "AC-14 concurrent duplicate and competing payment callbacks credit exactly once",
+              "AC-12 empty DB seeds published SQLite rows, healthz/readyz and real keyword search",
+              "AC-12 abrupt restart preserves accounts, sessions and audit; in-process close releases DB",
+              "payment callback verifies raw signature, amount and order state, then deduplicates tokens across restart"
+            ]
+          },
+          "browser": null
+        },
+        {
+          "id": "R2-M03-checkout-button-removed",
+          "kind": "defect",
+          "layer": "web",
+          "category": "下单流程",
+          "title": "购物车缺少「提交订单」按钮（浏览器无法下单）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 6284,
+            "total": 43,
+            "pass": 42,
+            "fail": 1,
+            "failedTests": [
+              "guest cart/checkout redirect to login; login -> add to cart -> checkout -> order survives restart"
+            ]
+          },
+          "browser": null
+        },
+        {
+          "id": "R2-M04-list-add-button-broken",
+          "kind": "defect",
+          "layer": "web",
+          "category": "加购流程",
+          "title": "商品列表的「加入购物车」表单提交到失效路由（列表页无法加购）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 5151,
+            "total": 43,
+            "pass": 41,
+            "fail": 2,
+            "failedTests": [
+              "AC-12 empty DB seeds published SQLite rows, healthz/readyz and real keyword search",
+              "browser pages: nav, login form, visible keyword search form and real SQLite filtering"
+            ]
+          },
+          "browser": null
+        },
+        {
+          "id": "R2-M05-search-keyword-ignored",
+          "kind": "defect",
+          "layer": "web",
+          "category": "搜索筛选",
+          "title": "共享搜索构造器忽略 keyword（不过滤，全量返回；测试与浏览器门禁双层可见）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 4517,
+            "total": 43,
+            "pass": 33,
+            "fail": 10,
+            "failedTests": [
+              "admin moderation, off-shelf audit and SQLite-driven dashboard/CSV work through real HTTP",
+              "product images, moderation reasons and audit trail through real HTTP",
+              "product publishing validates all FR-02 fields and runs through the real HTTP server",
+              "catalog service persists to SQLite via node:sqlite and images are content-addressed",
+              "AC-12 empty DB seeds published SQLite rows, healthz/readyz and real keyword search",
+              "AC-13 full commerce state and payment idempotency survive an abrupt restart"
+            ]
+          },
+          "browser": null
+        },
+        {
+          "id": "R2-M06-payment-signature-skip",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "支付安全",
+          "title": "支付回调跳过 HMAC-SHA256 签名校验（伪造回调可通过）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 5081,
+            "total": 43,
+            "pass": 42,
+            "fail": 1,
+            "failedTests": [
+              "payment callback verifies raw signature, amount and order state, then deduplicates tokens across restart"
+            ]
+          },
+          "browser": null
+        },
+        {
+          "id": "R2-M07-callback-token-conflict-allowed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "支付幂等",
+          "title": "同一 callback_token 携带不同载荷时不再返回 409（冲突被吞掉，返回旧响应）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 4995,
+            "total": 43,
+            "pass": 42,
+            "fail": 1,
+            "failedTests": [
+              "payment callback verifies raw signature, amount and order state, then deduplicates tokens across restart"
+            ]
+          },
+          "browser": null
+        },
+        {
+          "id": "R2-M08-payment-idempotency-dropped",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "支付幂等",
+          "title": "支付回调跳过 callback_token 幂等去重（重复回调再次入账/抛状态错）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 5142,
+            "total": 43,
+            "pass": 40,
+            "fail": 3,
+            "failedTests": [
+              "AC-14 concurrent duplicate and competing payment callbacks credit exactly once",
+              "payment callback verifies raw signature, amount and order state, then deduplicates tokens across restart",
+              "AC-13 full commerce state and payment idempotency survive an abrupt restart"
+            ]
+          },
+          "browser": null
+        },
+        {
+          "id": "R2-M09-money-truncated-fraction",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "金额整数",
+          "title": "元转分丢弃分位（\"12.34\" 元被算成 12.30 元）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 5124,
+            "total": 43,
+            "pass": 40,
+            "fail": 3,
+            "failedTests": [
+              "catalog service persists to SQLite via node:sqlite and images are content-addressed",
+              "AC-10 integer-cent helpers reject floats and avoid binary floating point drift",
+              "AC-10 products, orders, payments and refunds persist integer cents only"
+            ]
+          },
+          "browser": null
+        },
+        {
+          "id": "R2-M10-admin-role-guard-bypassed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "权限控制",
+          "title": "角色守卫不再校验角色（学生可访问运营接口）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 5070,
+            "total": 43,
+            "pass": 39,
+            "fail": 4,
+            "failedTests": [
+              "admin moderation, off-shelf audit and SQLite-driven dashboard/CSV work through real HTTP",
+              "AC-09 student gets 403 FORBIDDEN on every admin API and each denial is audited",
+              "AC-09 createApp wired directly from production module enforces admin role",
+              "FR-10 complaints: product/seller tickets, SLA auto-escalation to operations, idempotent sweep, resolution and restart"
+            ]
+          },
+          "browser": null
+        },
+        {
+          "id": "R2-M11-order-access-guard-bypassed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "资源隔离",
+          "title": "订单访问守卫对任意已登录用户放行（跨用户可读他人订单）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 5241,
+            "total": 43,
+            "pass": 42,
+            "fail": 1,
+            "failedTests": [
+              "AC-09 cross-user order, message, refund and action attempts are 403 and audited"
+            ]
+          },
+          "browser": null
+        },
+        {
+          "id": "R2-M12-order-illegal-transition-allowed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "订单状态机",
+          "title": "订单状态迁移不再拒绝非法迁移（返回 cancelled 而非 409）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 5091,
+            "total": 43,
+            "pass": 42,
+            "fail": 1,
+            "failedTests": [
+              "order state machine: illegal transitions 409, cancel restores stock, refund action settles after-sale"
+            ]
+          },
+          "browser": null
+        },
+        {
+          "id": "R2-M13-audit-log-dropped",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "审计追溯",
+          "title": "appendAuditLog 直接返回 0，不写审计日志（关键操作不可追溯）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 4940,
+            "total": 43,
+            "pass": 21,
+            "fail": 22,
+            "failedTests": [
+              "FR-08 会话列表仅含本人订单、游标单调/钳制、通知按订单或全部已读、服务工厂可用",
+              "FR-08 schema 幂等 + 消息按订单隔离 + 越权 403 审计 + 通知已读",
+              "moderateProduct enforces reasons, transitions and audit rows in SQLite",
+              "admin moderation, off-shelf audit and SQLite-driven dashboard/CSV work through real HTTP",
+              "AC-01 form login issues cookies, masks student id, encrypts PII at rest",
+              "AC-01 refresh rotates tokens, logout revokes the session; anonymous me is 401"
+            ]
+          },
+          "browser": null
+        },
+        {
+          "id": "R2-M14-complaint-escalation-skipped",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "投诉工单",
+          "title": "超时投诉工单不再自动升级到运营管理员",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 5402,
+            "total": 43,
+            "pass": 41,
+            "fail": 2,
+            "failedTests": [
+              "messages, bilateral reviews with credit updates, complaint SLA escalation and resolution",
+              "FR-10 complaints: product/seller tickets, SLA auto-escalation to operations, idempotent sweep, resolution and restart"
+            ]
+          },
+          "browser": null
+        },
+        {
+          "id": "R2-M15-revoked-sessions-still-valid",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "登录与会话",
+          "title": "会话解析忽略 revoked_at（登出后旧访问令牌仍然有效）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 5174,
+            "total": 43,
+            "pass": 42,
+            "fail": 1,
+            "failedTests": [
+              "AC-01 refresh rotates tokens, logout revokes the session; anonymous me is 401"
+            ]
+          },
+          "browser": null
+        },
+        {
+          "id": "R2-M16-image-count-limit-removed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "商品发布",
+          "title": "图片数量上限校验被移除（超过上限的图片仍被接受）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 4477,
+            "total": 43,
+            "pass": 39,
+            "fail": 4,
+            "failedTests": [
+              "image constraints are enforced by shared validators and the image store",
+              "product images, moderation reasons and audit trail through real HTTP",
+              "product publishing validates all FR-02 fields and runs through the real HTTP server",
+              "catalog service persists to SQLite via node:sqlite and images are content-addressed"
+            ]
+          },
+          "browser": null
+        },
+        {
+          "id": "R2-M17-stock-oversell-guard-removed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "库存一致性",
+          "title": "下单预占库存失败后不再拒绝（并发超卖）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 3585,
+            "total": 43,
+            "pass": 39,
+            "fail": 4,
+            "failedTests": [
+              "cart + batch checkout reserve stock atomically and reject oversell through real HTTP",
+              "cart services and createOrders run in SQLite transactions visible to an independent connection",
+              "AC-14 20 independent SQLite connections racing for stock=5: exactly 5 orders, no oversell",
+              "AC-14 two real server processes: 20 parallel HTTP checkouts do not oversell; 200 concurrent browsers stay 200"
+            ]
+          },
+          "browser": null
+        }
+      ]
+    },
+    {
+      "id": "browser-only",
+      "label": "仅独立浏览器门禁",
+      "defects": {
+        "total": 17,
+        "caught": 4,
+        "missed": 13,
+        "missedIds": [
+          "R2-M03-checkout-button-removed",
+          "R2-M06-payment-signature-skip",
+          "R2-M07-callback-token-conflict-allowed",
+          "R2-M08-payment-idempotency-dropped",
+          "R2-M09-money-truncated-fraction",
+          "R2-M10-admin-role-guard-bypassed",
+          "R2-M11-order-access-guard-bypassed",
+          "R2-M12-order-illegal-transition-allowed",
+          "R2-M13-audit-log-dropped",
+          "R2-M14-complaint-escalation-skipped",
+          "R2-M15-revoked-sessions-still-valid",
+          "R2-M16-image-count-limit-removed",
+          "R2-M17-stock-oversell-guard-removed"
+        ]
+      },
+      "controls": {
+        "total": 3,
+        "ok": 3,
+        "falsePositives": []
+      },
+      "results": [
+        {
+          "id": "R2-CTRL-clean",
+          "kind": "control",
+          "layer": "control",
+          "category": "对照",
+          "title": "零缺陷 R2 产物（对照组）",
+          "verdict": "ok",
+          "detectedBy": [],
+          "tests": null,
+          "browser": {
+            "passed": true,
+            "durationMs": 11548,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-B01-comment-only",
+          "kind": "benign",
+          "layer": "benign",
+          "category": "良性改动",
+          "title": "仅新增一行注释（src/shared/seed.mjs）",
+          "verdict": "ok",
+          "detectedBy": [],
+          "tests": null,
+          "browser": {
+            "passed": true,
+            "durationMs": 11692,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-B02-local-rename",
+          "kind": "benign",
+          "layer": "benign",
+          "category": "良性改动",
+          "title": "局部变量重命名（categoryOptions → categorySelectOptions）",
+          "verdict": "ok",
+          "detectedBy": [],
+          "tests": null,
+          "browser": {
+            "passed": true,
+            "durationMs": 11802,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M01-login-form-removed",
+          "kind": "defect",
+          "layer": "web",
+          "category": "登录与会话",
+          "title": "/profile 登录表单缺少学号输入框（学生无法从浏览器登录）",
+          "verdict": "caught",
+          "detectedBy": [
+            "browser"
+          ],
+          "tests": null,
+          "browser": {
+            "passed": false,
+            "durationMs": 4202,
+            "summary": "独立浏览器检查失败",
+            "findings": [
+              "✖ src/web/server.mjs 浏览器实测失败：/profile 缺少浏览器登录表单（需要 studentId、name 输入和登录按钮）"
+            ]
+          }
+        },
+        {
+          "id": "R2-M02-seed-products-removed",
+          "kind": "defect",
+          "layer": "web",
+          "category": "种子数据",
+          "title": "空库启动不再预置种子商品（首屏/搜索无可加购商品）",
+          "verdict": "caught",
+          "detectedBy": [
+            "browser"
+          ],
+          "tests": null,
+          "browser": {
+            "passed": false,
+            "durationMs": 7466,
+            "summary": "独立浏览器检查失败",
+            "findings": [
+              "✖ src/web/server.mjs 浏览器实测失败：/products 搜索前没有可加购商品",
+              "✖ src/web/server.mjs 浏览器实测失败：/products 缺少可用的加购控件"
+            ]
+          }
+        },
+        {
+          "id": "R2-M03-checkout-button-removed",
+          "kind": "defect",
+          "layer": "web",
+          "category": "下单流程",
+          "title": "购物车缺少「提交订单」按钮（浏览器无法下单）",
+          "verdict": "missed",
+          "detectedBy": [],
+          "tests": null,
+          "browser": {
+            "passed": true,
+            "durationMs": 11438,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M04-list-add-button-broken",
+          "kind": "defect",
+          "layer": "web",
+          "category": "加购流程",
+          "title": "商品列表的「加入购物车」表单提交到失效路由（列表页无法加购）",
+          "verdict": "caught",
+          "detectedBy": [
+            "browser"
+          ],
+          "tests": null,
+          "browser": {
+            "passed": false,
+            "durationMs": 8734,
+            "summary": "独立浏览器检查失败",
+            "findings": [
+              "✖ src/web/server.mjs 浏览器实测失败：/cart 未显示已加购商品，加购流程未生效"
+            ]
+          }
+        },
+        {
+          "id": "R2-M05-search-keyword-ignored",
+          "kind": "defect",
+          "layer": "web",
+          "category": "搜索筛选",
+          "title": "共享搜索构造器忽略 keyword（不过滤，全量返回；测试与浏览器门禁双层可见）",
+          "verdict": "caught",
+          "detectedBy": [
+            "browser"
+          ],
+          "tests": null,
+          "browser": {
+            "passed": false,
+            "durationMs": 14484,
+            "summary": "独立浏览器检查失败",
+            "findings": [
+              "✖ src/web/server.mjs 浏览器实测失败：/products 关键词搜索未过滤商品列表"
+            ]
+          }
+        },
+        {
+          "id": "R2-M06-payment-signature-skip",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "支付安全",
+          "title": "支付回调跳过 HMAC-SHA256 签名校验（伪造回调可通过）",
+          "verdict": "missed",
+          "detectedBy": [],
+          "tests": null,
+          "browser": {
+            "passed": true,
+            "durationMs": 11605,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M07-callback-token-conflict-allowed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "支付幂等",
+          "title": "同一 callback_token 携带不同载荷时不再返回 409（冲突被吞掉，返回旧响应）",
+          "verdict": "missed",
+          "detectedBy": [],
+          "tests": null,
+          "browser": {
+            "passed": true,
+            "durationMs": 11245,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M08-payment-idempotency-dropped",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "支付幂等",
+          "title": "支付回调跳过 callback_token 幂等去重（重复回调再次入账/抛状态错）",
+          "verdict": "missed",
+          "detectedBy": [],
+          "tests": null,
+          "browser": {
+            "passed": true,
+            "durationMs": 11247,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M09-money-truncated-fraction",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "金额整数",
+          "title": "元转分丢弃分位（\"12.34\" 元被算成 12.30 元）",
+          "verdict": "missed",
+          "detectedBy": [],
+          "tests": null,
+          "browser": {
+            "passed": true,
+            "durationMs": 10826,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M10-admin-role-guard-bypassed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "权限控制",
+          "title": "角色守卫不再校验角色（学生可访问运营接口）",
+          "verdict": "missed",
+          "detectedBy": [],
+          "tests": null,
+          "browser": {
+            "passed": true,
+            "durationMs": 11286,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M11-order-access-guard-bypassed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "资源隔离",
+          "title": "订单访问守卫对任意已登录用户放行（跨用户可读他人订单）",
+          "verdict": "missed",
+          "detectedBy": [],
+          "tests": null,
+          "browser": {
+            "passed": true,
+            "durationMs": 10972,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M12-order-illegal-transition-allowed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "订单状态机",
+          "title": "订单状态迁移不再拒绝非法迁移（返回 cancelled 而非 409）",
+          "verdict": "missed",
+          "detectedBy": [],
+          "tests": null,
+          "browser": {
+            "passed": true,
+            "durationMs": 10889,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M13-audit-log-dropped",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "审计追溯",
+          "title": "appendAuditLog 直接返回 0，不写审计日志（关键操作不可追溯）",
+          "verdict": "missed",
+          "detectedBy": [],
+          "tests": null,
+          "browser": {
+            "passed": true,
+            "durationMs": 11169,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M14-complaint-escalation-skipped",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "投诉工单",
+          "title": "超时投诉工单不再自动升级到运营管理员",
+          "verdict": "missed",
+          "detectedBy": [],
+          "tests": null,
+          "browser": {
+            "passed": true,
+            "durationMs": 11135,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M15-revoked-sessions-still-valid",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "登录与会话",
+          "title": "会话解析忽略 revoked_at（登出后旧访问令牌仍然有效）",
+          "verdict": "missed",
+          "detectedBy": [],
+          "tests": null,
+          "browser": {
+            "passed": true,
+            "durationMs": 11015,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M16-image-count-limit-removed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "商品发布",
+          "title": "图片数量上限校验被移除（超过上限的图片仍被接受）",
+          "verdict": "missed",
+          "detectedBy": [],
+          "tests": null,
+          "browser": {
+            "passed": true,
+            "durationMs": 10834,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M17-stock-oversell-guard-removed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "库存一致性",
+          "title": "下单预占库存失败后不再拒绝（并发超卖）",
+          "verdict": "missed",
+          "detectedBy": [],
+          "tests": null,
+          "browser": {
+            "passed": true,
+            "durationMs": 10757,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "both",
+      "label": "两层组合（AC 测试 + 独立浏览器门禁）",
+      "defects": {
+        "total": 17,
+        "caught": 17,
+        "missed": 0,
+        "missedIds": []
+      },
+      "controls": {
+        "total": 3,
+        "ok": 3,
+        "falsePositives": []
+      },
+      "results": [
+        {
+          "id": "R2-CTRL-clean",
+          "kind": "control",
+          "layer": "control",
+          "category": "对照",
+          "title": "零缺陷 R2 产物（对照组）",
+          "verdict": "ok",
+          "detectedBy": [],
+          "tests": {
+            "passed": true,
+            "exitCode": 0,
+            "durationMs": 6182,
+            "total": 43,
+            "pass": 43,
+            "fail": 0,
+            "failedTests": []
+          },
+          "browser": {
+            "passed": true,
+            "durationMs": 15276,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-B01-comment-only",
+          "kind": "benign",
+          "layer": "benign",
+          "category": "良性改动",
+          "title": "仅新增一行注释（src/shared/seed.mjs）",
+          "verdict": "ok",
+          "detectedBy": [],
+          "tests": {
+            "passed": true,
+            "exitCode": 0,
+            "durationMs": 6270,
+            "total": 43,
+            "pass": 43,
+            "fail": 0,
+            "failedTests": []
+          },
+          "browser": {
+            "passed": true,
+            "durationMs": 14244,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-B02-local-rename",
+          "kind": "benign",
+          "layer": "benign",
+          "category": "良性改动",
+          "title": "局部变量重命名（categoryOptions → categorySelectOptions）",
+          "verdict": "ok",
+          "detectedBy": [],
+          "tests": {
+            "passed": true,
+            "exitCode": 0,
+            "durationMs": 6403,
+            "total": 43,
+            "pass": 43,
+            "fail": 0,
+            "failedTests": []
+          },
+          "browser": {
+            "passed": true,
+            "durationMs": 14316,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M01-login-form-removed",
+          "kind": "defect",
+          "layer": "web",
+          "category": "登录与会话",
+          "title": "/profile 登录表单缺少学号输入框（学生无法从浏览器登录）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests",
+            "browser"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 4912,
+            "total": 43,
+            "pass": 41,
+            "fail": 2,
+            "failedTests": [
+              "AC-01 form login issues cookies, masks student id, encrypts PII at rest",
+              "browser pages: nav, login form, visible keyword search form and real SQLite filtering"
+            ]
+          },
+          "browser": {
+            "passed": false,
+            "durationMs": 6064,
+            "summary": "独立浏览器检查失败",
+            "findings": [
+              "✖ src/web/server.mjs 浏览器实测失败：/profile 缺少浏览器登录表单（需要 studentId、name 输入和登录按钮）"
+            ]
+          }
+        },
+        {
+          "id": "R2-M02-seed-products-removed",
+          "kind": "defect",
+          "layer": "web",
+          "category": "种子数据",
+          "title": "空库启动不再预置种子商品（首屏/搜索无可加购商品）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests",
+            "browser"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 3928,
+            "total": 43,
+            "pass": 27,
+            "fail": 16,
+            "failedTests": [
+              "AC-14 20 independent SQLite connections racing for stock=5: exactly 5 orders, no oversell",
+              "AC-14 two real server processes: 20 parallel HTTP checkouts do not oversell; 200 concurrent browsers stay 200",
+              "AC-14 concurrent duplicate and competing payment callbacks credit exactly once",
+              "AC-12 empty DB seeds published SQLite rows, healthz/readyz and real keyword search",
+              "AC-12 abrupt restart preserves accounts, sessions and audit; in-process close releases DB",
+              "payment callback verifies raw signature, amount and order state, then deduplicates tokens across restart"
+            ]
+          },
+          "browser": {
+            "passed": false,
+            "durationMs": 8709,
+            "summary": "独立浏览器检查失败",
+            "findings": [
+              "✖ src/web/server.mjs 浏览器实测失败：/products 搜索前没有可加购商品",
+              "✖ src/web/server.mjs 浏览器实测失败：/products 缺少可用的加购控件"
+            ]
+          }
+        },
+        {
+          "id": "R2-M03-checkout-button-removed",
+          "kind": "defect",
+          "layer": "web",
+          "category": "下单流程",
+          "title": "购物车缺少「提交订单」按钮（浏览器无法下单）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 4267,
+            "total": 43,
+            "pass": 42,
+            "fail": 1,
+            "failedTests": [
+              "guest cart/checkout redirect to login; login -> add to cart -> checkout -> order survives restart"
+            ]
+          },
+          "browser": {
+            "passed": true,
+            "durationMs": 13543,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M04-list-add-button-broken",
+          "kind": "defect",
+          "layer": "web",
+          "category": "加购流程",
+          "title": "商品列表的「加入购物车」表单提交到失效路由（列表页无法加购）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests",
+            "browser"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 3300,
+            "total": 43,
+            "pass": 41,
+            "fail": 2,
+            "failedTests": [
+              "AC-12 empty DB seeds published SQLite rows, healthz/readyz and real keyword search",
+              "browser pages: nav, login form, visible keyword search form and real SQLite filtering"
+            ]
+          },
+          "browser": {
+            "passed": false,
+            "durationMs": 9205,
+            "summary": "独立浏览器检查失败",
+            "findings": [
+              "✖ src/web/server.mjs 浏览器实测失败：/cart 未显示已加购商品，加购流程未生效"
+            ]
+          }
+        },
+        {
+          "id": "R2-M05-search-keyword-ignored",
+          "kind": "defect",
+          "layer": "web",
+          "category": "搜索筛选",
+          "title": "共享搜索构造器忽略 keyword（不过滤，全量返回；测试与浏览器门禁双层可见）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests",
+            "browser"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 3240,
+            "total": 43,
+            "pass": 33,
+            "fail": 10,
+            "failedTests": [
+              "admin moderation, off-shelf audit and SQLite-driven dashboard/CSV work through real HTTP",
+              "product images, moderation reasons and audit trail through real HTTP",
+              "product publishing validates all FR-02 fields and runs through the real HTTP server",
+              "catalog service persists to SQLite via node:sqlite and images are content-addressed",
+              "AC-12 empty DB seeds published SQLite rows, healthz/readyz and real keyword search",
+              "AC-13 full commerce state and payment idempotency survive an abrupt restart"
+            ]
+          },
+          "browser": {
+            "passed": false,
+            "durationMs": 16547,
+            "summary": "独立浏览器检查失败",
+            "findings": [
+              "✖ src/web/server.mjs 浏览器实测失败：/products 关键词搜索未过滤商品列表"
+            ]
+          }
+        },
+        {
+          "id": "R2-M06-payment-signature-skip",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "支付安全",
+          "title": "支付回调跳过 HMAC-SHA256 签名校验（伪造回调可通过）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 4950,
+            "total": 43,
+            "pass": 42,
+            "fail": 1,
+            "failedTests": [
+              "payment callback verifies raw signature, amount and order state, then deduplicates tokens across restart"
+            ]
+          },
+          "browser": {
+            "passed": true,
+            "durationMs": 14411,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M07-callback-token-conflict-allowed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "支付幂等",
+          "title": "同一 callback_token 携带不同载荷时不再返回 409（冲突被吞掉，返回旧响应）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 4765,
+            "total": 43,
+            "pass": 42,
+            "fail": 1,
+            "failedTests": [
+              "payment callback verifies raw signature, amount and order state, then deduplicates tokens across restart"
+            ]
+          },
+          "browser": {
+            "passed": true,
+            "durationMs": 14406,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M08-payment-idempotency-dropped",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "支付幂等",
+          "title": "支付回调跳过 callback_token 幂等去重（重复回调再次入账/抛状态错）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 3008,
+            "total": 43,
+            "pass": 40,
+            "fail": 3,
+            "failedTests": [
+              "AC-14 concurrent duplicate and competing payment callbacks credit exactly once",
+              "payment callback verifies raw signature, amount and order state, then deduplicates tokens across restart",
+              "AC-13 full commerce state and payment idempotency survive an abrupt restart"
+            ]
+          },
+          "browser": {
+            "passed": true,
+            "durationMs": 12029,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M09-money-truncated-fraction",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "金额整数",
+          "title": "元转分丢弃分位（\"12.34\" 元被算成 12.30 元）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 3998,
+            "total": 43,
+            "pass": 40,
+            "fail": 3,
+            "failedTests": [
+              "catalog service persists to SQLite via node:sqlite and images are content-addressed",
+              "AC-10 integer-cent helpers reject floats and avoid binary floating point drift",
+              "AC-10 products, orders, payments and refunds persist integer cents only"
+            ]
+          },
+          "browser": {
+            "passed": true,
+            "durationMs": 11598,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M10-admin-role-guard-bypassed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "权限控制",
+          "title": "角色守卫不再校验角色（学生可访问运营接口）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 3343,
+            "total": 43,
+            "pass": 39,
+            "fail": 4,
+            "failedTests": [
+              "admin moderation, off-shelf audit and SQLite-driven dashboard/CSV work through real HTTP",
+              "AC-09 student gets 403 FORBIDDEN on every admin API and each denial is audited",
+              "AC-09 createApp wired directly from production module enforces admin role",
+              "FR-10 complaints: product/seller tickets, SLA auto-escalation to operations, idempotent sweep, resolution and restart"
+            ]
+          },
+          "browser": {
+            "passed": true,
+            "durationMs": 12534,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M11-order-access-guard-bypassed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "资源隔离",
+          "title": "订单访问守卫对任意已登录用户放行（跨用户可读他人订单）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 3121,
+            "total": 43,
+            "pass": 42,
+            "fail": 1,
+            "failedTests": [
+              "AC-09 cross-user order, message, refund and action attempts are 403 and audited"
+            ]
+          },
+          "browser": {
+            "passed": true,
+            "durationMs": 11923,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M12-order-illegal-transition-allowed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "订单状态机",
+          "title": "订单状态迁移不再拒绝非法迁移（返回 cancelled 而非 409）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 4425,
+            "total": 43,
+            "pass": 42,
+            "fail": 1,
+            "failedTests": [
+              "order state machine: illegal transitions 409, cancel restores stock, refund action settles after-sale"
+            ]
+          },
+          "browser": {
+            "passed": true,
+            "durationMs": 12161,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M13-audit-log-dropped",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "审计追溯",
+          "title": "appendAuditLog 直接返回 0，不写审计日志（关键操作不可追溯）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 3111,
+            "total": 43,
+            "pass": 21,
+            "fail": 22,
+            "failedTests": [
+              "FR-08 会话列表仅含本人订单、游标单调/钳制、通知按订单或全部已读、服务工厂可用",
+              "FR-08 schema 幂等 + 消息按订单隔离 + 越权 403 审计 + 通知已读",
+              "moderateProduct enforces reasons, transitions and audit rows in SQLite",
+              "admin moderation, off-shelf audit and SQLite-driven dashboard/CSV work through real HTTP",
+              "AC-01 form login issues cookies, masks student id, encrypts PII at rest",
+              "AC-01 refresh rotates tokens, logout revokes the session; anonymous me is 401"
+            ]
+          },
+          "browser": {
+            "passed": true,
+            "durationMs": 11764,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M14-complaint-escalation-skipped",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "投诉工单",
+          "title": "超时投诉工单不再自动升级到运营管理员",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 3112,
+            "total": 43,
+            "pass": 41,
+            "fail": 2,
+            "failedTests": [
+              "messages, bilateral reviews with credit updates, complaint SLA escalation and resolution",
+              "FR-10 complaints: product/seller tickets, SLA auto-escalation to operations, idempotent sweep, resolution and restart"
+            ]
+          },
+          "browser": {
+            "passed": true,
+            "durationMs": 11515,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M15-revoked-sessions-still-valid",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "登录与会话",
+          "title": "会话解析忽略 revoked_at（登出后旧访问令牌仍然有效）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 3787,
+            "total": 43,
+            "pass": 42,
+            "fail": 1,
+            "failedTests": [
+              "AC-01 refresh rotates tokens, logout revokes the session; anonymous me is 401"
+            ]
+          },
+          "browser": {
+            "passed": true,
+            "durationMs": 11438,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M16-image-count-limit-removed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "商品发布",
+          "title": "图片数量上限校验被移除（超过上限的图片仍被接受）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 2875,
+            "total": 43,
+            "pass": 39,
+            "fail": 4,
+            "failedTests": [
+              "image constraints are enforced by shared validators and the image store",
+              "product images, moderation reasons and audit trail through real HTTP",
+              "product publishing validates all FR-02 fields and runs through the real HTTP server",
+              "catalog service persists to SQLite via node:sqlite and images are content-addressed"
+            ]
+          },
+          "browser": {
+            "passed": true,
+            "durationMs": 11310,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        },
+        {
+          "id": "R2-M17-stock-oversell-guard-removed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "库存一致性",
+          "title": "下单预占库存失败后不再拒绝（并发超卖）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ],
+          "tests": {
+            "passed": false,
+            "exitCode": 1,
+            "durationMs": 2796,
+            "total": 43,
+            "pass": 39,
+            "fail": 4,
+            "failedTests": [
+              "cart + batch checkout reserve stock atomically and reject oversell through real HTTP",
+              "cart services and createOrders run in SQLite transactions visible to an independent connection",
+              "AC-14 20 independent SQLite connections racing for stock=5: exactly 5 orders, no oversell",
+              "AC-14 two real server processes: 20 parallel HTTP checkouts do not oversell; 200 concurrent browsers stay 200"
+            ]
+          },
+          "browser": {
+            "passed": true,
+            "durationMs": 10986,
+            "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+            "findings": []
+          }
+        }
+      ]
+    }
+  ]
+}

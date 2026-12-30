@@ -1,0 +1,16 @@
+{
+  "id": "js-var-declaration",
+  "name": "JS var 声明检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "扫描 JS/TS 代码中的 var 声明，提示改用 let/const。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "javascript",
+    "现代语法"
+  ],
+  "rules": [
+    "js-var-declaration"
+  ]
+}

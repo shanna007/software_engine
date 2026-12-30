@@ -1,0 +1,14 @@
+{
+  "name": "campus-market",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "校园二手交易平台：Node.js 24 + node:sqlite 单进程 Web 服务（商品发布/搜索、购物车下单、订单六态、支付沙箱、退款补偿、站内消息、评价投诉、运营后台）",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/web/server.mjs",
+    "test": "node --test"
+  }
+}

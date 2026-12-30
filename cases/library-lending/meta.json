@@ -1,0 +1,17 @@
+{
+  "id": "library-lending",
+  "title": "图书馆借阅管理系统",
+  "domain": "文化服务",
+  "summary": "图书检索、借阅续借、预约排队与逾期提醒。",
+  "scale": {
+    "requirements": 8,
+    "acceptance": 4,
+    "modules": 4
+  },
+  "tags": [
+    "文化服务",
+    "校园",
+    "案例模板"
+  ],
+  "specFile": "case.md"
+}

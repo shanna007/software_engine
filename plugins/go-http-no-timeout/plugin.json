@@ -1,0 +1,16 @@
+{
+  "id": "go-http-no-timeout",
+  "name": "Go HTTP Client 超时缺失",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "检查 &http.Client{} 空结构体（默认无超时）。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "go",
+    "健壮性"
+  ],
+  "rules": [
+    "go-http-no-timeout"
+  ]
+}

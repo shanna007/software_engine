@@ -1,0 +1,12 @@
+{
+  "name": "scaffold-node-cli",
+  "version": "1.0.0",
+  "type": "module",
+  "bin": {
+    "hello-cli": "src/cli.mjs"
+  },
+  "scripts": {
+    "start": "node src/cli.mjs",
+    "test": "node --test"
+  }
+}

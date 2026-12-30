@@ -1,0 +1,16 @@
+{
+  "id": "license-guard",
+  "name": "许可证文件检查",
+  "version": "1.0.0",
+  "category": "documentation",
+  "description": "检查项目根目录是否存在 LICENSE / LICENSE.md 且内容非空。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "合规",
+    "文档"
+  ],
+  "rules": [
+    "license-present"
+  ]
+}

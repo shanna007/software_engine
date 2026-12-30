@@ -1,0 +1,16 @@
+{
+  "id": "java-print-stack-trace",
+  "name": "Java 堆栈直出检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "检查 printStackTrace() 直接打印堆栈的写法。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "java",
+    "日志"
+  ],
+  "rules": [
+    "java-print-stack-trace"
+  ]
+}

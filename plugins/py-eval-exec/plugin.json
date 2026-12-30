@@ -1,0 +1,16 @@
+{
+  "id": "py-eval-exec",
+  "name": "Python 动态执行检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "扫描 Python 源码中的 eval( / exec( 调用。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "python",
+    "安全"
+  ],
+  "rules": [
+    "py-eval-exec"
+  ]
+}

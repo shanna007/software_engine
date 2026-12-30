@@ -1,0 +1,17 @@
+{
+  "id": "html-button-type-guard",
+  "name": "按钮 type 属性检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "检查 <button> 是否声明 type，避免表单内按钮默认触发提交。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "web",
+    "html",
+    "表单"
+  ],
+  "rules": [
+    "html-button-type"
+  ]
+}

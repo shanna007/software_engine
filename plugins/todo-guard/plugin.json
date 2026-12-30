@@ -1,0 +1,16 @@
+{
+  "id": "todo-guard",
+  "name": "遗留 TODO 注释统计",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "统计代码里遗留的 TODO / FIXME / HACK / XXX 注释，提醒把欠账显式化。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "技术债",
+    "注释"
+  ],
+  "rules": [
+    "no-todo"
+  ]
+}

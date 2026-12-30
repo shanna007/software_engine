@@ -1,0 +1,1008 @@
+{
+  "summary": {
+    "benchmark": "编排器 V-Bench v2 · campus-v2",
+    "suite": "campus-v2",
+    "generatedAt": "2026-12-28T08:30:41.612Z",
+    "node": "v24.21.0",
+    "platform": "win32 x64",
+    "product": "送审/04-验收材料/unzipped-product",
+    "productFiles": 113,
+    "options": {
+      "skipTests": false,
+      "skipBrowser": false,
+      "jobs": 3
+    },
+    "totalDurationSec": 139,
+    "defects": {
+      "total": 31,
+      "caughtEither": 31,
+      "caughtByTests": 28,
+      "caughtByBrowser": 7,
+      "caughtByBoth": 4,
+      "testsOnly": 24,
+      "browserOnly": 3,
+      "missed": 0
+    },
+    "controls": {
+      "total": 3,
+      "ok": 3,
+      "falsePositives": 0
+    },
+    "timing": {
+      "avgTestsSec": 2,
+      "avgBrowserSec": 12,
+      "avgEitherSec": 12
+    }
+  },
+  "results": [
+    {
+      "id": "CTRL-clean",
+      "kind": "control",
+      "layer": "control",
+      "category": "对照",
+      "title": "零缺陷产物（对照组）",
+      "verdict": "ok",
+      "detectedBy": [],
+      "tests": {
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 1679,
+        "total": 73,
+        "pass": 73,
+        "fail": 0,
+        "failedTests": []
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 12191,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "B01-comment-only",
+      "kind": "benign",
+      "layer": "benign",
+      "category": "良性改动",
+      "title": "仅新增一行注释",
+      "verdict": "ok",
+      "detectedBy": [],
+      "tests": {
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 1731,
+        "total": 73,
+        "pass": 73,
+        "fail": 0,
+        "failedTests": []
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 12762,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "B02-local-rename",
+      "kind": "benign",
+      "layer": "benign",
+      "category": "良性改动",
+      "title": "局部变量重命名（productsHtml → productGridHtml）",
+      "verdict": "ok",
+      "detectedBy": [],
+      "tests": {
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 2134,
+        "total": 73,
+        "pass": 73,
+        "fail": 0,
+        "failedTests": []
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 12017,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M01-login-form-removed",
+      "kind": "defect",
+      "layer": "web",
+      "category": "登录与会话",
+      "title": "/profile 登录表单缺少学号输入框（学生无法从浏览器登录）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests",
+        "browser"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1494,
+        "total": 73,
+        "pass": 72,
+        "fail": 1,
+        "failedTests": [
+          "FR-15 个人中心提供学号/姓名登录表单与登录按钮"
+        ]
+      },
+      "browser": {
+        "passed": false,
+        "durationMs": 4560,
+        "summary": "独立浏览器检查失败",
+        "findings": [
+          "✖ src/web/server.mjs 浏览器实测失败：/profile 缺少浏览器登录表单（需要 studentId、name 输入和登录按钮）"
+        ]
+      }
+    },
+    {
+      "id": "M02-seed-products-removed",
+      "kind": "defect",
+      "layer": "web",
+      "category": "种子数据",
+      "title": "空库启动不再预置种子商品（首屏/搜索无可加购商品）",
+      "verdict": "caught",
+      "detectedBy": [
+        "browser"
+      ],
+      "tests": {
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 1834,
+        "total": 73,
+        "pass": 73,
+        "fail": 0,
+        "failedTests": []
+      },
+      "browser": {
+        "passed": false,
+        "durationMs": 8334,
+        "summary": "独立浏览器检查失败",
+        "findings": [
+          "✖ src/web/server.mjs 浏览器实测失败：/products 搜索前没有可加购商品",
+          "✖ src/web/server.mjs 浏览器实测失败：/products 缺少可用的加购控件"
+        ]
+      }
+    },
+    {
+      "id": "M03-cart-auth-guard-removed",
+      "kind": "defect",
+      "layer": "web",
+      "category": "登录与会话",
+      "title": "未登录访问 /cart 不再引导登录（直接显示空购物车）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1610,
+        "total": 73,
+        "pass": 72,
+        "fail": 1,
+        "failedTests": [
+          "FR-15 未登录访问购物车/订单引导登录"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 16172,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M04-checkout-button-removed",
+      "kind": "defect",
+      "layer": "web",
+      "category": "下单流程",
+      "title": "购物车缺少「提交订单」按钮（浏览器无法下单）",
+      "verdict": "caught",
+      "detectedBy": [
+        "browser"
+      ],
+      "tests": {
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 1471,
+        "total": 73,
+        "pass": 73,
+        "fail": 0,
+        "failedTests": []
+      },
+      "browser": {
+        "passed": false,
+        "durationMs": 13532,
+        "summary": "独立浏览器检查失败",
+        "findings": [
+          "✖ src/web/server.mjs 浏览器实测失败：/cart 缺少可用的下单控件"
+        ]
+      }
+    },
+    {
+      "id": "M05-orders-list-empty",
+      "kind": "defect",
+      "layer": "web",
+      "category": "订单展示",
+      "title": "「我的订单」页面始终渲染空列表（订单已入库但用户看不到）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests",
+        "browser"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 3145,
+        "total": 73,
+        "pass": 70,
+        "fail": 3,
+        "failedTests": [
+          "FR-16 异常退出后可重启并从 DB_PATH 恢复会话与业务数据",
+          "v2 买家下单 → 沙箱支付（幂等）→ 卖家发货 → 确认收货 → 评价 → 商品详情展示评价",
+          "v2 站内消息按订单隔离；投诉 → 运营处理；下架后不可购买；越权 403 并记审计"
+        ]
+      },
+      "browser": {
+        "passed": false,
+        "durationMs": 13188,
+        "summary": "独立浏览器检查失败",
+        "findings": [
+          "✖ src/web/server.mjs 浏览器实测失败：/orders 未显示新订单，下单流程未生效"
+        ]
+      }
+    },
+    {
+      "id": "M06-sessions-in-memory",
+      "kind": "defect",
+      "layer": "web",
+      "category": "SQLite 持久化",
+      "title": "会话令牌只存进程内 Map，不落 SQLite（服务重启后登录态丢失）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests",
+        "browser"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1019,
+        "total": 73,
+        "pass": 72,
+        "fail": 1,
+        "failedTests": [
+          "FR-16 异常退出后可重启并从 DB_PATH 恢复会话与业务数据"
+        ]
+      },
+      "browser": {
+        "passed": false,
+        "durationMs": 11239,
+        "summary": "独立浏览器检查失败",
+        "findings": [
+          "✖ src/web/server.mjs 浏览器实测失败：服务重启后浏览器会话未持久化",
+          "✖ src/web/server.mjs 浏览器实测失败：服务重启后订单数据或登录态丢失"
+        ]
+      }
+    },
+    {
+      "id": "M07-keyword-search-ignored",
+      "kind": "defect",
+      "layer": "web",
+      "category": "搜索筛选",
+      "title": "商品列表页忽略 keyword 参数（搜索框形同虚设，返回全部商品）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests",
+        "browser"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1394,
+        "total": 73,
+        "pass": 72,
+        "fail": 1,
+        "failedTests": [
+          "FR-15 keyword 搜索真实过滤 SQLite 结果"
+        ]
+      },
+      "browser": {
+        "passed": false,
+        "durationMs": 14688,
+        "summary": "独立浏览器检查失败",
+        "findings": [
+          "✖ src/web/server.mjs 浏览器实测失败：/products 关键词搜索未过滤商品列表"
+        ]
+      }
+    },
+    {
+      "id": "M08-readyz-status-wrong",
+      "kind": "defect",
+      "layer": "web",
+      "category": "健康检查",
+      "title": "/readyz 无论数据库是否可用都返回 {status:\"ok\"}（就绪探针失约）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1374,
+        "total": 73,
+        "pass": 72,
+        "fail": 1,
+        "failedTests": [
+          "FR-16 /healthz 与 /readyz 返回健康状态"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 12098,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M09-payment-idempotency-dropped",
+      "kind": "defect",
+      "layer": "domain",
+      "category": "支付幂等",
+      "title": "支付回调跳过 callback_token 幂等去重（重复回调再次处理）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1514,
+        "total": 74,
+        "pass": 70,
+        "fail": 4,
+        "failedTests": [
+          "FR-06 重复回调幂等去重，不重复入账",
+          "FR-06 幂等记录跨重启持久化",
+          "NFR-07 / FR-01 / FR-06 重启后账号/会话/商品/订单/支付幂等保留",
+          "C:\\Users\\ROG\\AppData\\Local\\Temp\\bpq-vbench-PxGk1d\\M09-payment-idempotency-dropped\\test\\persistence.test.mjs"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 12133,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M10-money-truncated-fraction",
+      "kind": "defect",
+      "layer": "domain",
+      "category": "金额整数",
+      "title": "元转分只取角位、丢弃分位（\"12.34\" 元被算成 12.30 元）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1174,
+        "total": 73,
+        "pass": 71,
+        "fail": 2,
+        "failedTests": [
+          "FR-02 一次最多九张图片",
+          "NFR-02 元字符串精确转整数分（无浮点误差）"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 11426,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M11-payment-signature-skip",
+      "kind": "defect",
+      "layer": "domain",
+      "category": "支付安全",
+      "title": "支付回调跳过 HMAC-SHA256 签名校验（伪造回调可通过）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1318,
+        "total": 73,
+        "pass": 71,
+        "fail": 2,
+        "failedTests": [
+          "FR-06 签名计算与校验（HMAC-SHA256）",
+          "FR-06 签名错误拒绝入账"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 11862,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M12-admin-authz-bypass",
+      "kind": "defect",
+      "layer": "domain",
+      "category": "权限控制",
+      "title": "学生访问运营接口不再返回 403（角色鉴权被绕过）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1605,
+        "total": 73,
+        "pass": 70,
+        "fail": 3,
+        "failedTests": [
+          "FR-13 角色策略：学生不得访问运营路径",
+          "FR-13 学生访问运营接口返回 403",
+          "FR-13 越权访问记入审计日志"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 11864,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M13-order-illegal-transition",
+      "kind": "defect",
+      "layer": "domain",
+      "category": "订单状态机",
+      "title": "订单状态迁移不再校验合法性（任意非法状态迁移都放行）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1479,
+        "total": 73,
+        "pass": 72,
+        "fail": 1,
+        "failedTests": [
+          "FR-05 非法状态迁移返回错误码"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 11522,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M14-inventory-overbooking",
+      "kind": "defect",
+      "layer": "domain",
+      "category": "库存一致性",
+      "title": "下单预占库存不做余量校验与原子扣减（并发超卖）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1437,
+        "total": 73,
+        "pass": 71,
+        "fail": 2,
+        "failedTests": [
+          "FR-04 库存不足必须明确拒绝而非静默改价",
+          "NFR-05 / FR-04 20 并发下单不超卖"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 11638,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M15-audit-log-dropped",
+      "kind": "defect",
+      "layer": "domain",
+      "category": "审计追溯",
+      "title": "appendAudit 直接返回 0，不写审计日志（关键操作不可追溯）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1382,
+        "total": 73,
+        "pass": 70,
+        "fail": 3,
+        "failedTests": [
+          "FR-11 审核待发布商品（通过）记录操作人与原因",
+          "FR-11 下架记录前后状态与操作人（审计可检索）",
+          "FR-13 越权访问记入审计日志"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 11744,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M16-review-duplicate-overwritten",
+      "kind": "defect",
+      "layer": "domain",
+      "category": "评价约束",
+      "title": "同一订单重复评价改为覆盖写入（不再拒绝重复评价，信用分可被刷）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1396,
+        "total": 73,
+        "pass": 72,
+        "fail": 1,
+        "failedTests": [
+          "FR-09 同一订单每人只能评价一次"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 11463,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M17-image-count-limit-removed",
+      "kind": "defect",
+      "layer": "domain",
+      "category": "商品发布",
+      "title": "商品发布取消「最多 9 张图片」上限校验（服务层与数据层两道防线同时缺失）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1312,
+        "total": 73,
+        "pass": 72,
+        "fail": 1,
+        "failedTests": [
+          "FR-02 一次最多九张图片"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 11681,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M18-search-keyword-ignored",
+      "kind": "defect",
+      "layer": "domain",
+      "category": "搜索筛选",
+      "title": "搜索模块 buildSearchPlan 忽略 keyword（不过滤，全量返回）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1250,
+        "total": 73,
+        "pass": 72,
+        "fail": 1,
+        "failedTests": [
+          "FR-03 关键词筛选基于 SQLite 查询"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 11432,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M19-complaint-escalation-skipped",
+      "kind": "defect",
+      "layer": "domain",
+      "category": "投诉工单",
+      "title": "超时投诉工单不再自动升级到运营管理员",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1289,
+        "total": 73,
+        "pass": 72,
+        "fail": 1,
+        "failedTests": [
+          "FR-10 投诉工单创建与超时自动升级"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 11987,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M20-list-add-button-broken",
+      "kind": "defect",
+      "layer": "web",
+      "category": "加购流程",
+      "title": "商品列表的「加入购物车」按钮提交到失效路由（列表页无法加购）",
+      "verdict": "caught",
+      "detectedBy": [
+        "browser"
+      ],
+      "tests": {
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 1618,
+        "total": 73,
+        "pass": 73,
+        "fail": 0,
+        "failedTests": []
+      },
+      "browser": {
+        "passed": false,
+        "durationMs": 9174,
+        "summary": "独立浏览器检查失败",
+        "findings": [
+          "✖ src/web/server.mjs 浏览器实测失败：/cart 未显示已加购商品，加购流程未生效"
+        ]
+      }
+    },
+    {
+      "id": "M21-review-credit-delta-zeroed",
+      "kind": "defect",
+      "layer": "domain",
+      "category": "评价与信用",
+      "title": "评价对信用分的权重全部归零（好评不再加分、差评不再扣分）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1393,
+        "total": 73,
+        "pass": 72,
+        "fail": 1,
+        "failedTests": [
+          "FR-09 评价影响信用分"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 11674,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M22-review-uncompleted-order-allowed",
+      "kind": "defect",
+      "layer": "domain",
+      "category": "评价约束",
+      "title": "未完成订单也可以评价（交易完成前置条件失效）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1488,
+        "total": 73,
+        "pass": 72,
+        "fail": 1,
+        "failedTests": [
+          "FR-09 未完成订单不可评价"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 11591,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M23-logout-does-not-revoke",
+      "kind": "defect",
+      "layer": "domain",
+      "category": "登录与会话",
+      "title": "登出不再撤销会话（旧令牌仍可通过校验）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 15590,
+        "total": 73,
+        "pass": 69,
+        "fail": 4,
+        "failedTests": [
+          "FR-01 会话令牌可通过持久化存储校验并撤销",
+          "v2 卖家发布（含 base64 图片）→ 待审核 → 运营通过 → 买家可见并可搜索",
+          "v2 买家下单 → 沙箱支付（幂等）→ 卖家发货 → 确认收货 → 评价 → 商品详情展示评价",
+          "v2 站内消息按订单隔离；投诉 → 运营处理；下架后不可购买；越权 403 并记审计"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 11473,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M24-refresh-keeps-old-session",
+      "kind": "defect",
+      "layer": "domain",
+      "category": "登录与会话",
+      "title": "刷新令牌签发新会话后不撤销旧会话（旧令牌仍有效）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1516,
+        "total": 73,
+        "pass": 72,
+        "fail": 1,
+        "failedTests": [
+          "FR-01 刷新令牌可签发新会话"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 11743,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M25-student-id-mask-removed",
+      "kind": "defect",
+      "layer": "domain",
+      "category": "隐私脱敏",
+      "title": "学号脱敏失效（接口原样返回完整学号）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1342,
+        "total": 73,
+        "pass": 72,
+        "fail": 1,
+        "failedTests": [
+          "FR-01 学号注册登录并签发会话令牌"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 11551,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M26-order-transition-check-inverted",
+      "kind": "defect",
+      "layer": "domain",
+      "category": "订单状态机",
+      "title": "状态迁移判定 canTransition 恒为 false（合法迁移链全部被判非法）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1645,
+        "total": 73,
+        "pass": 72,
+        "fail": 1,
+        "failedTests": [
+          "FR-05 状态迁移表含合法有向边"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 11616,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M27-search-max-price-ignored",
+      "kind": "defect",
+      "layer": "domain",
+      "category": "搜索筛选",
+      "title": "搜索忽略最高价上限（maxCents 过滤失效）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1380,
+        "total": 73,
+        "pass": 72,
+        "fail": 1,
+        "failedTests": [
+          "FR-03 价格区间筛选"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 11462,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M28-search-price-asc-reversed",
+      "kind": "defect",
+      "layer": "domain",
+      "category": "搜索排序",
+      "title": "价格升序排序写反（price_asc 实际按价格降序）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1308,
+        "total": 73,
+        "pass": 72,
+        "fail": 1,
+        "failedTests": [
+          "FR-03 按发布时间与价格排序"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 11577,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M29-image-mime-whitelist-removed",
+      "kind": "defect",
+      "layer": "domain",
+      "category": "商品发布",
+      "title": "图片 MIME 白名单校验被移除（非白名单类型图片可入库）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1639,
+        "total": 73,
+        "pass": 72,
+        "fail": 1,
+        "failedTests": [
+          "FR-02 图片大小与 MIME 白名单校验"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 12113,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M30-message-participant-bypass",
+      "kind": "defect",
+      "layer": "domain",
+      "category": "消息隔离",
+      "title": "站内消息会话不再校验参与人（非买卖双方可查看他人订单会话）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1589,
+        "total": 73,
+        "pass": 72,
+        "fail": 1,
+        "failedTests": [
+          "v2 站内消息按订单隔离；投诉 → 运营处理；下架后不可购买；越权 403 并记审计"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 11616,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    },
+    {
+      "id": "M31-offshelf-add-to-cart-allowed",
+      "kind": "defect",
+      "layer": "domain",
+      "category": "下架约束",
+      "title": "已下架商品仍可加入购物车（/cart/add 不再校验 published 状态）",
+      "verdict": "caught",
+      "detectedBy": [
+        "tests"
+      ],
+      "tests": {
+        "passed": false,
+        "exitCode": 1,
+        "durationMs": 1429,
+        "total": 73,
+        "pass": 72,
+        "fail": 1,
+        "failedTests": [
+          "v2 站内消息按订单隔离；投诉 → 运营处理；下架后不可购买；越权 403 并记审计"
+        ]
+      },
+      "browser": {
+        "passed": true,
+        "durationMs": 11375,
+        "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+        "findings": []
+      }
+    }
+  ]
+}

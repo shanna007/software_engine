@@ -1,0 +1,14 @@
+{
+  "id": "worker-poller",
+  "name": "后台轮询 Worker 模板",
+  "version": "1.0.0",
+  "category": "service",
+  "description": "带退避与最大重试的后台轮询循环：runOnce 处理队列任务，失败记录重试次数。",
+  "entry": "src/worker.mjs",
+  "engine": "node>=24",
+  "testCommand": "node --test",
+  "tags": [
+    "worker",
+    "job"
+  ]
+}

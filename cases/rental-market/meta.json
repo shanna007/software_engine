@@ -1,0 +1,17 @@
+{
+  "id": "rental-market",
+  "title": "校园物品租赁平台",
+  "domain": "校园交易",
+  "summary": "相机、骑行与乐器租赁：档期、押金、归还验收与赔付。",
+  "scale": {
+    "requirements": 8,
+    "acceptance": 4,
+    "modules": 4
+  },
+  "tags": [
+    "校园交易",
+    "校园",
+    "案例模板"
+  ],
+  "specFile": "case.md"
+}

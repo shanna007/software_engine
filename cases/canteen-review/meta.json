@@ -1,0 +1,17 @@
+{
+  "id": "canteen-review",
+  "title": "食堂菜品评价与排行",
+  "domain": "校园生活",
+  "summary": "菜品目录、点评评分、图片与卫生反馈、窗口排行。",
+  "scale": {
+    "requirements": 8,
+    "acceptance": 4,
+    "modules": 4
+  },
+  "tags": [
+    "校园生活",
+    "校园",
+    "案例模板"
+  ],
+  "specFile": "case.md"
+}

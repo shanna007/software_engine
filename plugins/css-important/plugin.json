@@ -1,0 +1,16 @@
+{
+  "id": "css-important",
+  "name": "CSS !important 检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "扫描样式表中的 !important 覆盖。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "css",
+    "可维护性"
+  ],
+  "rules": [
+    "css-important"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "alumni-network",
+  "title": "校友信息与活动网络",
+  "domain": "社交",
+  "summary": "校友名录、班级联络、活动通知与导师互助匹配。",
+  "scale": {
+    "requirements": 8,
+    "acceptance": 4,
+    "modules": 4
+  },
+  "tags": [
+    "社交",
+    "校园",
+    "案例模板"
+  ],
+  "specFile": "case.md"
+}

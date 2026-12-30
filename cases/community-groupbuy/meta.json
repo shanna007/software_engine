@@ -1,0 +1,17 @@
+{
+  "id": "community-groupbuy",
+  "title": "社区团购与自提点",
+  "domain": "电商交易",
+  "summary": "团长开团、商品接龙、自提点核销与售后。",
+  "scale": {
+    "requirements": 8,
+    "acceptance": 4,
+    "modules": 4
+  },
+  "tags": [
+    "电商交易",
+    "校园",
+    "案例模板"
+  ],
+  "specFile": "case.md"
+}

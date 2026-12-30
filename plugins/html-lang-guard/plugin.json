@@ -1,0 +1,17 @@
+{
+  "id": "html-lang-guard",
+  "name": "HTML 语言属性检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "检查 <html> 标签是否声明 lang 属性。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "web",
+    "html",
+    "可访问性"
+  ],
+  "rules": [
+    "html-lang"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "js-localstorage-secret",
+  "name": "JS localStorage 敏感值检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "检查把 token 写入 localStorage 的调用。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "javascript",
+    "安全"
+  ],
+  "rules": [
+    "js-localstorage-secret"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "starter-guard",
+  "name": "起步检查插件",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "起步模板：在目标目录中发现 README 缺失或为空时给出提示。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "starter"
+  ],
+  "rules": [
+    "starter-readme"
+  ]
+}

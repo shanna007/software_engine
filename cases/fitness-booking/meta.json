@@ -1,0 +1,17 @@
+{
+  "id": "fitness-booking",
+  "title": "健身房团课预约系统",
+  "domain": "运动健康",
+  "summary": "课程排期、教练管理、名额预约、候补与签到。",
+  "scale": {
+    "requirements": 8,
+    "acceptance": 4,
+    "modules": 4
+  },
+  "tags": [
+    "运动健康",
+    "校园",
+    "案例模板"
+  ],
+  "specFile": "case.md"
+}

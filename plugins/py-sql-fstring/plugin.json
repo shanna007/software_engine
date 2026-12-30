@@ -1,0 +1,17 @@
+{
+  "id": "py-sql-fstring",
+  "name": "Python SQL f-string 注入面",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "检查 execute(f\"...\") 形式的 SQL 字符串拼接。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "python",
+    "安全",
+    "sql"
+  ],
+  "rules": [
+    "py-sql-fstring"
+  ]
+}

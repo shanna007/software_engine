@@ -1,0 +1,16 @@
+{
+  "id": "changelog-guard",
+  "name": "变更日志检查",
+  "version": "1.0.0",
+  "category": "documentation",
+  "description": "提醒维护 CHANGELOG.md：缺失或内容少于 200 字符时给出轻微告警。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "文档",
+    "版本"
+  ],
+  "rules": [
+    "changelog-present"
+  ]
+}

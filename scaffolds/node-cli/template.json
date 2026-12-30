@@ -1,0 +1,14 @@
+{
+  "id": "node-cli",
+  "name": "Node CLI 起步模板",
+  "version": "1.0.0",
+  "category": "cli",
+  "description": "零依赖 Node CLI：解析 --name/--shout 参数并输出问候，可直接加 bin 发布。",
+  "entry": "src/cli.mjs",
+  "engine": "node>=24",
+  "testCommand": "node --test",
+  "tags": [
+    "node",
+    "cli"
+  ]
+}

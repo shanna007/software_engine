@@ -1,0 +1,18 @@
+{
+  "id": "gitignore-guard",
+  "name": ".gitignore 覆盖检查",
+  "version": "1.0.0",
+  "category": "workflow",
+  "description": "检查项目是否提供 .gitignore；存在 .env 时进一步核对 .env 已被忽略。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "git",
+    "安全",
+    "交接"
+  ],
+  "rules": [
+    "gitignore-present",
+    "gitignore-env"
+  ]
+}

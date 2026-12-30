@@ -1,0 +1,17 @@
+{
+  "id": "food-delivery",
+  "title": "校园外卖与到店自取",
+  "domain": "本地生活",
+  "summary": "商家菜单、下单支付、骑手配送或到店自取、评价与售后。",
+  "scale": {
+    "requirements": 8,
+    "acceptance": 4,
+    "modules": 4
+  },
+  "tags": [
+    "本地生活",
+    "校园",
+    "案例模板"
+  ],
+  "specFile": "case.md"
+}

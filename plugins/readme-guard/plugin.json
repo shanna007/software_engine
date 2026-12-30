@@ -1,0 +1,17 @@
+{
+  "id": "readme-guard",
+  "name": "README 完整性检查",
+  "version": "1.0.0",
+  "category": "documentation",
+  "description": "检查根目录是否存在 README.md 且内容达到最小可读长度（200 字符）。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "文档",
+    "交付"
+  ],
+  "rules": [
+    "readme-present",
+    "readme-substantial"
+  ]
+}

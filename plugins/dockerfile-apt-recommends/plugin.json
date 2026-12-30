@@ -1,0 +1,16 @@
+{
+  "id": "dockerfile-apt-recommends",
+  "name": "Dockerfile apt 冗余包检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "检查 apt-get install 未加 --no-install-recommends。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "docker",
+    "镜像瘦身"
+  ],
+  "rules": [
+    "dockerfile-apt-recommends"
+  ]
+}

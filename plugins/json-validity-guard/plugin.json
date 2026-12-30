@@ -1,0 +1,16 @@
+{
+  "id": "json-validity-guard",
+  "name": "JSON 文件可解析性",
+  "version": "1.0.0",
+  "category": "workflow",
+  "description": "逐个解析仓库内的 .json 文件，报告语法错误的 JSON。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "json",
+    "交付"
+  ],
+  "rules": [
+    "valid-json"
+  ]
+}

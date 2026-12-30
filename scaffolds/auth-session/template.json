@@ -1,0 +1,14 @@
+{
+  "id": "auth-session",
+  "name": "会话签发与撤销模板",
+  "version": "1.0.0",
+  "category": "service",
+  "description": "HMAC 签名会话令牌：签发、校验、撤销与过期检查，零第三方依赖。",
+  "entry": "src/session.mjs",
+  "engine": "node>=24",
+  "testCommand": "node --test",
+  "tags": [
+    "auth",
+    "session"
+  ]
+}

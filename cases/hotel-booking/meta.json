@@ -1,0 +1,17 @@
+{
+  "id": "hotel-booking",
+  "title": "民宿与酒店预订系统",
+  "domain": "旅游住宿",
+  "summary": "房源日历、实时房态、预订支付、入住退房与评价。",
+  "scale": {
+    "requirements": 8,
+    "acceptance": 4,
+    "modules": 4
+  },
+  "tags": [
+    "旅游住宿",
+    "校园",
+    "案例模板"
+  ],
+  "specFile": "case.md"
+}

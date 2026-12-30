@@ -1,0 +1,16 @@
+{
+  "id": "json-placeholder-value",
+  "name": "JSON 占位值检查",
+  "version": "1.0.0",
+  "category": "documentation",
+  "description": "扫描 JSON 中的 changeme / TODO / placeholder 占位值。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "配置",
+    "交付"
+  ],
+  "rules": [
+    "json-placeholder-value"
+  ]
+}

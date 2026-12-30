@@ -1,0 +1,6 @@
+
+> bpq@0.2.0 verify:parity
+> node scripts/verify-parity.mjs work/reference
+
+PASS: 65 SQLite schema objects, 60 route probes, 59 auth checks per app and SSE connected frame match.
+Route probes compare status, error code/message and response shape for empty bodies/missing IDs; successful business flows are covered separately by the upstream suites.

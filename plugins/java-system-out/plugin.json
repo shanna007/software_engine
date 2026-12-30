@@ -1,0 +1,16 @@
+{
+  "id": "java-system-out",
+  "name": "Java 标准输出调试检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "扫描 Java 源码中的 System.out.println 调试输出。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "java",
+    "调试"
+  ],
+  "rules": [
+    "java-system-out"
+  ]
+}

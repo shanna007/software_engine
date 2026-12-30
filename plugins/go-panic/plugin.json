@@ -1,0 +1,16 @@
+{
+  "id": "go-panic",
+  "name": "Go panic 使用检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "扫描业务代码中的 panic( 调用。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "go",
+    "健壮性"
+  ],
+  "rules": [
+    "go-panic"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "java-empty-catch",
+  "name": "Java 空 catch 块检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "检查 Java 中的空 catch 块。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "java",
+    "缺陷"
+  ],
+  "rules": [
+    "java-empty-catch"
+  ]
+}

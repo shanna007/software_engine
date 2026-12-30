@@ -1,0 +1,15 @@
+{
+  "id": "web-form",
+  "name": "表单校验模板",
+  "version": "1.0.0",
+  "category": "web",
+  "description": "零依赖表单校验：必填、邮箱、长度规则与页面提示，校验函数可直接测试。",
+  "entry": "src/validate.mjs",
+  "engine": "node>=24",
+  "testCommand": "node --test",
+  "tags": [
+    "form",
+    "validation",
+    "web"
+  ]
+}

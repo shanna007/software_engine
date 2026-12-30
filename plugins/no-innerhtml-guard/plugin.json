@@ -1,0 +1,16 @@
+{
+  "id": "no-innerhtml-guard",
+  "name": "innerHTML 注入面检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "扫描 innerHTML / outerHTML 赋值与 dangerouslySetInnerHTML，提示改用文本节点或净化。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "安全",
+    "前端"
+  ],
+  "rules": [
+    "no-innerhtml"
+  ]
+}

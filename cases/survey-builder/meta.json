@@ -1,0 +1,17 @@
+{
+  "id": "survey-builder",
+  "title": "问卷与调研工具",
+  "domain": "数据工具",
+  "summary": "问卷设计、逻辑跳转、发放回收、匿名保护与结果分析。",
+  "scale": {
+    "requirements": 8,
+    "acceptance": 4,
+    "modules": 4
+  },
+  "tags": [
+    "数据工具",
+    "校园",
+    "案例模板"
+  ],
+  "specFile": "case.md"
+}

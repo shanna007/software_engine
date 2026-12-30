@@ -1,0 +1,16 @@
+{
+  "id": "js-alert-call",
+  "name": "JS alert 弹窗检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "扫描前端代码中的 alert( 弹窗调用。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "javascript",
+    "体验"
+  ],
+  "rules": [
+    "js-alert-call"
+  ]
+}

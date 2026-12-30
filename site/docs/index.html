@@ -1,0 +1,102 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>编排器文档站 · 首页</title>
+<meta name="description" content="编排器文档站：验证体系、V-Bench v2 多产物基准、bpq CLI 与原生 CLI Agent 线程、实跑验收与复跑命令。">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><span class="logo">编</span>编排器 · 文档站</a>
+  <nav class="links">
+    <a class="on" href="index.html">首页</a>
+    <a href="verification.html">验证体系</a>
+    <a href="benchmark.html">V-Bench 基准</a>
+    <a href="cli.html">bpq CLI</a>
+    <a href="extensions.html">扩展中心</a>
+    <a href="acceptance.html">实跑验收</a>
+    <a href="../index.html">落地页 ↗</a>
+  </nav>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <span class="kicker">编排器 v0.2.0 · 2026-12-28 · 扩展生态 + V-Bench v2.1</span>
+  <h1>需求 → 设计 → 工作流编排 → <span class="grad">可验证交付</span></h1>
+  <p>编排器（Requirements Engineering · Software Design · Workflow Orchestration）把设计规格变成<strong>可评审、可执行、可验证、可复验</strong>的软件交付物。本页是六份核心文档的入口。</p>
+  <div class="cta">
+    <a class="btn primary" href="benchmark.html">看 V-Bench v2 基准 →</a>
+    <a class="btn ghost" href="verification.html">验证体系</a>
+    <a class="btn ghost" href="https://github.com/yhwpxy/bpq/pull/4" target="_blank" rel="noopener">PR #4 ↗</a>
+  </div>
+</div></section>
+
+<main class="wrap">
+  <div class="kpis">
+    <div class="kpi"><div class="v">57/57</div><div class="l">V-Bench v2.1 种子缺陷检出（三评估轴）· 漏检 0 · 误报 0</div></div>
+    <div class="kpi"><div class="v">3 <small>套件</small></div><div class="l">2 个独立产物 + 1 个静态预检夹具 · 67 个突变体</div></div>
+    <div class="kpi"><div class="v">32 <small>门禁</small></div><div class="l">+ 38 需求/设计测试 · <code>check.mjs</code> exit 0</div></div>
+    <div class="kpi"><div class="v">89 <small>插件</small></div><div class="l">扩展中心：97 条规则 · 204 技能 · 36 API 预设</div></div>
+  </div>
+
+  <h2>六份核心文档</h2>
+  <div class="grid g2">
+    <a class="card" href="verification.html" style="display:block;color:inherit;text-decoration:none">
+      <div class="ico">🛡</div>
+      <h3>验证体系</h3>
+      <p>节点证据契约、独立 Edge/Chromium 浏览器门禁、缺陷台账与定向返工、项目结构静态预检、交付包干净目录复验。<br><strong style="color:var(--brand)">阅读 →</strong></p>
+    </a>
+    <a class="card" href="benchmark.html" style="display:block;color:inherit;text-decoration:none">
+      <div class="ico">📊</div>
+      <h3>V-Bench v2.1 三评估轴基准</h3>
+      <p>2 个独立产物 + 1 个静态预检夹具 × 67 个突变体（57 个种子缺陷 + 10 个对照）：AC 测试层 / 独立浏览器门禁 / 静态项目结构预检，三配置消融与公开数据集。<br><strong style="color:var(--brand)">阅读 →</strong></p>
+    </a>
+    <a class="card" href="cli.html" style="display:block;color:inherit;text-decoration:none">
+      <div class="ico">⌨️</div>
+      <h3>bpq CLI 与原生 CLI 线程</h3>
+      <p>13 个命令（含 <code>bench</code>、<code>extensions</code>、<code>presets</code>、<code>skills</code>）、4 个 CLI 包装器（OpenCode / Claude Code / Codex / Gemini）、12 个候选引擎探测；整案 CLI 线程 R2 97 分钟收敛。<br><strong style="color:var(--brand)">阅读 →</strong></p>
+    </a>
+    <a class="card" href="extensions.html" style="display:block;color:inherit;text-decoration:none">
+      <div class="ico">🧩</div>
+      <h3>扩展中心：插件 / 技能 / API 预设</h3>
+      <p>89 个审计插件（5 分类 · 97 条规则，缺陷夹具 89/89 命中、干净夹具 0 发现）、204 条技能库（内置 4 + 技能卡 200）、36 个多供应商 API 预设（4 协议 · 89 个候选模型），另有 15 个可运行脚手架与 29 个复杂案例规格。<br><strong style="color:var(--brand)">阅读 →</strong></p>
+    </a>
+    <a class="card" href="acceptance.html" style="display:block;color:inherit;text-decoration:none">
+      <div class="ico">✅</div>
+      <h3>实跑验收</h3>
+      <p>native-api 整案 15/15 AC、CLI 单节点 / 多波次 / 整案 R1→R2、V-Bench、交付复验 73/73、桌面/便携发布包，全部有可复跑证据。<br><strong style="color:var(--brand)">阅读 →</strong></p>
+    </a>
+  </div>
+
+  <h2>一分钟上手</h2>
+  <pre><code># 1) 运行工作台（默认 http://127.0.0.1:4190，token 自动写入 .orchestrator/web-access-token）
+cd workflow-orchestrator &amp;&amp; npm run build &amp;&amp; npm run start:web
+
+# 2) 命令行只读查看
+node dist/cli/bpq.cjs status
+node dist/cli/bpq.cjs engines
+node dist/cli/bpq.cjs runs --limit 6
+
+# 3) 一键回归（参考一致性 + typecheck + build + 32 个 verify 门禁 + 38 个测试）
+cd .. &amp;&amp; node scripts/check.mjs
+
+# 4) 复跑 V-Bench v2 多产物基准（约 3.5 分钟）
+node workflow-orchestrator/node_modules/tsx/dist/cli.mjs benchmark/vbench-multi.mts --jobs 3</code></pre>
+
+  <h2>数字速览</h2>
+  <table>
+    <tr><th>维度</th><th>数字</th><th>证据</th></tr>
+    <tr><td><strong>参考基线一致性</strong></td><td>137 参考文件 · 75 localFixes · 56 localAdditions · 32 verify 门禁 · 38 需求/设计测试</td><td><span class="tag ok">PASS</span> <code>node scripts/check.mjs</code> exit 0</td></tr>
+    <tr><td><strong>扩展中心</strong></td><td>89 个审计插件（5 分类 · 97 规则）· 204 条技能 · 36 个 API 预设 / 4 协议 / 89 模型 · 15 脚手架 · 29 案例</td><td><code>plugins/</code> · <code>skills/</code> · <code>scaffolds/</code> · <code>cases/</code> · <code>docs/extensions.md</code></td></tr>
+    <tr><td><strong>V-Bench v2.1</strong></td><td>3 套件（2 产物 + 预检轴）· 67 突变体（57 缺陷 + 10 对照）· <strong>57/57 检出</strong> · 误报 0</td><td><code>benchmark/results/vbench-v2.md</code></td></tr>
+    <tr><td><strong>整案 native-api</strong></td><td>run-c8fb557e · 15/15 AC · 独立浏览器门禁 PASS · $18.22 · v2 113 文件 / 73 测试</td><td><code>送审/04-验收材料/</code></td></tr>
+    <tr><td><strong>整案 CLI 线程 R2</strong></td><td>run-e445001c · 第 1 轮 succeeded · 0 返工 · 97 分钟 · 172 文件 · 15/15 AC · 独立复验 43/43</td><td><code>native-cli-thread/r2-*</code></td></tr>
+    <tr><td><strong>发布包</strong></td><td>便携 Web 1.6 MB（16 文件）· Windows 桌面 152 MB（Electron 44，冒烟 2.8s 退出）</td><td><code>送审/04-验收材料/release/</code></td></tr>
+  </table>
+  <p class="muted">全部数字来自本仓库内可复跑命令的输出；详细口径与边界见各文档页与验收报告 §1–§28。</p>
+</main>
+
+<footer><div class="wrap"><span>编排器 · Requirements Engineering / Software Design / Workflow Orchestration</span><span><a href="../index.html">落地页</a> · <a href="https://github.com/yhwpxy/bpq" target="_blank" rel="noopener">GitHub</a></span></div></footer>
+</body>
+</html>

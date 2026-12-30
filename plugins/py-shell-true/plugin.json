@@ -1,0 +1,17 @@
+{
+  "id": "py-shell-true",
+  "name": "Python shell=True 检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "扫描 subprocess 调用中 shell=True 的写法。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "python",
+    "安全",
+    "注入"
+  ],
+  "rules": [
+    "py-shell-true"
+  ]
+}

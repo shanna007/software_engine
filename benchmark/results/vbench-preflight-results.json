@@ -1,0 +1,288 @@
+{
+  "summary": {
+    "benchmark": "编排器 V-Bench v2.1 · preflight",
+    "suite": "preflight",
+    "generatedAt": "2026-12-28T06:24:21.541Z",
+    "node": "v24.21.0",
+    "platform": "win32 x64",
+    "product": "benchmark/fixtures/mini-shop",
+    "productFiles": 6,
+    "totalDurationSec": 1,
+    "defects": {
+      "total": 9,
+      "caughtEither": 9,
+      "caughtByTests": 0,
+      "caughtByBrowser": 0,
+      "caughtByBoth": 0,
+      "testsOnly": 0,
+      "browserOnly": 0,
+      "missed": 0
+    },
+    "controls": {
+      "total": 4,
+      "ok": 4,
+      "falsePositives": 0
+    },
+    "timing": {
+      "avgTestsSec": 0,
+      "avgBrowserSec": 0,
+      "avgEitherSec": 0,
+      "avgPreflightSec": 0.03
+    }
+  },
+  "results": [
+    {
+      "id": "PF-CTRL-clean",
+      "kind": "control",
+      "layer": "control",
+      "category": "对照",
+      "title": "干净 mini-shop 工程（0 诊断）",
+      "expectedCategories": [],
+      "expectedPaths": [],
+      "verdict": "ok",
+      "diagnostics": [],
+      "durationMs": 75
+    },
+    {
+      "id": "PF-B01-comment-only",
+      "kind": "benign",
+      "layer": "benign",
+      "category": "良性改动",
+      "title": "仅新增一行注释",
+      "expectedCategories": [],
+      "expectedPaths": [],
+      "verdict": "ok",
+      "diagnostics": [],
+      "durationMs": 17
+    },
+    {
+      "id": "PF-B02-local-rename",
+      "kind": "benign",
+      "layer": "benign",
+      "category": "良性改动",
+      "title": "局部变量重命名（cents → amount）",
+      "expectedCategories": [],
+      "expectedPaths": [],
+      "verdict": "ok",
+      "diagnostics": [],
+      "durationMs": 17
+    },
+    {
+      "id": "PF-B03-extensionless-import",
+      "kind": "benign",
+      "layer": "benign",
+      "category": "良性改动",
+      "title": "无扩展名相对导入（./lib/format 应可解析到 format.js）",
+      "expectedCategories": [],
+      "expectedPaths": [],
+      "verdict": "ok",
+      "diagnostics": [],
+      "durationMs": 16
+    },
+    {
+      "id": "PF-M01-import-path-missing",
+      "kind": "defect",
+      "layer": "preflight",
+      "category": "本地导入",
+      "title": "直接导入指向不存在的文件（src/main.js → ./lib/format-missing.js）",
+      "expectedCategories": [
+        "import_missing"
+      ],
+      "expectedPaths": [
+        "src/main.js"
+      ],
+      "verdict": "caught",
+      "diagnostics": [
+        {
+          "category": "import_missing",
+          "path": "src/main.js",
+          "relatedPath": "./lib/format-missing.js",
+          "message": "✖ 项目结构预检：src/main.js 的本地导入 \"./lib/format-missing.js\" 无法解析（应为 src/lib/format-missing.js 或其扩展名/index）；请修正路径、扩展名或补齐缺失文件。"
+        }
+      ],
+      "durationMs": 18
+    },
+    {
+      "id": "PF-M02-transitive-import-missing",
+      "kind": "defect",
+      "layer": "preflight",
+      "category": "本地导入",
+      "title": "传递导入缺失（src/lib/format.js → ./money-v2.js）",
+      "expectedCategories": [
+        "import_missing"
+      ],
+      "expectedPaths": [
+        "src/lib/format.js"
+      ],
+      "verdict": "caught",
+      "diagnostics": [
+        {
+          "category": "import_missing",
+          "path": "src/lib/format.js",
+          "relatedPath": "./money-v2.js",
+          "message": "✖ 项目结构预检：src/lib/format.js 的本地导入 \"./money-v2.js\" 无法解析（应为 src/lib/money-v2.js 或其扩展名/index）；请修正路径、扩展名或补齐缺失文件。"
+        }
+      ],
+      "durationMs": 26
+    },
+    {
+      "id": "PF-M03-external-dep-undeclared",
+      "kind": "defect",
+      "layer": "preflight",
+      "category": "依赖声明",
+      "title": "导入了未在 package.json 声明的外部包 lodash",
+      "expectedCategories": [
+        "dependency_missing"
+      ],
+      "expectedPaths": [
+        "src/main.js"
+      ],
+      "verdict": "caught",
+      "diagnostics": [
+        {
+          "category": "dependency_missing",
+          "path": "src/main.js",
+          "relatedPath": "lodash",
+          "message": "✖ 项目结构预检：src/main.js 导入了外部包 \"lodash\"，但 package.json 未声明该依赖；请核对技术栈并补齐依赖清单，或改用内置模块/自实现。"
+        }
+      ],
+      "durationMs": 20
+    },
+    {
+      "id": "PF-M04-scoped-dep-undeclared",
+      "kind": "defect",
+      "layer": "preflight",
+      "category": "依赖声明",
+      "title": "导入了未声明的 scoped 包 @acme/zod",
+      "expectedCategories": [
+        "dependency_missing"
+      ],
+      "expectedPaths": [
+        "src/main.js"
+      ],
+      "verdict": "caught",
+      "diagnostics": [
+        {
+          "category": "dependency_missing",
+          "path": "src/main.js",
+          "relatedPath": "@acme/zod",
+          "message": "✖ 项目结构预检：src/main.js 导入了外部包 \"@acme/zod\"，但 package.json 未声明该依赖；请核对技术栈并补齐依赖清单，或改用内置模块/自实现。"
+        }
+      ],
+      "durationMs": 23
+    },
+    {
+      "id": "PF-M05-manifest-invalid-json",
+      "kind": "defect",
+      "layer": "preflight",
+      "category": "清单合法性",
+      "title": "package.json 不是有效 JSON（多了一个逗号）",
+      "expectedCategories": [
+        "manifest_invalid"
+      ],
+      "expectedPaths": [
+        "package.json"
+      ],
+      "verdict": "caught",
+      "diagnostics": [
+        {
+          "category": "manifest_invalid",
+          "path": "package.json",
+          "message": "✖ 项目结构预检：package.json 不是有效 JSON（Expected double-quoted property name in JSON at position 24 (line 2 column 23)）；请修复原文件，不要靠重装依赖绕过。"
+        }
+      ],
+      "durationMs": 25
+    },
+    {
+      "id": "PF-M06-html-entry-missing",
+      "kind": "defect",
+      "layer": "preflight",
+      "category": "静态 HTML",
+      "title": "index.html 的 module 入口脚本指向不存在的 /src/app.js",
+      "expectedCategories": [
+        "html_entry_missing"
+      ],
+      "expectedPaths": [
+        "index.html"
+      ],
+      "verdict": "caught",
+      "diagnostics": [
+        {
+          "category": "html_entry_missing",
+          "path": "index.html",
+          "relatedPath": "/src/app.js",
+          "message": "✖ 项目结构预检：index.html 的入口脚本 /src/app.js 不存在；请修正引用或补齐真实入口文件。"
+        }
+      ],
+      "durationMs": 23
+    },
+    {
+      "id": "PF-M07-html-style-missing",
+      "kind": "defect",
+      "layer": "preflight",
+      "category": "静态 HTML",
+      "title": "index.html 的样式表指向不存在的 /styles/theme.css",
+      "expectedCategories": [
+        "html_style_missing"
+      ],
+      "expectedPaths": [
+        "index.html"
+      ],
+      "verdict": "caught",
+      "diagnostics": [
+        {
+          "category": "html_style_missing",
+          "path": "index.html",
+          "relatedPath": "/styles/theme.css",
+          "message": "✖ 项目结构预检：index.html 引用的样式表 /styles/theme.css 不存在；请补齐样式文件或修正链接。"
+        }
+      ],
+      "durationMs": 23
+    },
+    {
+      "id": "PF-M08-html-module-src-missing",
+      "kind": "defect",
+      "layer": "preflight",
+      "category": "静态 HTML",
+      "title": "index.html 存在没有 src 的 module script（没有真实入口文件）",
+      "expectedCategories": [
+        "html_entry_missing"
+      ],
+      "expectedPaths": [
+        "index.html"
+      ],
+      "verdict": "caught",
+      "diagnostics": [
+        {
+          "category": "html_entry_missing",
+          "path": "index.html",
+          "message": "✖ 项目结构预检：index.html 存在没有 src 的 module script；请给出真实入口文件。"
+        }
+      ],
+      "durationMs": 22
+    },
+    {
+      "id": "PF-M09-declaration-removed",
+      "kind": "defect",
+      "layer": "preflight",
+      "category": "依赖声明",
+      "title": "package.json 删掉 dayjs 声明，但源码仍导入 dayjs",
+      "expectedCategories": [
+        "dependency_missing"
+      ],
+      "expectedPaths": [
+        "src/main.js"
+      ],
+      "verdict": "caught",
+      "diagnostics": [
+        {
+          "category": "dependency_missing",
+          "path": "src/main.js",
+          "relatedPath": "dayjs",
+          "message": "✖ 项目结构预检：src/main.js 导入了外部包 \"dayjs\"，但 package.json 未声明该依赖；请核对技术栈并补齐依赖清单，或改用内置模块/自实现。"
+        }
+      ],
+      "durationMs": 23
+    }
+  ]
+}

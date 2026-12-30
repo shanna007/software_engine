@@ -1,0 +1,16 @@
+{
+  "id": "workflow-permissions",
+  "name": "CI 工作流权限声明检查",
+  "version": "1.0.0",
+  "category": "workflow",
+  "description": "检查 .github/workflows/*.yml 是否缺少显式 permissions 声明。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "ci",
+    "供应链"
+  ],
+  "rules": [
+    "workflow-permissions"
+  ]
+}

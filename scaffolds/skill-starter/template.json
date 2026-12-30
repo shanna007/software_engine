@@ -1,0 +1,14 @@
+{
+  "id": "skill-starter",
+  "name": "技能卡起步模板",
+  "version": "1.0.0",
+  "category": "extension",
+  "description": "技能库技能卡模板：SKILL.md（frontmatter + 正文）+ README + 解析测试。",
+  "entry": "SKILL.md",
+  "engine": "node>=24",
+  "testCommand": "node --test",
+  "tags": [
+    "skill",
+    "knowledge"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "cache-lru",
+  "name": "LRU 缓存模板",
+  "version": "1.0.0",
+  "category": "library",
+  "description": "Map 实现 LRU 缓存：get/set 提升顺序，容量淘汰最久未用并暴露 keys。",
+  "entry": "src/lru.mjs",
+  "engine": "node>=24",
+  "testCommand": "node --test",
+  "tags": [
+    "cache",
+    "library"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "debugger-guard",
+  "name": "调试断点拦截",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "检查业务代码中遗留的 debugger 语句，避免交付物在浏览器里意外暂停。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "缺陷",
+    "交付"
+  ],
+  "rules": [
+    "no-debugger"
+  ]
+}

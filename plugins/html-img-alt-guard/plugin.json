@@ -1,0 +1,17 @@
+{
+  "id": "html-img-alt-guard",
+  "name": "图片 alt 属性检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "检查 <img> 标签是否缺少 alt 属性。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "web",
+    "html",
+    "可访问性"
+  ],
+  "rules": [
+    "html-img-alt"
+  ]
+}

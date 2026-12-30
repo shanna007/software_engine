@@ -1,0 +1,21 @@
+{
+  "id": "secret-scan",
+  "name": "密钥与凭据扫描",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "扫描交付目录中疑似泄露的私钥、云访问密钥、API Key、GitHub Token 与硬编码口令，命中即阻断。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "安全",
+    "密钥",
+    "阻断"
+  ],
+  "rules": [
+    "secret.private-key",
+    "secret.aws-access-key",
+    "secret.api-key-sk",
+    "secret.github-token",
+    "secret.hardcoded-credential"
+  ]
+}

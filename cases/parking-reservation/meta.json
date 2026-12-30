@@ -1,0 +1,17 @@
+{
+  "id": "parking-reservation",
+  "title": "校园停车位预约系统",
+  "domain": "交通",
+  "summary": "车位分区管理、时段预约、临停计费与出入记录。",
+  "scale": {
+    "requirements": 8,
+    "acceptance": 4,
+    "modules": 4
+  },
+  "tags": [
+    "交通",
+    "校园",
+    "案例模板"
+  ],
+  "specFile": "case.md"
+}

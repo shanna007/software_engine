@@ -1,0 +1,16 @@
+{
+  "id": "hardcoded-ip-guard",
+  "name": "硬编码公网 IP 检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "扫描源码中硬编码的公网 IPv4 地址（排除回环/内网/保留网段）。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "配置",
+    "网络"
+  ],
+  "rules": [
+    "hardcoded-ip"
+  ]
+}

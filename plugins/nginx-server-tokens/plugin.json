@@ -1,0 +1,16 @@
+{
+  "id": "nginx-server-tokens",
+  "name": "Nginx 版本号暴露检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "检查 nginx.conf 中 server_tokens on。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "nginx",
+    "安全"
+  ],
+  "rules": [
+    "nginx-server-tokens"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "anchor-blank-rel-guard",
+  "name": "新窗口链接安全属性",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "检查 target=\"_blank\" 的外链是否带 rel=\"noopener\"，防止反向标签劫持。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "web",
+    "html",
+    "安全"
+  ],
+  "rules": [
+    "anchor-blank-rel"
+  ]
+}

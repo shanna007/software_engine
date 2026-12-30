@@ -1,0 +1,16 @@
+{
+  "id": "markdown-unclosed-fence",
+  "name": "Markdown 代码块闭合检查",
+  "version": "1.0.0",
+  "category": "documentation",
+  "description": "统计 Markdown 中 ``` 围栏数量，数量为奇数说明存在未闭合代码块。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "文档",
+    "markdown"
+  ],
+  "rules": [
+    "markdown-unclosed-fence"
+  ]
+}

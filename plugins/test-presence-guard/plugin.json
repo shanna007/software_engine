@@ -1,0 +1,16 @@
+{
+  "id": "test-presence-guard",
+  "name": "测试资产存在性",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "项目含代码文件但没有任何测试文件（*.test.* / tests/ / verify/）时给出阻断信号。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "测试",
+    "门禁"
+  ],
+  "rules": [
+    "tests-present"
+  ]
+}

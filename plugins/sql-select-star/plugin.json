@@ -1,0 +1,16 @@
+{
+  "id": "sql-select-star",
+  "name": "SQL SELECT * 检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "扫描 SQL 中的 SELECT *（宽表与索引失效风险）。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "sql",
+    "性能"
+  ],
+  "rules": [
+    "sql-select-star"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "online-course-exam",
+  "title": "在线课程与考试平台",
+  "domain": "教育",
+  "summary": "课程章节、学习进度、题库组卷、限时考试与成绩分析。",
+  "scale": {
+    "requirements": 8,
+    "acceptance": 4,
+    "modules": 4
+  },
+  "tags": [
+    "教育",
+    "校园",
+    "案例模板"
+  ],
+  "specFile": "case.md"
+}

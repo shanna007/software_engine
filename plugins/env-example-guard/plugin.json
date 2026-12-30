@@ -1,0 +1,17 @@
+{
+  "id": "env-example-guard",
+  "name": "环境变量模板检查",
+  "version": "1.0.0",
+  "category": "integration",
+  "description": "存在 .env 但缺少 .env.example 时告警，并对比两份文件的配置项是否齐全。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "配置",
+    "交接"
+  ],
+  "rules": [
+    "env-example",
+    "env-example-keys"
+  ]
+}

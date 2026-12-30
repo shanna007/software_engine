@@ -1,0 +1,16 @@
+{
+  "id": "shell-strict-mode",
+  "name": "Shell 严格模式检查",
+  "version": "1.0.0",
+  "category": "workflow",
+  "description": "检查 shell 脚本是否缺少 set -e / set -euo pipefail 严格模式。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "shell",
+    "健壮性"
+  ],
+  "rules": [
+    "shell-strict-mode"
+  ]
+}

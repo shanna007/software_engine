@@ -1,0 +1,16 @@
+{
+  "id": "css-outline-none",
+  "name": "CSS 移除焦点轮廓检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "检查 CSS 中的 outline: none / 0（破坏键盘焦点可见性）。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "css",
+    "可访问性"
+  ],
+  "rules": [
+    "css-outline-none"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "editorconfig-missing",
+  "name": ".editorconfig 缺失检查",
+  "version": "1.0.0",
+  "category": "documentation",
+  "description": "存在 package.json 但根目录缺少 .editorconfig 时提醒统一缩进与换行风格。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "规范",
+    "协作"
+  ],
+  "rules": [
+    "editorconfig-missing"
+  ]
+}

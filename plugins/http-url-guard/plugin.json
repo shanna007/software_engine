@@ -1,0 +1,16 @@
+{
+  "id": "http-url-guard",
+  "name": "明文 HTTP 地址检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "扫描业务代码中硬编码的非本机 http:// 地址，提醒改用 HTTPS 或配置注入。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "安全",
+    "配置"
+  ],
+  "rules": [
+    "no-insecure-http"
+  ]
+}

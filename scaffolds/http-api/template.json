@@ -1,0 +1,15 @@
+{
+  "id": "http-api",
+  "name": "零依赖 HTTP API 模板",
+  "version": "1.0.0",
+  "category": "service",
+  "description": "基于 node:http 的 JSON API：/health 与内存 /items 增查，可导出 handler 直接测试。",
+  "entry": "src/server.mjs",
+  "engine": "node>=24",
+  "testCommand": "node --test",
+  "tags": [
+    "node",
+    "http",
+    "api"
+  ]
+}

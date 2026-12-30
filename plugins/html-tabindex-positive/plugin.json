@@ -1,0 +1,16 @@
+{
+  "id": "html-tabindex-positive",
+  "name": "HTML 正 tabindex 检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "检查 tabindex=\"1..9\" 正数（打乱自然焦点顺序）。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "web",
+    "可访问性"
+  ],
+  "rules": [
+    "html-tabindex-positive"
+  ]
+}

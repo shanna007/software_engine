@@ -1,0 +1,16 @@
+{
+  "id": "sql-drop-table",
+  "name": "SQL DROP TABLE 检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "检查 SQL/迁移脚本中的 DROP TABLE。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "sql",
+    "破坏性"
+  ],
+  "rules": [
+    "sql-drop-table"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "py-os-system",
+  "name": "Python os.system 调用检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "扫描 os.system( 直接执行 shell 命令。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "python",
+    "安全"
+  ],
+  "rules": [
+    "py-os-system"
+  ]
+}

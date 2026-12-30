@@ -1,0 +1,16 @@
+{
+  "id": "weak-hash-guard",
+  "name": "弱哈希算法检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "扫描 createHash/createHmac 使用 md5 或 sha1 的调用。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "安全",
+    "哈希"
+  ],
+  "rules": [
+    "weak-hash"
+  ]
+}

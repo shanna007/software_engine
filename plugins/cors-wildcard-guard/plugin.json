@@ -1,0 +1,17 @@
+{
+  "id": "cors-wildcard-guard",
+  "name": "CORS 通配来源检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "扫描 Access-Control-Allow-Origin 或 cors 配置被设为 * 的写法。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "web",
+    "安全",
+    "配置"
+  ],
+  "rules": [
+    "cors-wildcard"
+  ]
+}

@@ -1,0 +1,1023 @@
+{
+  "benchmark": "编排器 V-Bench v2.1 · multi-product + preflight",
+  "generatedAt": "2026-12-28T08:35:42.715Z",
+  "jobs": 3,
+  "ablationRequested": true,
+  "totals": {
+    "suites": 3,
+    "products": 2,
+    "mutants": 67,
+    "defects": 57,
+    "caughtEither": 57,
+    "missed": 0,
+    "controls": 10,
+    "controlsOk": 10,
+    "falsePositives": 0,
+    "productDefects": 48,
+    "caughtByTests": 45,
+    "caughtByBrowser": 11,
+    "caughtByBoth": 8,
+    "testsOnly": 37,
+    "browserOnly": 3,
+    "preflightDefects": 9,
+    "preflightCaught": 9
+  },
+  "ablation": {
+    "campus-v2": [
+      {
+        "id": "tests-only",
+        "label": "仅 AC 测试层",
+        "caught": 28,
+        "total": 31,
+        "missed": 3,
+        "falsePositives": 0
+      },
+      {
+        "id": "browser-only",
+        "label": "仅独立浏览器门禁",
+        "caught": 7,
+        "total": 31,
+        "missed": 24,
+        "falsePositives": 0
+      },
+      {
+        "id": "both",
+        "label": "两层组合（AC 测试 + 独立浏览器门禁）",
+        "caught": 31,
+        "total": 31,
+        "missed": 0,
+        "falsePositives": 0
+      }
+    ],
+    "cli-r2": [
+      {
+        "id": "tests-only",
+        "label": "仅 AC 测试层",
+        "caught": 17,
+        "total": 17,
+        "missed": 0,
+        "falsePositives": 0
+      },
+      {
+        "id": "browser-only",
+        "label": "仅独立浏览器门禁",
+        "caught": 4,
+        "total": 17,
+        "missed": 13,
+        "falsePositives": 0
+      },
+      {
+        "id": "both",
+        "label": "两层组合（AC 测试 + 独立浏览器门禁）",
+        "caught": 17,
+        "total": 17,
+        "missed": 0,
+        "falsePositives": 0
+      }
+    ]
+  },
+  "suites": [
+    {
+      "id": "campus-v2",
+      "kind": "product",
+      "label": "Product A · 校园二手交易平台 v2（native-api 交付，113 文件 / 73 测试）",
+      "product": "送审/04-验收材料/unzipped-product",
+      "resultsBase": "vbench",
+      "summary": {
+        "benchmark": "编排器 V-Bench v2 · campus-v2",
+        "suite": "campus-v2",
+        "generatedAt": "2026-12-28T08:30:41.612Z",
+        "node": "v24.21.0",
+        "platform": "win32 x64",
+        "product": "送审/04-验收材料/unzipped-product",
+        "productFiles": 113,
+        "options": {
+          "skipTests": false,
+          "skipBrowser": false,
+          "jobs": 3
+        },
+        "totalDurationSec": 139,
+        "defects": {
+          "total": 31,
+          "caughtEither": 31,
+          "caughtByTests": 28,
+          "caughtByBrowser": 7,
+          "caughtByBoth": 4,
+          "testsOnly": 24,
+          "browserOnly": 3,
+          "missed": 0
+        },
+        "controls": {
+          "total": 3,
+          "ok": 3,
+          "falsePositives": 0
+        },
+        "timing": {
+          "avgTestsSec": 2,
+          "avgBrowserSec": 12,
+          "avgEitherSec": 12
+        }
+      },
+      "mutants": [
+        {
+          "id": "CTRL-clean",
+          "kind": "control",
+          "layer": "control",
+          "category": "对照",
+          "title": "零缺陷产物（对照组）",
+          "verdict": "ok",
+          "detectedBy": []
+        },
+        {
+          "id": "B01-comment-only",
+          "kind": "benign",
+          "layer": "benign",
+          "category": "良性改动",
+          "title": "仅新增一行注释",
+          "verdict": "ok",
+          "detectedBy": []
+        },
+        {
+          "id": "B02-local-rename",
+          "kind": "benign",
+          "layer": "benign",
+          "category": "良性改动",
+          "title": "局部变量重命名（productsHtml → productGridHtml）",
+          "verdict": "ok",
+          "detectedBy": []
+        },
+        {
+          "id": "M01-login-form-removed",
+          "kind": "defect",
+          "layer": "web",
+          "category": "登录与会话",
+          "title": "/profile 登录表单缺少学号输入框（学生无法从浏览器登录）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests",
+            "browser"
+          ]
+        },
+        {
+          "id": "M02-seed-products-removed",
+          "kind": "defect",
+          "layer": "web",
+          "category": "种子数据",
+          "title": "空库启动不再预置种子商品（首屏/搜索无可加购商品）",
+          "verdict": "caught",
+          "detectedBy": [
+            "browser"
+          ]
+        },
+        {
+          "id": "M03-cart-auth-guard-removed",
+          "kind": "defect",
+          "layer": "web",
+          "category": "登录与会话",
+          "title": "未登录访问 /cart 不再引导登录（直接显示空购物车）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "M04-checkout-button-removed",
+          "kind": "defect",
+          "layer": "web",
+          "category": "下单流程",
+          "title": "购物车缺少「提交订单」按钮（浏览器无法下单）",
+          "verdict": "caught",
+          "detectedBy": [
+            "browser"
+          ]
+        },
+        {
+          "id": "M05-orders-list-empty",
+          "kind": "defect",
+          "layer": "web",
+          "category": "订单展示",
+          "title": "「我的订单」页面始终渲染空列表（订单已入库但用户看不到）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests",
+            "browser"
+          ]
+        },
+        {
+          "id": "M06-sessions-in-memory",
+          "kind": "defect",
+          "layer": "web",
+          "category": "SQLite 持久化",
+          "title": "会话令牌只存进程内 Map，不落 SQLite（服务重启后登录态丢失）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests",
+            "browser"
+          ]
+        },
+        {
+          "id": "M07-keyword-search-ignored",
+          "kind": "defect",
+          "layer": "web",
+          "category": "搜索筛选",
+          "title": "商品列表页忽略 keyword 参数（搜索框形同虚设，返回全部商品）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests",
+            "browser"
+          ]
+        },
+        {
+          "id": "M08-readyz-status-wrong",
+          "kind": "defect",
+          "layer": "web",
+          "category": "健康检查",
+          "title": "/readyz 无论数据库是否可用都返回 {status:\"ok\"}（就绪探针失约）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "M09-payment-idempotency-dropped",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "支付幂等",
+          "title": "支付回调跳过 callback_token 幂等去重（重复回调再次处理）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "M10-money-truncated-fraction",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "金额整数",
+          "title": "元转分只取角位、丢弃分位（\"12.34\" 元被算成 12.30 元）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "M11-payment-signature-skip",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "支付安全",
+          "title": "支付回调跳过 HMAC-SHA256 签名校验（伪造回调可通过）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "M12-admin-authz-bypass",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "权限控制",
+          "title": "学生访问运营接口不再返回 403（角色鉴权被绕过）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "M13-order-illegal-transition",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "订单状态机",
+          "title": "订单状态迁移不再校验合法性（任意非法状态迁移都放行）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "M14-inventory-overbooking",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "库存一致性",
+          "title": "下单预占库存不做余量校验与原子扣减（并发超卖）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "M15-audit-log-dropped",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "审计追溯",
+          "title": "appendAudit 直接返回 0，不写审计日志（关键操作不可追溯）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "M16-review-duplicate-overwritten",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "评价约束",
+          "title": "同一订单重复评价改为覆盖写入（不再拒绝重复评价，信用分可被刷）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "M17-image-count-limit-removed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "商品发布",
+          "title": "商品发布取消「最多 9 张图片」上限校验（服务层与数据层两道防线同时缺失）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "M18-search-keyword-ignored",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "搜索筛选",
+          "title": "搜索模块 buildSearchPlan 忽略 keyword（不过滤，全量返回）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "M19-complaint-escalation-skipped",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "投诉工单",
+          "title": "超时投诉工单不再自动升级到运营管理员",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "M20-list-add-button-broken",
+          "kind": "defect",
+          "layer": "web",
+          "category": "加购流程",
+          "title": "商品列表的「加入购物车」按钮提交到失效路由（列表页无法加购）",
+          "verdict": "caught",
+          "detectedBy": [
+            "browser"
+          ]
+        },
+        {
+          "id": "M21-review-credit-delta-zeroed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "评价与信用",
+          "title": "评价对信用分的权重全部归零（好评不再加分、差评不再扣分）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "M22-review-uncompleted-order-allowed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "评价约束",
+          "title": "未完成订单也可以评价（交易完成前置条件失效）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "M23-logout-does-not-revoke",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "登录与会话",
+          "title": "登出不再撤销会话（旧令牌仍可通过校验）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "M24-refresh-keeps-old-session",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "登录与会话",
+          "title": "刷新令牌签发新会话后不撤销旧会话（旧令牌仍有效）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "M25-student-id-mask-removed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "隐私脱敏",
+          "title": "学号脱敏失效（接口原样返回完整学号）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "M26-order-transition-check-inverted",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "订单状态机",
+          "title": "状态迁移判定 canTransition 恒为 false（合法迁移链全部被判非法）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "M27-search-max-price-ignored",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "搜索筛选",
+          "title": "搜索忽略最高价上限（maxCents 过滤失效）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "M28-search-price-asc-reversed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "搜索排序",
+          "title": "价格升序排序写反（price_asc 实际按价格降序）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "M29-image-mime-whitelist-removed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "商品发布",
+          "title": "图片 MIME 白名单校验被移除（非白名单类型图片可入库）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "M30-message-participant-bypass",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "消息隔离",
+          "title": "站内消息会话不再校验参与人（非买卖双方可查看他人订单会话）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "M31-offshelf-add-to-cart-allowed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "下架约束",
+          "title": "已下架商品仍可加入购物车（/cart/add 不再校验 published 状态）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cli-r2",
+      "kind": "product",
+      "label": "Product C · 校园二手交易平台 R2（原生 CLI 线程独立实现，172 文件 / 43 测试）",
+      "product": "送审/04-验收材料/native-cli-thread/complex-case-1-campus-marketplace-wf009-run-e445001c-final-snapshot.zip",
+      "resultsBase": "vbench-cli-r2",
+      "summary": {
+        "benchmark": "编排器 V-Bench v2 · cli-r2",
+        "suite": "cli-r2",
+        "generatedAt": "2026-12-28T04:00:18.170Z",
+        "node": "v24.21.0",
+        "platform": "win32 x64",
+        "product": "送审/04-验收材料/native-cli-thread/_r2-product",
+        "productFiles": 172,
+        "options": {
+          "skipTests": false,
+          "skipBrowser": false,
+          "jobs": 3
+        },
+        "totalDurationSec": 89,
+        "defects": {
+          "total": 17,
+          "caughtEither": 17,
+          "caughtByTests": 17,
+          "caughtByBrowser": 4,
+          "caughtByBoth": 4,
+          "testsOnly": 13,
+          "browserOnly": 0,
+          "missed": 0
+        },
+        "controls": {
+          "total": 3,
+          "ok": 3,
+          "falsePositives": 0
+        },
+        "timing": {
+          "avgTestsSec": 4,
+          "avgBrowserSec": 12,
+          "avgEitherSec": 12
+        }
+      },
+      "mutants": [
+        {
+          "id": "R2-CTRL-clean",
+          "kind": "control",
+          "layer": "control",
+          "category": "对照",
+          "title": "零缺陷 R2 产物（对照组）",
+          "verdict": "ok",
+          "detectedBy": []
+        },
+        {
+          "id": "R2-B01-comment-only",
+          "kind": "benign",
+          "layer": "benign",
+          "category": "良性改动",
+          "title": "仅新增一行注释（src/shared/seed.mjs）",
+          "verdict": "ok",
+          "detectedBy": []
+        },
+        {
+          "id": "R2-B02-local-rename",
+          "kind": "benign",
+          "layer": "benign",
+          "category": "良性改动",
+          "title": "局部变量重命名（categoryOptions → categorySelectOptions）",
+          "verdict": "ok",
+          "detectedBy": []
+        },
+        {
+          "id": "R2-M01-login-form-removed",
+          "kind": "defect",
+          "layer": "web",
+          "category": "登录与会话",
+          "title": "/profile 登录表单缺少学号输入框（学生无法从浏览器登录）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests",
+            "browser"
+          ]
+        },
+        {
+          "id": "R2-M02-seed-products-removed",
+          "kind": "defect",
+          "layer": "web",
+          "category": "种子数据",
+          "title": "空库启动不再预置种子商品（首屏/搜索无可加购商品）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests",
+            "browser"
+          ]
+        },
+        {
+          "id": "R2-M03-checkout-button-removed",
+          "kind": "defect",
+          "layer": "web",
+          "category": "下单流程",
+          "title": "购物车缺少「提交订单」按钮（浏览器无法下单）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "R2-M04-list-add-button-broken",
+          "kind": "defect",
+          "layer": "web",
+          "category": "加购流程",
+          "title": "商品列表的「加入购物车」表单提交到失效路由（列表页无法加购）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests",
+            "browser"
+          ]
+        },
+        {
+          "id": "R2-M05-search-keyword-ignored",
+          "kind": "defect",
+          "layer": "web",
+          "category": "搜索筛选",
+          "title": "共享搜索构造器忽略 keyword（不过滤，全量返回；测试与浏览器门禁双层可见）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests",
+            "browser"
+          ]
+        },
+        {
+          "id": "R2-M06-payment-signature-skip",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "支付安全",
+          "title": "支付回调跳过 HMAC-SHA256 签名校验（伪造回调可通过）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "R2-M07-callback-token-conflict-allowed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "支付幂等",
+          "title": "同一 callback_token 携带不同载荷时不再返回 409（冲突被吞掉，返回旧响应）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "R2-M08-payment-idempotency-dropped",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "支付幂等",
+          "title": "支付回调跳过 callback_token 幂等去重（重复回调再次入账/抛状态错）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "R2-M09-money-truncated-fraction",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "金额整数",
+          "title": "元转分丢弃分位（\"12.34\" 元被算成 12.30 元）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "R2-M10-admin-role-guard-bypassed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "权限控制",
+          "title": "角色守卫不再校验角色（学生可访问运营接口）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "R2-M11-order-access-guard-bypassed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "资源隔离",
+          "title": "订单访问守卫对任意已登录用户放行（跨用户可读他人订单）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "R2-M12-order-illegal-transition-allowed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "订单状态机",
+          "title": "订单状态迁移不再拒绝非法迁移（返回 cancelled 而非 409）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "R2-M13-audit-log-dropped",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "审计追溯",
+          "title": "appendAuditLog 直接返回 0，不写审计日志（关键操作不可追溯）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "R2-M14-complaint-escalation-skipped",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "投诉工单",
+          "title": "超时投诉工单不再自动升级到运营管理员",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "R2-M15-revoked-sessions-still-valid",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "登录与会话",
+          "title": "会话解析忽略 revoked_at（登出后旧访问令牌仍然有效）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "R2-M16-image-count-limit-removed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "商品发布",
+          "title": "图片数量上限校验被移除（超过上限的图片仍被接受）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        },
+        {
+          "id": "R2-M17-stock-oversell-guard-removed",
+          "kind": "defect",
+          "layer": "domain",
+          "category": "库存一致性",
+          "title": "下单预占库存失败后不再拒绝（并发超卖）",
+          "verdict": "caught",
+          "detectedBy": [
+            "tests"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "preflight",
+      "kind": "preflight",
+      "label": "第三评估轴 · 静态项目结构预检（mini-shop 夹具，6 文件 / 9 结构缺陷 + 4 对照）",
+      "product": "benchmark/fixtures/mini-shop",
+      "resultsBase": "vbench-preflight",
+      "summary": {
+        "benchmark": "编排器 V-Bench v2.1 · preflight",
+        "suite": "preflight",
+        "generatedAt": "2026-12-28T06:24:21.541Z",
+        "node": "v24.21.0",
+        "platform": "win32 x64",
+        "product": "benchmark/fixtures/mini-shop",
+        "productFiles": 6,
+        "totalDurationSec": 1,
+        "defects": {
+          "total": 9,
+          "caughtEither": 9,
+          "caughtByTests": 0,
+          "caughtByBrowser": 0,
+          "caughtByBoth": 0,
+          "testsOnly": 0,
+          "browserOnly": 0,
+          "missed": 0
+        },
+        "controls": {
+          "total": 4,
+          "ok": 4,
+          "falsePositives": 0
+        },
+        "timing": {
+          "avgTestsSec": 0,
+          "avgBrowserSec": 0,
+          "avgEitherSec": 0,
+          "avgPreflightSec": 0.03
+        }
+      },
+      "mutants": [
+        {
+          "id": "PF-CTRL-clean",
+          "kind": "control",
+          "layer": "control",
+          "category": "对照",
+          "title": "干净 mini-shop 工程（0 诊断）",
+          "verdict": "ok",
+          "expectedCategories": [],
+          "expectedPaths": [],
+          "diagnostics": []
+        },
+        {
+          "id": "PF-B01-comment-only",
+          "kind": "benign",
+          "layer": "benign",
+          "category": "良性改动",
+          "title": "仅新增一行注释",
+          "verdict": "ok",
+          "expectedCategories": [],
+          "expectedPaths": [],
+          "diagnostics": []
+        },
+        {
+          "id": "PF-B02-local-rename",
+          "kind": "benign",
+          "layer": "benign",
+          "category": "良性改动",
+          "title": "局部变量重命名（cents → amount）",
+          "verdict": "ok",
+          "expectedCategories": [],
+          "expectedPaths": [],
+          "diagnostics": []
+        },
+        {
+          "id": "PF-B03-extensionless-import",
+          "kind": "benign",
+          "layer": "benign",
+          "category": "良性改动",
+          "title": "无扩展名相对导入（./lib/format 应可解析到 format.js）",
+          "verdict": "ok",
+          "expectedCategories": [],
+          "expectedPaths": [],
+          "diagnostics": []
+        },
+        {
+          "id": "PF-M01-import-path-missing",
+          "kind": "defect",
+          "layer": "preflight",
+          "category": "本地导入",
+          "title": "直接导入指向不存在的文件（src/main.js → ./lib/format-missing.js）",
+          "verdict": "caught",
+          "expectedCategories": [
+            "import_missing"
+          ],
+          "expectedPaths": [
+            "src/main.js"
+          ],
+          "diagnostics": [
+            {
+              "category": "import_missing",
+              "path": "src/main.js"
+            }
+          ]
+        },
+        {
+          "id": "PF-M02-transitive-import-missing",
+          "kind": "defect",
+          "layer": "preflight",
+          "category": "本地导入",
+          "title": "传递导入缺失（src/lib/format.js → ./money-v2.js）",
+          "verdict": "caught",
+          "expectedCategories": [
+            "import_missing"
+          ],
+          "expectedPaths": [
+            "src/lib/format.js"
+          ],
+          "diagnostics": [
+            {
+              "category": "import_missing",
+              "path": "src/lib/format.js"
+            }
+          ]
+        },
+        {
+          "id": "PF-M03-external-dep-undeclared",
+          "kind": "defect",
+          "layer": "preflight",
+          "category": "依赖声明",
+          "title": "导入了未在 package.json 声明的外部包 lodash",
+          "verdict": "caught",
+          "expectedCategories": [
+            "dependency_missing"
+          ],
+          "expectedPaths": [
+            "src/main.js"
+          ],
+          "diagnostics": [
+            {
+              "category": "dependency_missing",
+              "path": "src/main.js"
+            }
+          ]
+        },
+        {
+          "id": "PF-M04-scoped-dep-undeclared",
+          "kind": "defect",
+          "layer": "preflight",
+          "category": "依赖声明",
+          "title": "导入了未声明的 scoped 包 @acme/zod",
+          "verdict": "caught",
+          "expectedCategories": [
+            "dependency_missing"
+          ],
+          "expectedPaths": [
+            "src/main.js"
+          ],
+          "diagnostics": [
+            {
+              "category": "dependency_missing",
+              "path": "src/main.js"
+            }
+          ]
+        },
+        {
+          "id": "PF-M05-manifest-invalid-json",
+          "kind": "defect",
+          "layer": "preflight",
+          "category": "清单合法性",
+          "title": "package.json 不是有效 JSON（多了一个逗号）",
+          "verdict": "caught",
+          "expectedCategories": [
+            "manifest_invalid"
+          ],
+          "expectedPaths": [
+            "package.json"
+          ],
+          "diagnostics": [
+            {
+              "category": "manifest_invalid",
+              "path": "package.json"
+            }
+          ]
+        },
+        {
+          "id": "PF-M06-html-entry-missing",
+          "kind": "defect",
+          "layer": "preflight",
+          "category": "静态 HTML",
+          "title": "index.html 的 module 入口脚本指向不存在的 /src/app.js",
+          "verdict": "caught",
+          "expectedCategories": [
+            "html_entry_missing"
+          ],
+          "expectedPaths": [
+            "index.html"
+          ],
+          "diagnostics": [
+            {
+              "category": "html_entry_missing",
+              "path": "index.html"
+            }
+          ]
+        },
+        {
+          "id": "PF-M07-html-style-missing",
+          "kind": "defect",
+          "layer": "preflight",
+          "category": "静态 HTML",
+          "title": "index.html 的样式表指向不存在的 /styles/theme.css",
+          "verdict": "caught",
+          "expectedCategories": [
+            "html_style_missing"
+          ],
+          "expectedPaths": [
+            "index.html"
+          ],
+          "diagnostics": [
+            {
+              "category": "html_style_missing",
+              "path": "index.html"
+            }
+          ]
+        },
+        {
+          "id": "PF-M08-html-module-src-missing",
+          "kind": "defect",
+          "layer": "preflight",
+          "category": "静态 HTML",
+          "title": "index.html 存在没有 src 的 module script（没有真实入口文件）",
+          "verdict": "caught",
+          "expectedCategories": [
+            "html_entry_missing"
+          ],
+          "expectedPaths": [
+            "index.html"
+          ],
+          "diagnostics": [
+            {
+              "category": "html_entry_missing",
+              "path": "index.html"
+            }
+          ]
+        },
+        {
+          "id": "PF-M09-declaration-removed",
+          "kind": "defect",
+          "layer": "preflight",
+          "category": "依赖声明",
+          "title": "package.json 删掉 dayjs 声明，但源码仍导入 dayjs",
+          "verdict": "caught",
+          "expectedCategories": [
+            "dependency_missing"
+          ],
+          "expectedPaths": [
+            "src/main.js"
+          ],
+          "diagnostics": [
+            {
+              "category": "dependency_missing",
+              "path": "src/main.js"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

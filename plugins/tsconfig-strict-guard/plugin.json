@@ -1,0 +1,17 @@
+{
+  "id": "tsconfig-strict-guard",
+  "name": "TypeScript strict 检查",
+  "version": "1.0.0",
+  "category": "workflow",
+  "description": "存在 tsconfig.json 且未开启 strict 时给出告警。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "typescript",
+    "类型",
+    "质量"
+  ],
+  "rules": [
+    "tsconfig-strict"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "study-room",
+  "title": "自习室与研讨间预约",
+  "domain": "校园服务",
+  "summary": "房间座位管理、时段预约、签到占座与超时释放。",
+  "scale": {
+    "requirements": 8,
+    "acceptance": 4,
+    "modules": 4
+  },
+  "tags": [
+    "校园服务",
+    "校园",
+    "案例模板"
+  ],
+  "specFile": "case.md"
+}

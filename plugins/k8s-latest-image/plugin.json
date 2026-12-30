@@ -1,0 +1,16 @@
+{
+  "id": "k8s-latest-image",
+  "name": "K8s latest 镜像标签检查",
+  "version": "1.0.0",
+  "category": "workflow",
+  "description": "扫描 YAML 中 image: ...:latest 的不固定镜像。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "kubernetes",
+    "可复现"
+  ],
+  "rules": [
+    "k8s-latest-image"
+  ]
+}

@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main, 'feat/**', 'submission-**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # 独立浏览器门禁需要本机 Edge/Chromium，windows-latest 自带 Edge。
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: workflow-orchestrator/package-lock.json
+
+      - name: Install dependencies
+        run: npm run setup
+
+      - name: Check (reference manifest → typecheck → build → verify gates → tests)
+        run: npm run check
+
+      - name: Validate V-Bench v2 mutant dataset (54 mutants, exact edit hits)
+        run: node workflow-orchestrator/node_modules/tsx/dist/cli.mjs benchmark/validate-mutants.mts
+
+      - name: V-Bench v2 multi-product benchmark (2 products x 54 mutants: 48 defects + 6 controls)
+        run: node workflow-orchestrator/node_modules/tsx/dist/cli.mjs benchmark/vbench-multi.mts --jobs 3
+
+      - name: Delivery package clean-directory re-verification
+        run: node workflow-orchestrator/node_modules/tsx/dist/cli.mjs scripts/delivery-reverify.mts

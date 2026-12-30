@@ -1,0 +1,187 @@
+[
+  {
+    "id": "design-955e0a12-6ffc-420d-b460-486bba736e78",
+    "generations": [
+      {
+        "id": "generation-987b22c0-5ca7-4e1a-849e-2471d23ffbfd",
+        "status": "failed",
+        "eligible": false,
+        "diagnostics": [
+          {
+            "path": "$",
+            "code": "invalid_output",
+            "message": "$.designChecks[0]: unexpected property",
+            "severity": "error"
+          }
+        ]
+      },
+      {
+        "id": "generation-ae667a9e-f162-4d1e-964f-ee80dc49dc95",
+        "status": "failed",
+        "eligible": false,
+        "diagnostics": [
+          {
+            "path": "trace.FR-0c519fd59f139a89f47f",
+            "code": "ownership_mismatch",
+            "message": "需求的模块归属与追踪表不一致",
+            "severity": "error"
+          },
+          {
+            "path": "trace.FR-c086e7fd162d336ff4a3",
+            "code": "ownership_mismatch",
+            "message": "需求的模块归属与追踪表不一致",
+            "severity": "error"
+          },
+          {
+            "path": "trace.FR-21a38a79895039914c32",
+            "code": "ownership_mismatch",
+            "message": "需求的模块归属与追踪表不一致",
+            "severity": "error"
+          },
+          {
+            "path": "decisions[0].evidence",
+            "code": "unknown_evidence",
+            "message": "证据 prd-5d675ecf-5fef-42b1-acf0-1c25236abcf2 不在基线或源码清单中",
+            "severity": "error"
+          },
+          {
+            "path": "decisions[1].evidence",
+            "code": "unknown_evidence",
+            "message": "证据 prd-5d675ecf-5fef-42b1-acf0-1c25236abcf2 不在基线或源码清单中",
+            "severity": "error"
+          },
+          {
+            "path": "decisions[1].evidence",
+            "code": "unknown_evidence",
+            "message": "证据 int-e01fb2ff 不在基线或源码清单中",
+            "severity": "error"
+          },
+          {
+            "path": "decisions[2].evidence",
+            "code": "unknown_evidence",
+            "message": "证据 int-e01fb2ff 不在基线或源码清单中",
+            "severity": "error"
+          },
+          {
+            "path": "decisions[2].evidence",
+            "code": "unknown_evidence",
+            "message": "证据 prd-5d675ecf-5fef-42b1-acf0-1c25236abcf2 不在基线或源码清单中",
+            "severity": "error"
+          },
+          {
+            "path": "decisions[3].evidence",
+            "code": "unknown_evidence",
+            "message": "证据 int-e01fb2ff 不在基线或源码清单中",
+            "severity": "error"
+          },
+          {
+            "path": "decisions[3].evidence",
+            "code": "unknown_evidence",
+            "message": "证据 prd-5d675ecf-5fef-42b1-acf0-1c25236abcf2 不在基线或源码清单中",
+            "severity": "error"
+          },
+          {
+            "path": "decisions[4].evidence",
+            "code": "unknown_evidence",
+            "message": "证据 int-e01fb2ff 不在基线或源码清单中",
+            "severity": "error"
+          },
+          {
+            "path": "decisions[4].evidence",
+            "code": "unknown_evidence",
+            "message": "证据 prd-5d675ecf-5fef-42b1-acf0-1c25236abcf2 不在基线或源码清单中",
+            "severity": "error"
+          },
+          {
+            "path": "decisions[5].evidence",
+            "code": "unknown_evidence",
+            "message": "证据 prd-5d675ecf-5fef-42b1-acf0-1c25236abcf2 不在基线或源码清单中",
+            "severity": "error"
+          },
+          {
+            "path": "decisions[5].evidence",
+            "code": "unknown_evidence",
+            "message": "证据 int-e01fb2ff 不在基线或源码清单中",
+            "severity": "error"
+          },
+          {
+            "path": "decisions[6].evidence",
+            "code": "unknown_evidence",
+            "message": "证据 prd-5d675ecf-5fef-42b1-acf0-1c25236abcf2 不在基线或源码清单中",
+            "severity": "error"
+          }
+        ],
+        "modules": 3
+      }
+    ],
+    "revisions": []
+  },
+  {
+    "id": "design-699f3a7e-06e2-4acc-9787-bbe4c4946587",
+    "generations": [
+      {
+        "id": "generation-627ea871-8ea9-4ef0-b13b-72b2aed41200",
+        "status": "failed",
+        "eligible": false,
+        "diagnostics": [
+          {
+            "path": "modules[1].dependsOn",
+            "code": "missing_interface",
+            "message": "collection 与 storage 缺少跨模块契约",
+            "severity": "error"
+          }
+        ],
+        "modules": 3
+      },
+      {
+        "id": "generation-34014b61-68e0-430d-af5f-f0972b88571f",
+        "status": "ready",
+        "eligible": true,
+        "diagnostics": [],
+        "modules": 2
+      }
+    ],
+    "revisions": [
+      {
+        "revision": 1,
+        "hash": "e7e17505ca6d7e914dcbd71cc6d7e8b5928b44db16d389d0f445cd6e79b7dc95"
+      }
+    ]
+  },
+  {
+    "id": "design-a87ff3e1-eeaf-4c44-8f31-0c553989982b",
+    "generations": [
+      {
+        "id": "generation-a05ae060-c4e7-4342-b591-4a37b32b526d",
+        "status": "ready",
+        "eligible": true,
+        "diagnostics": [],
+        "modules": 2
+      }
+    ],
+    "revisions": [
+      {
+        "revision": 1,
+        "hash": "e97af863739f80ef7ab1341fd884d31b380ea699cc57cb35c253f7d1e9d0a096"
+      }
+    ]
+  },
+  {
+    "id": "design-3415d011-5c28-4056-b7fa-a401cd2b5f38",
+    "generations": [
+      {
+        "id": "generation-1ce5fe6f-2382-4deb-ae8c-27732d706aec",
+        "status": "ready",
+        "eligible": true,
+        "diagnostics": [],
+        "modules": 2
+      }
+    ],
+    "revisions": [
+      {
+        "revision": 1,
+        "hash": "940bd13219e4fcf93b5a45027bd6cb9081c1eeb22e82efc762318508ad5d3def"
+      }
+    ]
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "id": "go-fmt-print",
+  "name": "Go 调试输出检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "扫描 Go 源码中的 fmt.Print/Println/Printf 调试输出。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "go",
+    "调试"
+  ],
+  "rules": [
+    "go-fmt-print"
+  ]
+}

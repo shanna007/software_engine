@@ -1,0 +1,17 @@
+{
+  "id": "duplicate-id-guard",
+  "name": "HTML 重复 id 检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "检查单个 HTML 文件内是否存在重复的 id 属性。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "web",
+    "html",
+    "缺陷"
+  ],
+  "rules": [
+    "html-duplicate-id"
+  ]
+}

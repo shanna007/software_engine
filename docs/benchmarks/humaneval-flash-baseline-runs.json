@@ -1,0 +1,56 @@
+{
+  "model": "deepseek-flash",
+  "sample": "HumanEval indices 0,8,...,152 (20 tasks)",
+  "runs": [
+    {
+      "run": 1,
+      "file": "humaneval-baseline-2026-12-15T05-05-04.json",
+      "passed": 20,
+      "total": 20,
+      "failedTasks": [],
+      "costUsd": 0.0035,
+      "durationMs": 11361
+    },
+    {
+      "run": 2,
+      "file": "humaneval-baseline-2026-12-15T05-06-50.json",
+      "passed": 19,
+      "total": 20,
+      "failedTasks": [
+        "HumanEval/32"
+      ],
+      "costUsd": 0.0038,
+      "durationMs": 12731
+    },
+    {
+      "run": 3,
+      "file": "humaneval-baseline-2026-12-15T05-13-42.json",
+      "passed": 20,
+      "total": 20,
+      "failedTasks": [],
+      "costUsd": 0.0044,
+      "durationMs": 13271
+    },
+    {
+      "run": 4,
+      "file": "humaneval-baseline-2026-12-15T05-13-56.json",
+      "passed": 18,
+      "total": 20,
+      "failedTasks": [
+        "HumanEval/32",
+        "HumanEval/40"
+      ],
+      "costUsd": 0.004,
+      "durationMs": 73228
+    },
+    {
+      "run": 5,
+      "file": "humaneval-baseline-2026-12-15T05-15-09.json",
+      "passed": 20,
+      "total": 20,
+      "failedTasks": [],
+      "costUsd": 0.0042,
+      "durationMs": 13250
+    }
+  ]
+}

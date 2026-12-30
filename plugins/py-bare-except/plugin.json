@@ -1,0 +1,16 @@
+{
+  "id": "py-bare-except",
+  "name": "Python 裸 except 检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "检查 Python 代码中的裸 except:，它会吞掉包括 KeyboardInterrupt 在内的所有异常。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "python",
+    "缺陷"
+  ],
+  "rules": [
+    "py-bare-except"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "cookie-flags-guard",
+  "name": "Cookie 安全属性检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "扫描 Set-Cookie 响应头是否缺少 HttpOnly 或 SameSite 属性。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "web",
+    "安全",
+    "Cookie"
+  ],
+  "rules": [
+    "cookie-flags"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "compose-privileged",
+  "name": "Compose 特权模式检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "检查 docker-compose 中的 privileged: true。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "docker",
+    "安全"
+  ],
+  "rules": [
+    "compose-privileged"
+  ]
+}

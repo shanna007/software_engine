@@ -1,0 +1,115 @@
+{
+  "runId": "run-e8ddf221",
+  "status": "succeeded",
+  "reworkCount": 2,
+  "maxReworkIterations": 3,
+  "completedNodes": 38,
+  "totalNodes": 40,
+  "failedNodes": 0,
+  "spentUsd": 6.848171,
+  "failedNodeDetails": [],
+  "interventionsAutoApproved": [],
+  "auditTail": [
+    {
+      "id": "aud-451b2fa8",
+      "workflowId": "wf-9877381a",
+      "runId": "run-e8ddf221",
+      "category": "execution",
+      "author": "产物管理器",
+      "title": "产物快照已生成",
+      "detail": "已保存 113 个文件和产物清单。",
+      "createdAt": "2026-12-21T16:35:01.541Z"
+    },
+    {
+      "id": "aud-9629afaf",
+      "workflowId": "wf-9877381a",
+      "runId": "run-e8ddf221",
+      "category": "checkpoint",
+      "author": "RecoveryController",
+      "title": "有界返工 #2 已通过以下引用回退：refs/orchestrator-backup/run-e8ddf221/1797870063113",
+      "detail": "存在 2 条无法派单的缺陷（BUG-R2-07, BUG-R2-08），回退整包。 已重置 36 个节点（整包回退需 36 个），起点为 P3.RST",
+      "createdAt": "2026-12-21T16:21:03.382Z"
+    },
+    {
+      "id": "aud-3a324d98",
+      "workflowId": "wf-9877381a",
+      "runId": "run-e8ddf221",
+      "category": "execution",
+      "author": "OrchestratorEngine",
+      "title": "节点 P3.GATE 失败",
+      "detail": "命令门禁 \"AC 验收命令（12 条）\" 的退出码为 1",
+      "createdAt": "2026-12-21T16:21:03.106Z"
+    },
+    {
+      "id": "aud-3fcfd363",
+      "workflowId": "wf-9877381a",
+      "runId": "run-e8ddf221",
+      "category": "validation",
+      "author": "缺陷核销台账",
+      "title": "第 2 轮门禁失败：从输出抽取 12 条缺陷",
+      "detail": "BUG-R1-01 [major] 未派单 ← 测试失败：SyntaxError: The requested module './errors.mjs' does not provide an export；BUG-R1-02 [major] P2.T9 ← 测试失败：✖ test\\admin-audit.test.mjs (82.543ms)；BUG-R1-03 [major] P2.T9 ← 测试失败：✖ failing tests: test at test\\admin-audit.test.mjs:1:1；BUG-R1-04 [major] P2.T9 ← 测试失败：✖ test\\admin-audit.test.mjs (82.543ms) file:///D:/test/orchestrator/bpq-fea；BUG-R1-05 [major] P2.T11 ← 测试失败：✖ test\\permission-403.test.mjs (64.9121ms)；BUG-R1-06 [major] P2.T11 ← 测试失败：✖ failing tests: test at test\\permission-403.test.mjs:1:1；BUG-R2-01 [major] P2.T5 ← 测试失败：ReferenceError: test is not defined at file:///D:/test/orchestrator/bpq-fea；BUG-R2-02 [major] P2.T5 ← 测试失败：✖ test\\order-state.test.mjs (61.6363ms)；BUG-R2-03 [major] P2.T5 ← 测试失败：✖ failing tests: test at test\\order-state.test.mjs:1:1；BUG-R2-04 [major] P2.T8 ← 测试失败：✖ FR-10 管理员处理工单 (0.3022ms)；BUG-R2-05 [major] P2.T8 ← 测试失败：✖ failing tests: test at test\\review-complaint.test.mjs:105:1；BUG-R2-06 [major] P2.T8 ← 测试失败：✖ FR-10 管理员处理工单 (0.3022ms) at ComplaintService.createTicket (file:///D:/tes；BUG-R2-07 [major] 未派单 ← 测试失败：{\"ts\":\"2026-12-21T16:21:02.885Z\",\"level\":\"error\",\"source\":\"ops\",\"message\":\"；BUG-R2-08 [major] 未派单 ← 测试失败：{\"ts\":\"2026-12-21T16:21:02.886Z\",\"level\":\"error\",\"source\":\"ops\",\"message\":\"；BUG-R2-09 [major] P2.T14 ← 测试失败：✖ FR-16 bootstrap 启动并返回可编程句柄 (0.5029ms)；BUG-R2-10 [major] P2.T14 ← 测试失败：✖ failing tests: test at test\\health-restart.test.mjs:130:1；BUG-R2-11 [major] P2.T14 ← 测试失败：✖ FR-16 bootstrap 启动并返回可编程句柄 (0.5029ms) at loadConfig (file:///D:/test/orch；BUG-R2-12 [major] P2.T14 ← 测试失败：TypeError: invalid port: 0 at loadConfig (file:///D:/test/orchestrator/bpq-",
+      "createdAt": "2026-12-21T16:21:03.095Z"
+    },
+    {
+      "id": "aud-5a8754c2",
+      "workflowId": "wf-9877381a",
+      "runId": "run-e8ddf221",
+      "category": "checkpoint",
+      "author": "RecoveryController",
+      "title": "有界返工 #1 已通过以下引用回退：refs/orchestrator-backup/run-e8ddf221/1797869252398",
+      "detail": "存在 1 条无法派单的缺陷（BUG-R1-01），回退整包。 已重置 36 个节点（整包回退需 36 个），起点为 P3.RST",
+      "createdAt": "2026-12-21T16:07:32.673Z"
+    },
+    {
+      "id": "aud-e70063e5",
+      "workflowId": "wf-9877381a",
+      "runId": "run-e8ddf221",
+      "category": "execution",
+      "author": "OrchestratorEngine",
+      "title": "节点 P3.GATE 失败",
+      "detail": "命令门禁 \"AC 验收命令（12 条）\" 的退出码为 1",
+      "createdAt": "2026-12-21T16:07:32.393Z"
+    },
+    {
+      "id": "aud-8e562175",
+      "workflowId": "wf-9877381a",
+      "runId": "run-e8ddf221",
+      "category": "validation",
+      "author": "缺陷核销台账",
+      "title": "第 1 轮门禁失败：从输出抽取 6 条缺陷",
+      "detail": "BUG-R1-01 [major] 未派单 ← 测试失败：SyntaxError: The requested module './errors.mjs' does not provide an export；BUG-R1-02 [major] P2.T9 ← 测试失败：✖ test\\admin-audit.test.mjs (82.543ms)；BUG-R1-03 [major] P2.T9 ← 测试失败：✖ failing tests: test at test\\admin-audit.test.mjs:1:1；BUG-R1-04 [major] P2.T9 ← 测试失败：✖ test\\admin-audit.test.mjs (82.543ms) file:///D:/test/orchestrator/bpq-fea；BUG-R1-05 [major] P2.T11 ← 测试失败：✖ test\\permission-403.test.mjs (64.9121ms)；BUG-R1-06 [major] P2.T11 ← 测试失败：✖ failing tests: test at test\\permission-403.test.mjs:1:1",
+      "createdAt": "2026-12-21T16:07:32.389Z"
+    },
+    {
+      "id": "aud-b780ea94",
+      "workflowId": "wf-9877381a",
+      "runId": "run-e8ddf221",
+      "category": "execution",
+      "author": "Operator",
+      "title": "已为以下节点排入手动重试：P2.T15",
+      "detail": "已重置 P2.T15 为待执行，并恢复调度。",
+      "createdAt": "2026-12-21T16:02:52.727Z"
+    },
+    {
+      "id": "aud-9833a66a",
+      "workflowId": "wf-9877381a",
+      "runId": "run-e8ddf221",
+      "category": "execution",
+      "author": "OrchestratorEngine",
+      "title": "节点 P2.T15 失败",
+      "detail": "模型调用超时（包含资源等待时间）",
+      "createdAt": "2026-12-21T15:46:25.213Z"
+    },
+    {
+      "id": "aud-bad0399d",
+      "workflowId": "wf-9877381a",
+      "runId": "run-e8ddf221",
+      "category": "execution",
+      "author": "OrchestratorEngine",
+      "title": "已启动运行 run-e8ddf221 (v1.0)",
+      "detail": "Worktree=D:\\test\\orchestrator\\bpq-feat-reference-alignment-472cd7a\\workflow-orchestrator\\.orchestrator\\worktrees\\ws-e929befc-run-e8ddf221 分支=orchestrator/run-e8ddf221",
+      "createdAt": "2026-12-21T15:32:46.054Z"
+    }
+  ],
+  "finishedAt": "2026-12-21T16:35:05.328Z"
+}

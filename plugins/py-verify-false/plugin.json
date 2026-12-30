@@ -1,0 +1,17 @@
+{
+  "id": "py-verify-false",
+  "name": "Python TLS 校验关闭检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "扫描 requests 等调用中 verify=False 关闭证书校验的写法。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "python",
+    "安全",
+    "tls"
+  ],
+  "rules": [
+    "py-verify-false"
+  ]
+}

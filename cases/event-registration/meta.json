@@ -1,0 +1,17 @@
+{
+  "id": "event-registration",
+  "title": "大型活动报名与票务",
+  "domain": "活动管理",
+  "summary": "活动发布、票种库存、实名报名、验票核销与退票。",
+  "scale": {
+    "requirements": 8,
+    "acceptance": 4,
+    "modules": 4
+  },
+  "tags": [
+    "活动管理",
+    "校园",
+    "案例模板"
+  ],
+  "specFile": "case.md"
+}

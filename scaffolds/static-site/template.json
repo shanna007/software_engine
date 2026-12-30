@@ -1,0 +1,15 @@
+{
+  "id": "static-site",
+  "name": "静态站点模板",
+  "version": "1.0.0",
+  "category": "web",
+  "description": "零依赖静态站点：index.html + styles.css + 按钮交互脚本与内容测试。",
+  "entry": "index.html",
+  "engine": "node>=24",
+  "testCommand": "node --test",
+  "tags": [
+    "html",
+    "css",
+    "web"
+  ]
+}

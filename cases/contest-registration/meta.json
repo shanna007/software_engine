@@ -1,0 +1,17 @@
+{
+  "id": "contest-registration",
+  "title": "学科竞赛报名与作品提交",
+  "domain": "竞赛管理",
+  "summary": "赛事发布、组队报名、作品提交、评审打分与结果公示。",
+  "scale": {
+    "requirements": 8,
+    "acceptance": 4,
+    "modules": 4
+  },
+  "tags": [
+    "竞赛管理",
+    "校园",
+    "案例模板"
+  ],
+  "specFile": "case.md"
+}

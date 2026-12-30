@@ -1,0 +1,16 @@
+{
+  "id": "shell-injection-guard",
+  "name": "命令注入面检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "扫描 exec / execSync / execFileSync 中拼接变量或模板字符串的调用。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "安全",
+    "注入"
+  ],
+  "rules": [
+    "shell-injection"
+  ]
+}

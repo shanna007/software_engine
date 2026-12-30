@@ -1,0 +1,16 @@
+{
+  "id": "py-debug-print",
+  "name": "Python 调试输出检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "扫描 Python 源码中的 print( 调试输出（跳过测试）。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "python",
+    "调试"
+  ],
+  "rules": [
+    "py-debug-print"
+  ]
+}

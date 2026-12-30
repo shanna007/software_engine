@@ -1,0 +1,14 @@
+{
+  "id": "events-bus",
+  "name": "事件总线模板",
+  "version": "1.0.0",
+  "category": "library",
+  "description": "轻量事件总线：on / off / emit 与一次性监听，支持通配符 * 统计。",
+  "entry": "src/bus.mjs",
+  "engine": "node>=24",
+  "testCommand": "node --test",
+  "tags": [
+    "events",
+    "library"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "scaffold-esm-library",
+  "version": "1.0.0",
+  "type": "module",
+  "exports": "./src/index.mjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}

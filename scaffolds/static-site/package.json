@@ -1,0 +1,9 @@
+{
+  "name": "scaffold-static-site",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node -e \"console.log('open index.html')\"",
+    "test": "node --test"
+  }
+}

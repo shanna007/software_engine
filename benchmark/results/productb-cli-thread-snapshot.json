@@ -1,0 +1,23 @@
+{
+  "generatedAt": "2026-12-28T01:44:10.788Z",
+  "target": "product-b-cli-thread-snapshot",
+  "description": "整案 CLI 线程 run-1a9e8c24 首轮快照（P2.CKPT ba6d0265，175 文件 / 17 测试文件 / 34 用例；证据：送审/04-验收材料/native-cli-thread/complex-case-1-campus-marketplace-wf007-run-1a9e8c24-p2-snapshot.zip）",
+  "productFiles": 175,
+  "tests": {
+    "passed": true,
+    "total": 34,
+    "pass": 34,
+    "fail": 0,
+    "durationMs": 3916
+  },
+  "browserGate": {
+    "passed": false,
+    "durationMs": 7961,
+    "summary": "独立浏览器检查失败",
+    "findings": [
+      "✖ src/web/server.mjs 浏览器实测失败：/products 搜索前没有可加购商品",
+      "✖ src/web/server.mjs 浏览器实测失败：/products 缺少可用的加购控件"
+    ]
+  },
+  "interpretation": "该产物自带 34 个测试全部通过，但独立浏览器门禁失败：空库启动没有种子商品（/products 搜索前没有可加购商品）且缺少可用的加购控件。验证系统在真实 CLI 产物上抓到自写测试漏掉的缺口。"
+}

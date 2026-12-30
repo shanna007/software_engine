@@ -1,0 +1,16 @@
+{
+  "id": "shell-curl-pipe-sh",
+  "name": "Shell 远程脚本直管检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "检查 curl/wget 管道到 sh/bash 的写法。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "shell",
+    "安全"
+  ],
+  "rules": [
+    "shell-curl-pipe-sh"
+  ]
+}

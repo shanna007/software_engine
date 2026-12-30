@@ -1,0 +1,16 @@
+{
+  "id": "large-file-guard",
+  "name": "大文件与单文件规模检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "标记超过 120 KB 的文本/源码文件（排除锁文件与压缩产物），提示拆分或外置资产。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "规模",
+    "可维护性"
+  ],
+  "rules": [
+    "large-file"
+  ]
+}

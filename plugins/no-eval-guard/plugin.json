@@ -1,0 +1,16 @@
+{
+  "id": "no-eval-guard",
+  "name": "动态代码执行检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "扫描源码中的 eval( 与 new Function( 调用，提示改用安全解析或显式函数。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "安全",
+    "注入"
+  ],
+  "rules": [
+    "no-eval"
+  ]
+}

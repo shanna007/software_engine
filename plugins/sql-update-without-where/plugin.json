@@ -1,0 +1,16 @@
+{
+  "id": "sql-update-without-where",
+  "name": "SQL 无 WHERE 更新检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "检查没有 WHERE 条件的 UPDATE 语句。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "sql",
+    "破坏性"
+  ],
+  "rules": [
+    "sql-update-without-where"
+  ]
+}

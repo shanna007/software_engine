@@ -1,0 +1,17 @@
+{
+  "id": "placeholder-test-script-guard",
+  "name": "占位测试脚本检查",
+  "version": "1.0.0",
+  "category": "workflow",
+  "description": "识别 package.json 中仍为 \"no test specified\" 之类占位命令的 test 脚本。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "node",
+    "测试",
+    "交付"
+  ],
+  "rules": [
+    "placeholder-test-script"
+  ]
+}

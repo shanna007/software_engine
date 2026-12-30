@@ -1,0 +1,14 @@
+{
+  "id": "csv-tools",
+  "name": "CSV 解析与生成模板",
+  "version": "1.0.0",
+  "category": "library",
+  "description": "零依赖 CSV 解析（支持引号与转义）与序列化，可用于数据导入导出。",
+  "entry": "src/csv.mjs",
+  "engine": "node>=24",
+  "testCommand": "node --test",
+  "tags": [
+    "csv",
+    "data"
+  ]
+}

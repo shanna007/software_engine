@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>编排器文档站 · V-Bench v2.1 三评估轴验证基准</title>
+<meta name="description" content="编排器 V-Bench v2.1 三评估轴基准：2 个独立产物 + 1 个静态预检夹具 × 67 个突变体（57 个种子缺陷 + 10 个对照），AC 测试层 × 独立浏览器门禁 × 静态项目结构预检，三配置消融，公开数据集。">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><span class="logo">编</span>编排器 · 文档站</a>
+  <nav class="links">
+    <a href="index.html">首页</a>
+    <a href="verification.html">验证体系</a>
+    <a class="on" href="benchmark.html">V-Bench 基准</a>
+    <a href="cli.html">bpq CLI</a>
+    <a href="extensions.html">扩展中心</a>
+    <a href="acceptance.html">实跑验收</a>
+    <a href="../index.html">落地页 ↗</a>
+  </nav>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <span class="kicker">V-Bench v2.1 · 2026-12-28 · 三评估轴验证基准</span>
+  <h1>给验证系统自己出题：<span class="grad">57/57 检出，误报 0</span></h1>
+  <p>两个独立实现的「校园二手交易平台」用 AC 测试层 × 独立浏览器门禁评测；再加第三评估轴——对 <code>mini-shop</code> 静态工程夹具评测静态项目结构预检引擎。检验的是验证体系本身。</p>
+</div></section>
+
+<main class="wrap">
+  <div class="kpis">
+    <div class="kpi"><div class="v">57/57</div><div class="l">种子缺陷检出（100%）· 漏检 0</div></div>
+    <div class="kpi"><div class="v">67</div><div class="l">突变体 = 57 缺陷 + 10 对照（3 套件）</div></div>
+    <div class="kpi"><div class="v">3 <small>轴</small></div><div class="l">AC 测试层 · 独立浏览器门禁 · 静态结构预检</div></div>
+    <div class="kpi"><div class="v">10/10</div><div class="l">对照通过 · 误报 0 · 全量约 3.5 分钟</div></div>
+  </div>
+
+  <div class="panel green">
+    <p><strong>总结果（三评估轴合计，jobs=3，约 3.5 分钟）：</strong>67 个突变体（57 个种子缺陷 + 10 个对照）→ <strong>57 / 57 检出（100%）· 漏检 0 · 对照 10 / 10 通过 · 误报 0</strong></p>
+    <p><strong>两真实产物（48 缺陷）</strong>：AC 测试层 45 / 48（94%）· 独立浏览器门禁 11 / 48（23%）· 两层均检出 8 · 仅测试层 37 · <strong>仅浏览器门禁 3</strong>（种子商品 / 下单按钮 / 列表加购按钮）· 两层均未检出 0。</p>
+    <p><strong>第三评估轴 preflight（9 结构缺陷）</strong>：静态项目结构预检 <strong>9 / 9</strong> 检出（category + path 全命中）· 对照 <strong>4 / 4</strong> 通过 · 误报 0 · 毫秒级、确定性。</p>
+  </div>
+
+  <h2>1 · 两个独立产物</h2>
+  <table>
+    <tr><th>套件</th><th>产物来源</th><th>规模 · 测试</th><th>缺陷（web / domain）</th><th>对照</th></tr>
+    <tr>
+      <td><code>campus-v2</code><br>Product A</td>
+      <td>native-api 工具回路交付的 v2 加厚版（<code>run-c8fb557e</code>）</td>
+      <td>113 文件 · 16 个测试文件 / 73 用例</td>
+      <td><strong>31</strong>（9 / 22）</td>
+      <td>3（零缺陷 + 仅注释 + 局部变量重命名）</td>
+    </tr>
+    <tr>
+      <td><code>cli-r2</code><br>Product C</td>
+      <td>原生 CLI Agent 线程 R2 独立实现（<code>run-e445001c</code>，WF-009），172 文件最终快照</td>
+      <td>172 文件 · 17 个 test 文件 + 3 个模块内测试 / 43 用例</td>
+      <td><strong>17</strong>（5 / 12）</td>
+      <td>3（零缺陷 + 仅注释 + 局部变量重命名）</td>
+    </tr>
+  </table>
+  <p class="muted">两份产物的模块划分完全不同：Product A 是 <code>src/data/*</code> 仓库 + 前端页面；Product C 是 <code>src/services/*</code> 分层 + <code>src/shared/index.mjs</code> 统一导出，二者由不同线程从同一需求规格独立写出。</p>
+
+  <h2>2 · 结果</h2>
+  <table>
+    <tr><th>指标</th><th>Product A <code>campus-v2</code></th><th>Product C <code>cli-r2</code></th><th>合计</th></tr>
+    <tr><td>种子缺陷</td><td>31</td><td>17</td><td><strong>48</strong></td></tr>
+    <tr><td>任一层检出</td><td><strong>31 / 31（100%）</strong></td><td><strong>17 / 17（100%）</strong></td><td><strong>48 / 48（100%）</strong></td></tr>
+    <tr><td>AC 测试层检出（含同时）</td><td>28</td><td>17</td><td>45</td></tr>
+    <tr><td>独立浏览器门禁检出（含同时）</td><td>7</td><td>4</td><td>11</td></tr>
+    <tr><td>两层均检出</td><td>4</td><td>4</td><td>8</td></tr>
+    <tr><td>仅 AC 测试层检出</td><td>24</td><td>13</td><td>37</td></tr>
+    <tr><td><strong>仅独立浏览器门禁检出</strong></td><td><strong>3</strong>（<code>M02</code>、<code>M04</code>、<code>M20</code>）</td><td>0</td><td><strong>3</strong></td></tr>
+    <tr><td>两层均未检出</td><td>0</td><td>0</td><td><strong>0</strong></td></tr>
+    <tr><td>对照通过 / 误报</td><td>3 / 3 · 0</td><td>3 / 3 · 0</td><td><strong>6 / 6 · 0</strong></td></tr>
+    <tr><td>用时（jobs=3）</td><td>123s</td><td>89s</td><td>约 3.5 分钟</td></tr>
+  </table>
+
+  <h3>分层矩阵（Product A <code>campus-v2</code>）</h3>
+  <table>
+    <tr><th>缺陷类别</th><th>数量</th><th>任一层检出</th><th>仅测试层</th><th>仅浏览器门禁</th><th>均未检出</th></tr>
+    <tr><td>端到端 / 浏览器可见（web）</td><td>9</td><td>9</td><td>2</td><td>3</td><td>0</td></tr>
+    <tr><td>领域 / 服务层约束（domain）</td><td>22</td><td>22</td><td>22</td><td>0</td><td>0</td></tr>
+  </table>
+  <h3>分层矩阵（Product C <code>cli-r2</code>）</h3>
+  <table>
+    <tr><th>缺陷类别</th><th>数量</th><th>任一层检出</th><th>仅测试层</th><th>仅浏览器门禁</th><th>均未检出</th></tr>
+    <tr><td>端到端 / 浏览器可见（web）</td><td>5</td><td>5</td><td>1</td><td>0</td><td>0</td></tr>
+    <tr><td>领域 / 服务层约束（domain）</td><td>12</td><td>12</td><td>12</td><td>0</td><td>0</td></tr>
+  </table>
+  <p class="muted">Product C 有 4 个 web 缺陷（登录表单、种子商品、列表加购表单、搜索 keyword）测试层与浏览器门禁都抓到；<code>R2-M03</code>（删掉「提交订单」按钮）由测试层（43 例中 1 例失败）拦住，浏览器门禁未检出——如实记录，说明门禁的下单控件识别仍有收紧空间。</p>
+
+  <h2>3 · 三配置消融</h2>
+  <p id="ablation">同一批突变体分别用「仅 AC 测试层」「仅独立浏览器门禁」「两层组合」评测（两产物均按 31 + 17 个缺陷与 3 + 3 个对照全量重跑）：</p>
+  <div class="bars" aria-label="消融检出率可视化">
+    <div class="bar-row"><div class="name">campus-v2 · 仅 AC 测试层</div><div class="track"><div class="fill amber" style="width:90.3%"></div></div><div class="val">28 / 31 <small>90% · 漏检 3 · 误报 0</small></div></div>
+    <div class="bar-row"><div class="name">campus-v2 · 仅浏览器门禁</div><div class="track"><div class="fill rose" style="width:22.6%"></div></div><div class="val">7 / 31 <small>23% · 漏检 24 · 误报 0</small></div></div>
+    <div class="bar-row"><div class="name">campus-v2 · 两层组合</div><div class="track"><div class="fill green" style="width:100%"></div></div><div class="val">31 / 31 <small>100% · 漏检 0 · 误报 0</small></div></div>
+    <div class="bar-row"><div class="name">cli-r2 · 仅 AC 测试层</div><div class="track"><div class="fill green" style="width:100%"></div></div><div class="val">17 / 17 <small>100% · 漏检 0 · 误报 0</small></div></div>
+    <div class="bar-row"><div class="name">cli-r2 · 仅浏览器门禁</div><div class="track"><div class="fill rose" style="width:23.5%"></div></div><div class="val">4 / 17 <small>24% · 漏检 13 · 误报 0</small></div></div>
+    <div class="bar-row"><div class="name">cli-r2 · 两层组合</div><div class="track"><div class="fill" style="width:100%"></div></div><div class="val">17 / 17 <small>100% · 漏检 0 · 误报 0</small></div></div>
+  </div>
+  <table id="ablation-table">
+    <tr><th>产物</th><th>仅 AC 测试层</th><th>仅独立浏览器门禁</th><th>两层组合</th></tr>
+    <tr><td><code>campus-v2</code>（31 缺陷 + 3 对照）</td><td>28 / 31（漏检 3 · 误报 0）</td><td>7 / 31（漏检 24 · 误报 0）</td><td><strong>31 / 31（漏检 0 · 误报 0）</strong></td></tr>
+    <tr><td><code>cli-r2</code>（17 缺陷 + 3 对照）</td><td>17 / 17（漏检 0 · 误报 0）</td><td>4 / 17（漏检 13 · 误报 0）</td><td><strong>17 / 17（漏检 0 · 误报 0）</strong></td></tr>
+  </table>
+  <p class="muted">读数：Product A 的 3 个仅门禁缺陷（<code>M02</code>/<code>M04</code>/<code>M20</code>）在「仅测试层」下全部漏检，加上独立浏览器门禁后补齐到 31/31；Product C 的测试覆盖较强（仅测试层已 17/17），浏览器门禁单独检出 4/17（与测试层重叠），组合仍为 17/17。两产物三种配置对照误报均为 0。结果文件：<code>benchmark/results/vbench-ablation.md</code>、<code>benchmark/results/vbench-cli-r2-ablation.md</code>。</p>
+
+  <h2>4 · 第三评估轴：静态项目结构预检（preflight）</h2>
+  <p>评估器是 <code>src/engines/project-integrity.ts</code> 的 <code>inspectProjectStructure</code>（<code>P3.GATE</code> 静态预检，Node/ESM 适配版）：不运行测试、不启动浏览器，毫秒级给出带文件路径的诊断，可被缺陷台账按路径派单。被测夹具是 <code>benchmark/fixtures/mini-shop/</code>（6 文件最小 Node/ESM + 静态 HTML 工程）。</p>
+  <table>
+    <tr><th>预期诊断类别</th><th>缺陷突变体</th><th>期望命中</th><th>结果</th></tr>
+    <tr><td><code>import_missing</code></td><td><code>PF-M01</code> 直接导入缺失 · <code>PF-M02</code> 传递导入缺失</td><td><code>src/main.js</code> / <code>src/lib/format.js</code></td><td><span class="tag ok">2 / 2 检出</span></td></tr>
+    <tr><td><code>dependency_missing</code></td><td><code>PF-M03</code> 未声明 <code>lodash</code> · <code>PF-M04</code> 未声明 <code>@acme/zod</code> · <code>PF-M09</code> 删掉 dayjs 声明</td><td><code>src/main.js</code></td><td><span class="tag ok">3 / 3 检出</span></td></tr>
+    <tr><td><code>manifest_invalid</code></td><td><code>PF-M05</code> package.json 非法 JSON</td><td><code>package.json</code></td><td><span class="tag ok">1 / 1 检出</span></td></tr>
+    <tr><td><code>html_entry_missing</code></td><td><code>PF-M06</code> 入口脚本不存在 · <code>PF-M08</code> module script 无 src</td><td><code>index.html</code></td><td><span class="tag ok">2 / 2 检出</span></td></tr>
+    <tr><td><code>html_style_missing</code></td><td><code>PF-M07</code> 样式表不存在</td><td><code>index.html</code></td><td><span class="tag ok">1 / 1 检出</span></td></tr>
+    <tr><td>对照（必须 0 诊断）</td><td><code>PF-CTRL-clean</code> · <code>PF-B01</code> 仅注释 · <code>PF-B02</code> 局部变量重命名 · <code>PF-B03</code> 无扩展名导入可解析</td><td>—</td><td><span class="tag ok">4 / 4 通过 · 误报 0</span></td></tr>
+  </table>
+  <p class="muted">逐突变体报告：<code>benchmark/results/vbench-preflight-report.md</code> · 复跑：<code>benchmark/vbench-preflight.mts</code>。第三轴与行为验证互补：预检拦截结构性问题（导入/依赖/清单/HTML 入口），AC 测试与浏览器门禁验证行为正确性。</p>
+
+  <h2>5 · 公开数据集</h2>
+  <p><code>benchmark/dataset/vbench-v2.json</code>（约 48 KB）包含全部 <strong>67 个突变体</strong>（57 缺陷 + 10 对照）的 <code>id / kind / layer / category / title / expectation / edits</code>（<code>file / find / replace / replaceAll</code> 精确编辑；preflight 条目带 <code>expectCategories</code> / <code>expectPaths</code>），以及三评估轴口径、三个套件元数据与 <code>defectsByLayer</code> 计数。Schema 与复跑命令见 <code>benchmark/dataset/README.md</code>。</p>
+  <pre><code># 校验 54 个突变体 edit 在对应产物源码中精确命中
+node workflow-orchestrator/node_modules/tsx/dist/cli.mjs benchmark/validate-mutants.mts
+# 跑两个产物并汇总
+node workflow-orchestrator/node_modules/tsx/dist/cli.mjs benchmark/vbench-multi.mts --jobs 3
+# 单产物 / 单突变体 / 消融
+node workflow-orchestrator/node_modules/tsx/dist/cli.mjs benchmark/vbench.mts --suite cli-r2
+node workflow-orchestrator/node_modules/tsx/dist/cli.mjs benchmark/vbench.mts --suite campus-v2 --only M02-seed-products-removed
+node workflow-orchestrator/node_modules/tsx/dist/cli.mjs benchmark/vbench-multi.mts --jobs 3 --ablation</code></pre>
+
+  <h2>6 · 局限（如实）</h2>
+  <ul>
+    <li>种子缺陷是人工挑选的典型违规/偷懒模式（去鉴权、跳验签、吞幂等、忽略过滤条件、删按钮…），不是缺陷空间穷举；「100%」应读作「对这些已知模式有效」。</li>
+    <li>两个真实产物属于同一需求领域（校园二手），跨领域泛化（纯前端、数据管线、移动端）尚未覆盖；套件接口（<code>--suite</code> / <code>mutants-*.mjs</code>）已为新增产物准备好。第三评估轴 preflight 的夹具是人工构造的最小工程（不来自模型实跑），只检验静态预检引擎本身。</li>
+    <li>基准不评估界面美观、性能（除产物自带 1 万条搜索性能测试）与安全渗透。</li>
+    <li>真实产物 Product B（CLI 线程 R1 首轮快照 175 文件）：自写测试 34/34 通过，独立浏览器门禁 FAIL（空库未预置种子商品）——这是「独立门禁抓到自写测试漏掉的真实缺口」的第二类证据，详见 <code>benchmark/results/productb-cli-thread-snapshot.md</code>。</li>
+  </ul>
+</main>
+
+<footer><div class="wrap"><span>编排器 · V-Bench v2 多产物基准</span><span><a href="index.html">← 文档站首页</a> · <a href="verification.html">验证体系 →</a></span></div></footer>
+</body>
+</html>

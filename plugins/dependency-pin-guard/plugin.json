@@ -1,0 +1,16 @@
+{
+  "id": "dependency-pin-guard",
+  "name": "依赖版本固定检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "扫描 package.json，依赖声明为 * / latest / 空串等未固定写法时给出告警。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "依赖",
+    "可复现"
+  ],
+  "rules": [
+    "pinned-dependencies"
+  ]
+}

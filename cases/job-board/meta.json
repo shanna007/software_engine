@@ -1,0 +1,17 @@
+{
+  "id": "job-board",
+  "title": "校园招聘与实习平台",
+  "domain": "人力资源",
+  "summary": "企业发布职位、学生投递简历、面试流程跟踪与去向统计。",
+  "scale": {
+    "requirements": 8,
+    "acceptance": 4,
+    "modules": 4
+  },
+  "tags": [
+    "人力资源",
+    "校园",
+    "案例模板"
+  ],
+  "specFile": "case.md"
+}

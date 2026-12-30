@@ -1,0 +1,17 @@
+{
+  "id": "logistics-tracking",
+  "title": "校园快递驿站管理系统",
+  "domain": "物流",
+  "summary": "快递入库上架、取件码通知、出库核销与滞留提醒。",
+  "scale": {
+    "requirements": 8,
+    "acceptance": 4,
+    "modules": 4
+  },
+  "tags": [
+    "物流",
+    "校园",
+    "案例模板"
+  ],
+  "specFile": "case.md"
+}

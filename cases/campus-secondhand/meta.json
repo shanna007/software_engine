@@ -1,0 +1,17 @@
+{
+  "id": "campus-secondhand",
+  "title": "校园二手交易平台",
+  "domain": "电商交易",
+  "summary": "覆盖发布、搜索、下单、支付回调、评价与运营治理的校园二手交易全链路。",
+  "scale": {
+    "requirements": 8,
+    "acceptance": 4,
+    "modules": 4
+  },
+  "tags": [
+    "电商交易",
+    "校园",
+    "案例模板"
+  ],
+  "specFile": "case.md"
+}

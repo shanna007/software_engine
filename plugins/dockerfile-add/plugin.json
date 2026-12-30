@@ -1,0 +1,16 @@
+{
+  "id": "dockerfile-add",
+  "name": "Dockerfile ADD 指令检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "检查 Dockerfile 中的 ADD 指令（优先 COPY）。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "docker",
+    "最佳实践"
+  ],
+  "rules": [
+    "dockerfile-add"
+  ]
+}

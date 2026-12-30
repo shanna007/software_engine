@@ -1,0 +1,16 @@
+{
+  "id": "go-context-todo",
+  "name": "Go context.TODO 遗留检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "检查遗留的 context.TODO() 占位调用。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "go",
+    "技术债"
+  ],
+  "rules": [
+    "go-context-todo"
+  ]
+}

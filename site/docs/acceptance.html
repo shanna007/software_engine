@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>编排器文档站 · 实跑验收</title>
+<meta name="description" content="编排器实跑验收：native-api 整案、原生 CLI 线程单节点/多波次/整案 R2、交付复验、发布包与可复跑命令。">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><span class="logo">编</span>编排器 · 文档站</a>
+  <nav class="links">
+    <a href="index.html">首页</a>
+    <a href="verification.html">验证体系</a>
+    <a href="benchmark.html">V-Bench 基准</a>
+    <a href="cli.html">bpq CLI</a>
+    <a href="extensions.html">扩展中心</a>
+    <a class="on" href="acceptance.html">实跑验收</a>
+    <a href="../index.html">落地页 ↗</a>
+  </nav>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <span class="kicker">真实模型 · 真实浏览器 · 真实 SQLite · 真实产物</span>
+  <h1>实跑验收：<span class="grad">每条结论都可复跑</span></h1>
+  <p>所有结论都有落盘证据与复跑入口；验收报告全文见 <code>送审/04-验收材料/ACCEPTANCE-REPORT.md</code>（§1–§22）。</p>
+</div></section>
+
+<main class="wrap">
+  <div class="kpis">
+    <div class="kpi"><div class="v">15/15</div><div class="l">整案 AC 全部通过 · 独立浏览器门禁 PASS</div></div>
+    <div class="kpi"><div class="v">97 <small>分钟</small></div><div class="l">整案 CLI 线程 R2 第 1 轮 succeeded · 0 返工</div></div>
+    <div class="kpi"><div class="v">73/73</div><div class="l">交付包干净目录复验 + 独立门禁 PASS</div></div>
+    <div class="kpi"><div class="v">152 <small>MB</small></div><div class="l">Windows 桌面发布包（Electron 44，冒烟 2.8s 退出）</div></div>
+  </div>
+
+  <h2>实跑矩阵</h2>
+  <table>
+    <tr><th>运行</th><th>形态</th><th>执行线程</th><th>结果</th><th>关键数字</th></tr>
+    <tr>
+      <td><code>run-c8fb557e</code><br>WF-002 · v1.0</td>
+      <td>校园二手交易平台整案（23 FR/NFR · 15 AC · 45 模块）</td>
+      <td>native-api 工具回路</td>
+      <td class="ok">succeeded</td>
+      <td>40/41 节点 · 3 轮返工 · 15/15 AC · 独立浏览器门禁 PASS · $18.22 · 7h37m；v2 加厚 113 文件 / 73 测试（SHA-256 <code>ef55767b…97820</code>）</td>
+    </tr>
+    <tr>
+      <td><code>run-25ae996f</code><br>WF-004 · v1.0</td>
+      <td>原生 CLI 线程单节点（商品详情「相似推荐」切片）</td>
+      <td>OpenCode CLI × 1</td>
+      <td class="ok">succeeded</td>
+      <td>31.5s · gatePassed · 门禁 11/11</td>
+    </tr>
+    <tr>
+      <td><code>run-fb82f399</code><br>WF-006 · v1.0</td>
+      <td>原生 CLI 线程 2 波 3 节点并行 + 独立门禁</td>
+      <td>OpenCode CLI × 3</td>
+      <td class="ok">succeeded</td>
+      <td>总 1m48s · worktree 81 测试全过 · acResults 3/3 · 快照 116 文件 / 584,122 字节</td>
+    </tr>
+    <tr>
+      <td><code>run-1a9e8c24</code>（R1）<br>WF-007 · v1.0</td>
+      <td>整案 CLI 线程（24 task 全切 CLI）</td>
+      <td>OpenCode CLI × 并发 3</td>
+      <td>cancelled</td>
+      <td>24/24 task succeeded · 首轮 175 文件 · 自写 34 测试过 · 但门禁 4 类契约缺口 4 轮未收敛 → 人工取消（2h32m）</td>
+    </tr>
+    <tr>
+      <td><code>run-e445001c</code>（R2）<br>WF-009 · v1.0</td>
+      <td>整案 CLI 线程（契约对齐后 · 全新空工作区）</td>
+      <td>OpenCode CLI × 并发 3 · deepseek-v4.1-flash</td>
+      <td class="ok">succeeded</td>
+      <td><strong>第 1 轮通过</strong> · 0 返工 · 97 分钟 · 172 文件 / 1,196,870 字节 · 15/15 AC · 独立浏览器门禁 PASS · 独立复验 43/43 · 缺陷 0 条 · $0</td>
+    </tr>
+  </table>
+
+  <h2>产物与交付复验</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>校园二手交易平台 v2</h3>
+      <p>113 文件 / 3 端（学生 Web、卖家/运营后台、SQLite 持久化）；<code>delivery-reverify.mts</code> 解压 → SHA 校验一致 → 干净目录 <strong>73/73</strong> 测试 → 空库服务冒烟 → 独立浏览器门禁 <strong>PASS</strong>（10.1s）。</p>
+    </div>
+    <div class="card">
+      <h3>V-Bench v2 多产物基准</h3>
+      <p>Product A（native-api v2）与 Product C（CLI R2 独立实现）两个产物、54 个突变体；<a href="benchmark.html">详见基准页 →</a></p>
+    </div>
+    <div class="card">
+      <h3>便携 Web 发布包</h3>
+      <p><code>WorkflowOrchestrator-v0.2.0-portable-web.zip</code>：16 文件 / <strong>1,608,478 字节</strong>；解压冒烟 <code>ORCH_SMOKE_EXIT=1</code> → exit 0，<code>Smoke /api/health HTTP 200</code>；内置 bpq CLI + 4 个包装器。</p>
+    </div>
+    <div class="card">
+      <h3>Windows 桌面发布包</h3>
+      <p><code>WorkflowOrchestrator-v0.2.0-win32-x64-desktop.zip</code>：<strong>160,124,630 字节</strong>（Electron 44 运行时，解压 80 文件）；<code>ORCH_SMOKE_EXIT=1</code> 冒烟 <strong>2.8s 正常退出</strong>并生成 <code>orchestrator.sqlite</code>（458,752 字节）。</p>
+    </div>
+  </div>
+
+  <h2>关键口径（如实）</h2>
+  <ul>
+    <li><strong>模型默认统一：</strong>2026-12-28 起 <code>native-api</code> 与基础设施默认模型均为 <code>deepseek-v4.1-flash</code>；旧值（deepseek-chat / deepseek-flash / deepseek-v4-pro）启动时自动迁移；历史 v4-pro 运行记录保留为当时事实。</li>
+    <li><strong>多 CLI：</strong>只有 OpenCode 做了真实模型实跑；Claude Code / Codex / Gemini 目前是包装器 + 假 CLI 夹具回归，未在真实 CLI 上跑过。</li>
+    <li><strong>桌面 zip：</strong>只做了启动/加载/自动退出冒烟，未做 GUI 交互人工验收；zip 保留在 <code>workflow-orchestrator/release/</code>（不进 git、不进送审打包 zip 以控制体积）。</li>
+    <li><strong>边界：</strong>整案 CLI 线程 R2 是一次成功（1/1），还需多轮复跑积累稳定性数据；V-Bench 的种子缺陷为人挑选的典型模式，不是穷举。</li>
+  </ul>
+
+  <h2>复跑入口</h2>
+  <pre><code># 全量仓库校验（参考一致性 + typecheck + build + 26 verify 门禁 + 38 测试）
+node scripts/check.mjs
+
+# 单元/验收测试（校园二手 v2 产物）
+cd 送审/04-验收材料/unzipped-product &amp;&amp; node --test --test-force-exit --test-timeout=30000
+
+# 交付包干净目录复验
+node workflow-orchestrator/node_modules/tsx/dist/cli.mjs workflow-orchestrator/scripts/delivery-reverify.mts
+
+# 重新打包发布
+cd workflow-orchestrator &amp;&amp; npm run package:release</code></pre>
+</main>
+
+<footer><div class="wrap"><span>编排器 · 实跑验收</span><span><a href="index.html">← 文档站首页</a> · <a href="benchmark.html">V-Bench 基准 →</a></span></div></footer>
+</body>
+</html>

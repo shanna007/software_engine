@@ -1,0 +1,16 @@
+{
+  "id": "file-header-guard",
+  "name": "源文件头注释检查",
+  "version": "1.0.0",
+  "category": "documentation",
+  "description": "检查源码文件前两行是否有用途/职责说明注释，最多报告 10 个缺失文件。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "注释",
+    "可读性"
+  ],
+  "rules": [
+    "file-header"
+  ]
+}

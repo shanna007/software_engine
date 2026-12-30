@@ -1,0 +1,14 @@
+{
+  "id": "markdown-report",
+  "name": "Markdown 报告生成模板",
+  "version": "1.0.0",
+  "category": "docs",
+  "description": "把表格数据与要点渲染为 Markdown 报告，含转义与空值处理。",
+  "entry": "src/report.mjs",
+  "engine": "node>=24",
+  "testCommand": "node --test",
+  "tags": [
+    "markdown",
+    "report"
+  ]
+}

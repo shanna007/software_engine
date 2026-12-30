@@ -1,0 +1,14 @@
+{
+  "id": "config-loader",
+  "name": "配置加载模板",
+  "version": "1.0.0",
+  "category": "service",
+  "description": "环境变量与 JSON 配置合并、类型转换、必需项校验与脱敏输出。",
+  "entry": "src/config.mjs",
+  "engine": "node>=24",
+  "testCommand": "node --test",
+  "tags": [
+    "config",
+    "env"
+  ]
+}

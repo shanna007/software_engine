@@ -1,0 +1,16 @@
+{
+  "id": "terraform-open-cidr",
+  "name": "Terraform 全开放 CIDR 检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "扫描 Terraform 配置中的 0.0.0.0/0 全开放网段。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "terraform",
+    "安全"
+  ],
+  "rules": [
+    "terraform-open-cidr"
+  ]
+}

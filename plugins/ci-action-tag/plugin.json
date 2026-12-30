@@ -1,0 +1,16 @@
+{
+  "id": "ci-action-tag",
+  "name": "CI Action 版本固定检查",
+  "version": "1.0.0",
+  "category": "quality",
+  "description": "检查 GitHub Actions 中 uses: owner/action@tag 未固定到 commit SHA。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "ci",
+    "供应链"
+  ],
+  "rules": [
+    "ci-action-tag"
+  ]
+}

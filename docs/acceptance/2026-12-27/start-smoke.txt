@@ -1,0 +1,12 @@
+server up: true  (DB_PATH=C:\Users\ROG\AppData\Local\Temp\campus-smoke-XKxpag\market.sqlite, PORT=4391)
+GET /healthz -> 200 {"status":"ok"}
+GET /readyz -> 200 {"status":"ready"}
+GET /products -> 200 bytes=7400 has_keyword_input=true add_buttons=4 has_seed_product=true
+GET /products?keyword=键盘 -> 200 add_buttons=0
+GET /products?keyword=zzzz-no-such-product -> 200 add_buttons=0
+GET / -> 200 bytes=3768
+GET /cart -> 200 bytes=3657
+GET /orders -> 200 bytes=3657
+GET /profile -> 200 bytes=4008
+
+[stderr]

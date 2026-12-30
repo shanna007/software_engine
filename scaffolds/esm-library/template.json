@@ -1,0 +1,15 @@
+{
+  "id": "esm-library",
+  "name": "ESM 工具库模板",
+  "version": "1.0.0",
+  "category": "library",
+  "description": "零依赖 ESM 工具库：slugify / clamp / sum 三个纯函数与完整测试。",
+  "entry": "src/index.mjs",
+  "engine": "node>=24",
+  "testCommand": "node --test",
+  "tags": [
+    "node",
+    "library",
+    "esm"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "plugin-starter",
+  "name": "审计插件起步模板",
+  "version": "1.0.0",
+  "category": "extension",
+  "description": "扩展中心插件包模板：plugin.json + run(ctx) 钩子 + 契约测试，复制到 plugins/ 即可被发现。",
+  "entry": "index.mjs",
+  "engine": "node>=24",
+  "testCommand": "node --test",
+  "tags": [
+    "plugin",
+    "extension"
+  ]
+}

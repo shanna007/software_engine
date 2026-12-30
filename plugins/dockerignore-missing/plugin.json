@@ -1,0 +1,16 @@
+{
+  "id": "dockerignore-missing",
+  "name": ".dockerignore 缺失检查",
+  "version": "1.0.0",
+  "category": "workflow",
+  "description": "存在 Dockerfile 但缺少 .dockerignore 时提醒，避免把 node_modules / .env 打进构建上下文。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "docker",
+    "体积"
+  ],
+  "rules": [
+    "dockerignore-missing"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "empty-catch-guard",
+  "name": "空异常吞咽检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "定位空的 catch 块（catch {} / catch (e) {}），这类写法会静默吞掉真实错误。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "缺陷",
+    "错误处理"
+  ],
+  "rules": [
+    "no-empty-catch"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "type-suppression-guard",
+  "name": "类型抑制注释检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "扫描 TypeScript 源码中的 @ts-ignore / @ts-nocheck / @ts-expect-error，避免用注释掩盖类型错误。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "类型",
+    "代码质量"
+  ],
+  "rules": [
+    "no-type-suppression"
+  ]
+}

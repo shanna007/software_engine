@@ -1,0 +1,17 @@
+{
+  "id": "course-evaluation",
+  "title": "课程评价与选课助手",
+  "domain": "教育",
+  "summary": "课程评价、教师标签、打分统计与小班建议。",
+  "scale": {
+    "requirements": 8,
+    "acceptance": 4,
+    "modules": 4
+  },
+  "tags": [
+    "教育",
+    "校园",
+    "案例模板"
+  ],
+  "specFile": "case.md"
+}

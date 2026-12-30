@@ -1,0 +1,16 @@
+{
+  "id": "shell-rm-rf-var",
+  "name": "Shell 变量递归删除检查",
+  "version": "1.0.0",
+  "category": "verification",
+  "description": "检查 rm -rf 后直接引用变量（路径为空时风险极大）。",
+  "entry": "index.mjs",
+  "defaultEnabled": true,
+  "tags": [
+    "shell",
+    "破坏性"
+  ],
+  "rules": [
+    "shell-rm-rf-var"
+  ]
+}

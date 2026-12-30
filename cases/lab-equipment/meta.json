@@ -1,0 +1,17 @@
+{
+  "id": "lab-equipment",
+  "title": "实验室设备预约系统",
+  "domain": "科研教学",
+  "summary": "设备目录、使用培训资格、时段预约、使用登记与维护。",
+  "scale": {
+    "requirements": 8,
+    "acceptance": 4,
+    "modules": 4
+  },
+  "tags": [
+    "科研教学",
+    "校园",
+    "案例模板"
+  ],
+  "specFile": "case.md"
+}
