@@ -461,8 +461,8 @@
       "reason": "真实编码执行桥：新增 headless 编码执行器、并发限制、超时取消和健康探测。"
     },
     "workflow-orchestrator/src/engines/agent-prompt.ts": {
-      "sha256": "f484b490059f4a58fb8b4b94859f735996a7f925555df46a8cfd5b2a19006fa5",
-      "reason": "真实编码执行桥：新增内嵌完整角色定义、任务契约、需求与失败反馈的自包含提示词。"
+      "sha256": "3049f2fb03bf016ff82f3d98427355de01fd6e171def8545660adc9dff3cb8c3",
+      "reason": "P7：增加 UI/UX 与独立浏览器 QA 角色路由，并要求 Web 交付携带设计规格和真实浏览器证据。"
     },
     "workflow-orchestrator/src/engines/product-manager.ts": {
       "sha256": "4a0b77631feb9ca49003deddd20cb21be40f945d7c0656a8bff0e6322cb4be82",
@@ -471,6 +471,18 @@
     "workflow-orchestrator/verify/agent-coder-bridge.verify.ts": {
       "sha256": "cabcaaa09ae177ff2029b8d53b720dcba16172b0e0625ea88e63451d4f7a0811",
       "reason": "真实编码执行桥：新增提示词、执行重试、超时并发、HTTP 产物、端到端与编排脚本回归。"
+    },
+    "workflow-orchestrator/src/engines/project-integrity.ts": {
+      "sha256": "557f51fdcbef5eea12aec8d06853ff0f66c9ebb817dbea89fb22895efe8dc9bd",
+      "reason": "P7：增加 TypeScript Compiler API 模块符号契约检查，解析 tsconfig 并沿 Barrel re-export 链诊断缺失导出。"
+    },
+    "workflow-orchestrator/verify/project-integrity.verify.ts": {
+      "sha256": "542cf5b18ef7c00d2e499efe630ff13633c769a68f14d90054e64bfee5b9cb89",
+      "reason": "P7：覆盖缺失具名导出、多层 Barrel 链、目标责任派单和有效重导出回归。"
+    },
+    "workflow-orchestrator/verify/uiux-role.verify.ts": {
+      "sha256": "c458b0955d18567c219ef3bc7ad011a8821381e6bf38087e4cfd95935d5354a9",
+      "reason": "P7：覆盖 UI/UX 与浏览器 QA 角色路由及角色定义加载。"
     }
   }
 }
