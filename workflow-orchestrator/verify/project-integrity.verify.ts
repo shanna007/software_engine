@@ -82,7 +82,7 @@ async function run(): Promise<void> {
       'P2.INT must report a missing named export through a multi-level Barrel chain');
     const exportOwners = selectProjectRepairNodes([
       makeNode('P2.CONSUMER', ['src/core/consumer.ts']),
-      makeNode('P2.STORE', ['src/core/store.ts']),
+      makeNode('P2.STORE', ['src/core/**']),
     ], formatProjectIntegrityDiagnostics([missingExport]));
     assert.deepEqual(exportOwners.map(node => node.code).sort(),
       ['P2.CONSUMER', 'P2.STORE'],
