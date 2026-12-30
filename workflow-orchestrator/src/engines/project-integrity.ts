@@ -134,18 +134,32 @@ function inspectImportExportContracts(
     .map(file => resolve(root, file));
   if (programFiles.length === 0) return;
 
+  // Respect the generated project's own compiler configuration (especially
+  // paths/baseUrl, moduleResolution, JSX and interop flags). Fall back to a
+  // browser-friendly resolver only when the project has no tsconfig.
+  const configPath = ts.findConfigFile(root, ts.sys.fileExists, 'tsconfig.json');
+  let configured: ts.CompilerOptions = {};
+  if (configPath) {
+    const configFile = ts.readConfigFile(configPath, ts.sys.readFile);
+    if (!configFile.error) {
+      const parsed = ts.parseJsonConfigFileContent(
+        configFile.config, ts.sys, root, undefined, configPath,
+      );
+      configured = parsed.options;
+    }
+  }
   const options: ts.CompilerOptions = {
-    allowJs: true,
-    checkJs: false,
-    noEmit: true,
-    skipLibCheck: true,
     target: ts.ScriptTarget.ES2022,
     module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler,
     jsx: ts.JsxEmit.ReactJSX,
-    allowImportingTsExtensions: true,
     baseUrl: root,
-    paths: {'@/*': ['src/*'], '~/*': ['src/*']},
+    ...configured,
+    allowJs: true,
+    checkJs: false,
+    noEmit: true,
+    skipLibCheck: true,
+    allowImportingTsExtensions: true,
   };
   const program = ts.createProgram({rootNames: programFiles, options});
   const contractCodes = new Set([2305, 2306, 1192, 2613, 2614, 2459]);
