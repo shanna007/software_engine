@@ -1,10 +1,11 @@
 import {existsSync, lstatSync, readFileSync, readdirSync} from 'node:fs';
 import {extname, join, posix as pathPosix, relative, resolve, sep} from 'node:path';
+import ts from 'typescript';
 import type {GraphNode, GoalSpec} from '../shared/types.ts';
 
 export interface ProjectIntegrityDiagnostic {
   readonly category: 'manifest_invalid' | 'manifest_missing' | 'entry_missing' | 'entry_undefined' |
-    'import_missing' | 'dependency_missing' | 'style_missing' | 'architecture_conflict';
+    'import_missing' | 'export_missing' | 'dependency_missing' | 'style_missing' | 'architecture_conflict';
   readonly path: string;
   readonly relatedPath?: string;
   readonly message: string;
@@ -116,6 +117,64 @@ function addDiagnostic(
 ): void {
   if (!diagnostics.some(existing => existing.category === item.category &&
       existing.path === item.path && existing.relatedPath === item.relatedPath)) diagnostics.push(item);
+}
+
+/**
+ * Use the TypeScript compiler's module graph and checker for symbol contracts.
+ * This resolves re-export chains (including export * barrels) instead of
+ * guessing exports with regular expressions.
+ */
+function inspectImportExportContracts(
+  root: string,
+  files: readonly string[],
+  diagnostics: ProjectIntegrityDiagnostic[],
+): void {
+  const programFiles = files
+    .filter(file => /\\.(?:tsx?|mts|cts|jsx?|mjs|cjs)$/i.test(file))
+    .map(file => resolve(root, file));
+  if (programFiles.length === 0) return;
+
+  const options: ts.CompilerOptions = {
+    allowJs: true,
+    checkJs: false,
+    noEmit: true,
+    skipLibCheck: true,
+    target: ts.ScriptTarget.ES2022,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    jsx: ts.JsxEmit.ReactJSX,
+    allowImportingTsExtensions: true,
+    baseUrl: root,
+    paths: {'@/*': ['src/*'], '~/*': ['src/*']},
+  };
+  const program = ts.createProgram({rootNames: programFiles, options});
+  const contractCodes = new Set([2305, 2306, 1192, 2613, 2614, 2459]);
+  for (const sourceFile of program.getSourceFiles()) {
+    const absolute = resolve(sourceFile.fileName);
+    const rel = relative(root, absolute).replace(/\\/g, '/');
+    if (!programFiles.includes(absolute) || rel.startsWith('..')) continue;
+    for (const item of program.getSemanticDiagnostics(sourceFile)) {
+      if (!contractCodes.has(item.code)) continue;
+      const message = ts.flattenDiagnosticMessageText(item.messageText, '\\n');
+      const position = item.start ?? 0;
+      let relatedPath: string | undefined;
+      const visit = (node: ts.Node): void => {
+        if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+            node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier) &&
+            node.getStart(sourceFile) <= position && position <= node.end) {
+          relatedPath = node.moduleSpecifier.text;
+        }
+        ts.forEachChild(node, visit);
+      };
+      visit(sourceFile);
+      addDiagnostic(diagnostics, {
+        category: 'export_missing',
+        path: rel,
+        ...(relatedPath ? {relatedPath} : {}),
+        message: `模块导入/导出契约不匹配：${message}。请检查目标模块的真实导出、Barrel re-export 链及符号名称；修复后重新执行结构检查与 build。`,
+      });
+    }
+  }
 }
 
 export function inspectProjectStructure(
@@ -265,6 +324,7 @@ export function inspectProjectStructure(
       }
     }
   }
+  inspectImportExportContracts(root, files, diagnostics);
   return diagnostics;
 }
 
