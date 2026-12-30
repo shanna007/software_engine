@@ -13,6 +13,8 @@ argument-hint: "<一句话需求>"
 
 ## 硬性规则
 
+7. Web/移动端交付必须有独立 UI/UX 规格与独立浏览器验收；缺少真实浏览器证据的 AC 一律保持 unverified。
+
 1. 先写日志再做动作。
 2. 验收不通过=未完成，不得改验收标准、跳过测试、伪造输出放行。
 3. 子智能体失败→失败输出原样反馈修复后复验，同一任务连续 3 轮未通过→停下汇总交用户。
@@ -45,9 +47,11 @@ orchestration-designer 产 design-spec.md，八章节：目标/输入/输出/需
 
 按批次顺序，同批文件范围不重叠才并行；提示词=补全方案该任务提示词全文+产物目录+日志路径；运行验收命令，失败走反馈循环≤3 轮。
 
-### F 集成与部署
+### F 集成、真实浏览器验收与部署
 
 orchestration-tester 全量回归+逐条 AC 验收，证据写入 tests/report.md；orchestration-integrator 整合 product/、写 README（启动/访问/测试/数据位置）、预置演示数据、冒烟核验 AC、dashboard.html 复制一份到 product/；主编排亲自启动产物核验。
+
+集成构建成功后，必须增加独立 `assignedRole=browser-qa` 验收任务，输入真实构建产物、PRD、AC、`RUN_DIR/uiux-spec.md`。该任务必须在真实浏览器中打开产品，执行关键用户旅程，并在桌面、窄屏（产品声明平板支持时还需平板）检查布局和交互；输出 `RUN_DIR/browser-acceptance.md`、`RUN_DIR/browser-evidence.json`、`RUN_DIR/visual-review.md`。每条 AC 只允许 `passed/failed/unverified` 三态；passed/failed 必须附真实浏览器操作证据与截图/DOM证据，浏览器不可用则标记 unverified，不能由 build、HTTP 200 或静态扫描代替。发现问题时按文件责任范围派发修复，修复后重跑受影响浏览器场景及全量回归。
 
 ### G 全链路自测
 
@@ -79,6 +83,10 @@ orchestration-reviewer，输入产物+PRD+设计+AC+自测报告，问题分 P0/
 ### K 推送
 
 仅用户明确要求，排除 product/、node_modules/、.env、密钥、运行数据，取得 commit SHA 才算完成，默认不推送。
+
+## 可复用工程技能
+
+前端与验收 Agent 应按任务读取 `.claude/skills/` 中的 `frontend-state-boundaries`、`responsive-breakpoint-contract`、`empty-state-design` 和 `module-import-export-contract`，不得只引用技能名称而不落实其检查项。
 
 ## 日志规范
 
