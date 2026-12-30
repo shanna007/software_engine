@@ -64,6 +64,36 @@ async function run(): Promise<void> {
     assert.ok(diagnostics.some(item => item.category === 'architecture_conflict' && item.path === 'src/main.tsx'),
       'a React/TSX entry without a ReactDOM mount must be rejected before the build gate');
 
+    // A source file can exist while a named export is absent. The checker
+    // must follow multi-hop Barrel exports rather than stopping at file resolution.
+    writeFileSync(join(root, 'src/core/index.ts'),
+      "export * from './barrel.js';");
+    writeFileSync(join(root, 'src/core/barrel.ts'),
+      "export { createCoreStore } from './store.js';");
+    writeFileSync(join(root, 'src/core/store.ts'),
+      "export function createCoreStore() { return {}; }");
+    writeFileSync(join(root, 'src/core/consumer.ts'),
+      "import { bootstrapCoreDemo } from './index.js'; export const boot = bootstrapCoreDemo;");
+    const missingExport = inspectProjectStructure(root, goal).find(item =>
+      item.category === 'export_missing' && item.path === 'src/core/consumer.ts' &&
+      item.relatedPath === './index.js');
+    assert.ok(missingExport,
+      'P2.INT must report a missing named export through a multi-level Barrel chain');
+    const exportOwners = selectProjectRepairNodes([
+      makeNode('P2.CONSUMER', ['src/core/consumer.ts']),
+      makeNode('P2.STORE', ['src/core/store.ts']),
+    ], formatProjectIntegrityDiagnostics([missingExport]));
+    assert.deepEqual(exportOwners.map(node => node.code).sort(),
+      ['P2.CONSUMER', 'P2.STORE'],
+      'missing export diagnostics must route to both importer and target module owners');
+
+    writeFileSync(join(root, 'src/core/consumer.ts'),
+      "import { createCoreStore } from './index.js'; export const store = createCoreStore;");
+    const validBarrel = inspectProjectStructure(root, goal);
+    assert.ok(!validBarrel.some(item => item.category === 'export_missing' &&
+      item.path === 'src/core/consumer.ts'),
+    'valid named exports re-exported through multiple Barrel files must pass');
+
     // NodeNext TypeScript source may import emitted .js paths while the
     // worktree contains only the corresponding .ts source files.
     mkdirSync(join(root, 'src/core'), {recursive: true});
