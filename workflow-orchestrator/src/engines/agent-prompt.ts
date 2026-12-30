@@ -183,6 +183,7 @@ function buildProjectDeliveryContract(goalSpec: GoalSpec | null | undefined): st
   ];
   if (isWeb) lines.push(
     '网页前端必须包含 package.json（声明真实依赖及 dev/build/test/start 脚本）、index.html、TypeScript 配置、构建工具配置（优先 Vite）、src/main.ts 或 src/main.tsx、应用入口组件、样式文件，以及可运行的测试。',
+    '前端实现任务必须读取上游 RUN_DIR/uiux-spec.md；实现完成后必须由独立 browser-qa 任务在真实浏览器中执行 AC 与视觉验收。无浏览器证据时 AC 状态必须保持 unverified，不能以 build、HTTP 200 或静态检查代替。',
     'package.json 的 dev 脚本必须能启动本地开发服务器，build 脚本必须完成生产构建，test 脚本必须执行真实测试；不得用 echo、空测试或永远通过的占位命令伪造验收。',
     'TypeScript 浏览器项目不得只交付 .ts/.tsx 文件；必须把 HTML 入口、依赖、模块解析、构建配置和启动命令一并交付。Vite 项目的 base 必须配置为相对路径（./），确保 dist 构建产物可以从子路径预览。',
     '必须闭合浏览器入口的全部本地模块依赖：从 index.html 引用的 src/main.ts/tsx 开始，逐个检查每条相对 import 的目标文件真实存在；路径大小写必须与文件名完全一致，不能依赖 Windows 大小写不敏感特性。React 入口若写 import App from "./App"，必须同时交付同目录下真实存在且大小写匹配的 App.tsx/App.jsx/App.ts/App.js，或将 import 改为项目中真实存在的组件路径；禁止留下悬空 import。',
