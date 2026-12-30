@@ -41,7 +41,7 @@ orchestration-designer 产 design-spec.md，八章节：目标/输入/输出/需
 
 主编排产《编排方案.md》7 节：任务分解切片/WBS 节点/任务分配表/DAG/执行批次/AC 清单/人工门禁；《编排方案-补全.md》：覆盖矩阵、每任务自包含提示词全文、批次与顺序、节点映射；每条 FR/AC 至少 1 个任务覆盖、同批任务文件范围不重叠、验收命令可在产物目录真实运行。
 
-**Web/移动端项目额外规则：** 必须在前端编码任务之前增加独立 UI/UX 设计任务，`assignedRole=uiux`，输入 PRD 与 design-spec，输出 `RUN_DIR/uiux-spec.md`；该任务需先完成页面信息架构、视觉 tokens、组件规范、关键交互状态、响应式断点与无障碍要求。所有前端实现任务必须依赖该设计任务，并将 `uiux-spec.md` 作为上游输入。不得把 UI/UX 任务并入普通软件架构设计或直接跳过。
+**Web/移动端项目额外规则：** 必须在前端编码任务之前增加独立 UI/UX 设计任务，任务标题包含“UI/UX 设计”并通过 `uiux` 角色路由，输入 PRD 与 design-spec，输出 `RUN_DIR/uiux-spec.md`；该任务需先完成页面信息架构、视觉 tokens、组件规范、关键交互状态、响应式断点与无障碍要求。所有前端实现任务必须依赖该设计任务，并将 `uiux-spec.md` 作为上游输入。不得把 UI/UX 任务并入普通软件架构设计或直接跳过。
 
 ### E 逐任务执行
 
@@ -51,7 +51,7 @@ orchestration-designer 产 design-spec.md，八章节：目标/输入/输出/需
 
 orchestration-tester 全量回归+逐条 AC 验收，证据写入 tests/report.md；orchestration-integrator 整合 product/、写 README（启动/访问/测试/数据位置）、预置演示数据、冒烟核验 AC、dashboard.html 复制一份到 product/；主编排亲自启动产物核验。
 
-集成构建成功后，必须增加独立 `assignedRole=browser-qa` 验收任务，输入真实构建产物、PRD、AC、`RUN_DIR/uiux-spec.md`。该任务必须在真实浏览器中打开产品，执行关键用户旅程，并在桌面、窄屏（产品声明平板支持时还需平板）检查布局和交互；输出 `RUN_DIR/browser-acceptance.md`、`RUN_DIR/browser-evidence.json`、`RUN_DIR/visual-review.md`。每条 AC 只允许 `passed/failed/unverified` 三态；passed/failed 必须附真实浏览器操作证据与截图/DOM证据，浏览器不可用则标记 unverified，不能由 build、HTTP 200 或静态扫描代替。发现问题时按文件责任范围派发修复，修复后重跑受影响浏览器场景及全量回归。
+集成构建成功后，必须增加独立“浏览器验收与视觉复核”任务（角色路由 `browser-qa`），输入真实构建产物、PRD、AC、`RUN_DIR/uiux-spec.md`。该任务必须在真实浏览器中打开产品，执行关键用户旅程，并在桌面、窄屏（产品声明平板支持时还需平板）检查布局和交互；输出 `RUN_DIR/browser-acceptance.md`、`RUN_DIR/browser-evidence.json`、`RUN_DIR/visual-review.md`。每条 AC 只允许 `passed/failed/unverified` 三态；passed/failed 必须附真实浏览器操作证据与截图/DOM证据，浏览器不可用则标记 unverified，不能由 build、HTTP 200 或静态扫描代替。发现问题时按文件责任范围派发修复，修复后重跑受影响浏览器场景及全量回归。
 
 ### G 全链路自测
 
