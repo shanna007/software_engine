@@ -18,7 +18,7 @@ jobs:
   quality:
     name: Typecheck, integration, build and regression
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 55
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -35,6 +35,15 @@ jobs:
 
       - name: Run complete repository quality gates
         run: npm run check
+
+      - name: Install temporary browser test runner
+        run: npm install --prefix workflow-orchestrator --no-save --package-lock=false --no-audit --no-fund playwright@1.58.2
+
+      - name: Install Chromium
+        run: workflow-orchestrator/node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Run real browser and responsive smoke
+        run: node workflow-orchestrator/ci/browser-smoke.mjs
 
       - name: Upload build output and test evidence
         if: always()
