@@ -7,6 +7,7 @@ const ROLE_NAMES = new Set([
   'requirements',
   'designer',
   'uiux',
+  'browser-qa',
   'scaffold',
   'backend',
   'persistence',
@@ -89,6 +90,7 @@ export function resolveOrchestrationRole(node: RoleResolutionNode): string {
   const rules: Array<[RegExp, string]> = [
     [/需求|requirement|prd/, 'requirements'],
     [/ui.?ux|用户体验|视觉设计|交互设计|设计系统|design tokens|visual design/, 'uiux'],
+    [/浏览器验收|浏览器测试|视觉验收|browser.?qa|browser acceptance|visual regression/, 'browser-qa'],
     [/设计|架构|design|architecture/, 'designer'],
     [/脚手架|初始化|scaffold|bootstrap/, 'scaffold'],
     [/持久化|数据库|存储|persistence|database|storage/, 'persistence'],
