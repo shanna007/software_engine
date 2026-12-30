@@ -4,7 +4,7 @@ import {loadRoleDefinition, resolveOrchestrationRole} from '../src/engines/agent
 function roleNode(title: string) {
   return {
     code: 'P2.UIUX', title, description: '', kind: 'task' as const,
-    assignedRole, outputContract: '', fileScope: ['src/**'],
+    assignedRole: 'worker', outputContract: '', fileScope: ['src/**'],
   };
 }
 
