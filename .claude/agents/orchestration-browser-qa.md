@@ -27,9 +27,9 @@ model: inherit
 9. 浏览器不可用时，不得伪造截图、DOM 结果或把静态检查升级为 passed；输出 unverified 并提出最小可复现的人工验证步骤。
 
 输出：
-- ${RUN_DIR}/browser-acceptance.md
-- ${RUN_DIR}/browser-evidence.json（每条 AC：id、status、browser、viewport、steps、observed、evidence、timestamp）
-- ${RUN_DIR}/visual-review.md（按严重级别列问题、文件/页面、复现方式与修复建议）
+- {RUN_DIR}/browser-acceptance.md
+- {RUN_DIR}/browser-evidence.json（每条 AC：id、status、browser、viewport、steps、observed、evidence、timestamp）
+- {RUN_DIR}/visual-review.md（按严重级别列问题、文件/页面、复现方式与修复建议）
 
 验收：
 - 每条 AC 都必须有 passed/failed/unverified 状态。
