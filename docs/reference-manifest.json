@@ -483,6 +483,10 @@
     "workflow-orchestrator/verify/uiux-role.verify.ts": {
       "sha256": "c458b0955d18567c219ef3bc7ad011a8821381e6bf38087e4cfd95935d5354a9",
       "reason": "P7：覆盖 UI/UX 与浏览器 QA 角色路由及角色定义加载。"
+    },
+    "workflow-orchestrator/ci/browser-smoke.mjs": {
+      "sha256": "91d131c86d2630d2da61792f0634b79bf06dff794b277b2bf241d33ade5a0075",
+      "reason": "P7：在 CI 中启动真实编排器 Web Runtime，以 Chromium 检查 React 渲染、导航、命令面板、桌面/窄屏溢出并保存截图证据。"
     }
   }
 }
