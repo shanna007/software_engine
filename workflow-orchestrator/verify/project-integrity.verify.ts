@@ -64,6 +64,7 @@ async function run(): Promise<void> {
     assert.ok(diagnostics.some(item => item.category === 'architecture_conflict' && item.path === 'src/main.tsx'),
       'a React/TSX entry without a ReactDOM mount must be rejected before the build gate');
 
+    mkdirSync(join(root, 'src/core'), {recursive: true});
     // A source file can exist while a named export is absent. The checker
     // must follow multi-hop Barrel exports rather than stopping at file resolution.
     writeFileSync(join(root, 'src/core/index.ts'),
