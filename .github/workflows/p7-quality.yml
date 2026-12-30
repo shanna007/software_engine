@@ -33,8 +33,20 @@ jobs:
       - name: Install orchestrator dependencies
         run: npm ci --prefix workflow-orchestrator --no-audit --no-fund
 
-      - name: Run complete repository quality gates
-        run: npm run check
+      - name: Verify pinned reference integrity
+        run: npm run verify:reference
+
+      - name: Typecheck orchestrator and renderer
+        run: npm run typecheck
+
+      - name: Build production application
+        run: npm run build
+
+      - name: Run orchestrator regression gates
+        run: npm run verify:gates
+
+      - name: Run software design regression tests
+        run: node --experimental-transform-types --test software-design/verify/*.test.ts
 
       - name: Install temporary browser test runner
         run: npm install --prefix workflow-orchestrator --no-save --package-lock=false --no-audit --no-fund playwright@1.58.2
