@@ -130,7 +130,7 @@ function inspectImportExportContracts(
   diagnostics: ProjectIntegrityDiagnostic[],
 ): void {
   const programFiles = files
-    .filter(file => /\\.(?:tsx?|mts|cts|jsx?|mjs|cjs)$/i.test(file))
+    .filter(file => /\.(?:tsx?|mts|cts|jsx?|mjs|cjs)$/i.test(file))
     .map(file => resolve(root, file));
   if (programFiles.length === 0) return;
 
@@ -155,7 +155,7 @@ function inspectImportExportContracts(
     if (!programFiles.includes(absolute) || rel.startsWith('..')) continue;
     for (const item of program.getSemanticDiagnostics(sourceFile)) {
       if (!contractCodes.has(item.code)) continue;
-      const message = ts.flattenDiagnosticMessageText(item.messageText, '\\n');
+      const message = ts.flattenDiagnosticMessageText(item.messageText, '\n');
       const position = item.start ?? 0;
       let relatedPath: string | undefined;
       const visit = (node: ts.Node): void => {
