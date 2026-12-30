@@ -343,8 +343,8 @@
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/engines/certifier.ts": {
-      "sha256": "d699efd1f4eff0c429b0d145083239f5169d24e2c5d22e723d5eebaffabbba39",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；P7 基线核对后重新固定当前内容 SHA-256。"
+      "sha256": "ae625ba97e567db1a475a041fa7346fe8ed3fba41df5519449310250cda91185",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；P7 基线核对后重新固定当前内容 SHA-256。；修复 tsconfig 自动补齐输出错误抑制 TS2688 依赖恢复的问题。"
     },
     "workflow-orchestrator/src/engines/dreaming.ts": {
       "sha256": "5acab5b191e7ca36c8f9baee8feec2ca142b3b9f190724474b2db4949d0e74e8",
