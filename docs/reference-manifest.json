@@ -493,8 +493,8 @@
       "reason": "P7：覆盖缺失具名导出、多层 Barrel 链、目标责任派单和有效重导出回归。"
     },
     "workflow-orchestrator/verify/uiux-role.verify.ts": {
-      "sha256": "c458b0955d18567c219ef3bc7ad011a8821381e6bf38087e4cfd95935d5354a9",
-      "reason": "P7：覆盖 UI/UX 与浏览器 QA 角色路由及角色定义加载。"
+      "sha256": "73da540924ea6248e739868825560c57b1774e7f5128b0ab73c0980835c80514",
+      "reason": "P7：覆盖 UI/UX 与浏览器 QA 角色路由及角色定义加载。 修正测试夹具使用通用执行角色，并验证独立 role 路由覆盖。"
     },
     "workflow-orchestrator/ci/browser-smoke.mjs": {
       "sha256": "91d131c86d2630d2da61792f0634b79bf06dff794b277b2bf241d33ade5a0075",
