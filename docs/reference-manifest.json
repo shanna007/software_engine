@@ -223,8 +223,8 @@
       "reason": "D 导出任务输入输出、依赖、验证、人工门禁和分批执行顺序；Mermaid 使用无冲突 ID 与转义标签。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；P7 基线核对后重新固定当前内容 SHA-256。"
     },
     "workflow-orchestrator/verify/planner-and-validator.verify.ts": {
-      "sha256": "a20b6fdc25a13edf9cf23d16fe88fbed2f2b80f089c9d6fd470e9dfbb1e07c7a",
-      "reason": "A/D 新增真实 PRD/PM JSON 导入保真、非法输入、纯文本与可落地方案导出回归；保留全部旧断言。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。校验中文内置示例与原版的模块分层、需求优先级及验收命令语义一致。"
+      "sha256": "ab7e47af1280f04883cae07b24e7602751593b4fba3d652950ad72920a52724a",
+      "reason": "A/D 新增真实 PRD/PM JSON 导入保真、非法输入、纯文本与可落地方案导出回归；保留全部旧断言。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。校验中文内置示例与原版的模块分层、需求优先级及验收命令语义一致。；P7 基线核对后重新固定当前内容 SHA-256。"
     },
     "software-design/src/generator.ts": {
       "sha256": "436f87292c77e57de4e4d3b28df5c996709b0f9878e9894eb744439726cc5a93",
@@ -391,8 +391,8 @@
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；P7 基线核对后重新固定当前内容 SHA-256。"
     },
     "workflow-orchestrator/verify/orchestrator-and-sandbox.verify.ts": {
-      "sha256": "0518bc6e8ddf010f35c776c1feb083d43e92e8b28bbad735d39b44b56ae685dc",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "a113f5ae65f85120bf6fd9b1473600c1a5f43d40f24d0d24f80bbb4af5bf58e5",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；P7 基线核对后重新固定当前内容 SHA-256。"
     },
     "software-design/src/design-schema.ts": {
       "sha256": "7257b1d284a921631da6e4d77e278a4f1273e25fee2a406a4970eca735547c81",
@@ -433,6 +433,14 @@
     "software-design/src/pm-input.ts": {
       "sha256": "ea76238c4de131bee7989ee2a053e939a7db57e91053e8e4d305eb84902c1007",
       "reason": "P7：登记 P6 基线已有的本地差异。；P7 基线核对后重新固定当前内容 SHA-256。"
+    },
+    "workflow-orchestrator/src/electron/main.ts": {
+      "sha256": "bf8dfc1b0648ce48ef85a0f59afd3b871f81fe53f394c7e25d423e1d980583c6",
+      "reason": "P7：登记 P6 基线已有的本地差异。；P7 基线核对后重新固定当前内容 SHA-256。"
+    },
+    "workflow-orchestrator/src/electron/preload.ts": {
+      "sha256": "05c89c831e193cf600d45f6f2b4cdf45ecf03dc2992672abe6cb6b4b3e96b6e2",
+      "reason": "P7：登记 P6 基线已有的本地差异。；P7 基线核对后重新固定当前内容 SHA-256。"
     }
   },
   "localAdditions": {
@@ -449,16 +457,16 @@
       "reason": "由现有 verify:gates 自动发现，使用 renderer JSX 配置运行真实页面组件渲染回归。"
     },
     "workflow-orchestrator/verify/native-api-deliverable.verify.ts": {
-      "sha256": "4f61bd367f9a597483b57a317d57c767b107dbe0333fd6d99791180f0676a576",
-      "reason": "通过真实本地 HTTP 工具循环验证纯文本保底、reasoning、JSON/路径纠错、取消与范围约束、离线和只读行为，以及独立第二部分整图完成和有界自动重试；由现有 verify:gates 自动发现并纳入 check。"
+      "sha256": "dbe6c111e3336f1f631d6fbbb3b24cd178f4e9e979a51dd47993467ecbaa1920",
+      "reason": "通过真实本地 HTTP 工具循环验证纯文本保底、reasoning、JSON/路径纠错、取消与范围约束、离线和只读行为，以及独立第二部分整图完成和有界自动重试；由现有 verify:gates 自动发现并纳入 check。；P7 基线核对后重新固定当前内容 SHA-256。"
     },
     "workflow-orchestrator/renderer/src/views/IndependentDebugView.tsx": {
       "sha256": "2e7d57c09927a95750d10d2e98273c84454ef25104ab09a5664b140d2fbd5b65",
       "reason": "用户明确要求独立第二部分视图；复用现有 API、TwinGraphCanvas 与工作流持久化。；补齐中文本地化展示。"
     },
     "workflow-orchestrator/renderer/src/components/ProductPanel.tsx": {
-      "sha256": "d34bd473665295262a9c1c65b8b8168c21bd593221ef069965bd700063ed5c13",
-      "reason": "产物一键打开预览与AC横幅：产物面板新增打开预览按钮，manifest 增加 previewPath。"
+      "sha256": "26e6d4761c4b78dff1a463a91d18fb57157c1fc76cab2db345d7fca72c66eab8",
+      "reason": "产物一键打开预览与AC横幅：产物面板新增打开预览按钮，manifest 增加 previewPath。；P7 基线核对后重新固定当前内容 SHA-256。"
     },
     "workflow-orchestrator/src/adapters/agent-coder.ts": {
       "sha256": "62f6be97d5e40ec8f590fd5d203fe42aa7ba8eda5744bc4fccf87bffa6fcfd78",
@@ -469,12 +477,12 @@
       "reason": "P7：增加 UI/UX 与独立浏览器 QA 角色路由，并要求 Web 交付携带设计规格和真实浏览器证据。"
     },
     "workflow-orchestrator/src/engines/product-manager.ts": {
-      "sha256": "4a0b77631feb9ca49003deddd20cb21be40f945d7c0656a8bff0e6322cb4be82",
-      "reason": "产物一键打开预览与AC横幅：快照生成浏览器预览入口（esbuild打包或HTML直用）、预览站点读取与横幅注入。"
+      "sha256": "4d76f608cc26e2dbd89e55e49fe2893f5b4808064cba6a74a345ed3ba3e00767",
+      "reason": "产物一键打开预览与AC横幅：快照生成浏览器预览入口（esbuild打包或HTML直用）、预览站点读取与横幅注入。；P7 基线核对后重新固定当前内容 SHA-256。"
     },
     "workflow-orchestrator/verify/agent-coder-bridge.verify.ts": {
-      "sha256": "cabcaaa09ae177ff2029b8d53b720dcba16172b0e0625ea88e63451d4f7a0811",
-      "reason": "真实编码执行桥：新增提示词、执行重试、超时并发、HTTP 产物、端到端与编排脚本回归。"
+      "sha256": "8210abe133e314ac034c82db0f726c303bf6dc15a726ec5df1b30338ceaf7377",
+      "reason": "真实编码执行桥：新增提示词、执行重试、超时并发、HTTP 产物、端到端与编排脚本回归。；P7 基线核对后重新固定当前内容 SHA-256。"
     },
     "workflow-orchestrator/src/engines/project-integrity.ts": {
       "sha256": "557f51fdcbef5eea12aec8d06853ff0f66c9ebb817dbea89fb22895efe8dc9bd",
@@ -491,6 +499,14 @@
     "workflow-orchestrator/ci/browser-smoke.mjs": {
       "sha256": "91d131c86d2630d2da61792f0634b79bf06dff794b277b2bf241d33ade5a0075",
       "reason": "P7：在 CI 中启动真实编排器 Web Runtime，以 Chromium 检查 React 渲染、导航、命令面板、桌面/窄屏溢出并保存截图证据。"
+    },
+    "requirements-engineering/src/convergence.ts": {
+      "sha256": "529b82356dee901aec9a86e1d9a09f4547232b93e8c7b0711faef2aedc4fed6c",
+      "reason": "P7：登记 P6 基线已有的新增源码。；P7 基线核对后重新固定当前内容 SHA-256。"
+    },
+    "workflow-orchestrator/src/engines/acceptance-policy.ts": {
+      "sha256": "ca5ddd456efd45836c65fb8014fbdd62868e8bbcfc74ea7308390d653afe20ab",
+      "reason": "P7：登记 P6 基线已有的新增源码。；P7 基线核对后重新固定当前内容 SHA-256。"
     }
   }
 }
