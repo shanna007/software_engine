@@ -32,7 +32,9 @@ try {
     await wait(500);
   }
   if (!ready) throw new Error(`Web runtime did not become healthy:\n${serverOutput}`);
-  const url = `http://127.0.0.1:${port}/?apiBaseUrl=${encodeURIComponent(`http://127.0.0.1:${port}`)}`;
+  const readyUrl = serverOutput.split('\\n').find(line => line.startsWith(`http://127.0.0.1:${port}/`));
+  if (!readyUrl) throw new Error(`Runtime did not publish its authenticated browser URL:\\n${serverOutput}`);
+  const url = readyUrl.trim();
   browser = await chromium.launch({headless: true, args: ['--no-sandbox']});
   const page = await browser.newPage({viewport: {width: 1440, height: 900}});
   const consoleErrors = [];
