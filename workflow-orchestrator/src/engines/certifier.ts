@@ -215,9 +215,14 @@ export class ExecutionCertifier {
       /(^|[;&|\s])npm\s+(run|test|exec|ci|install|build)\b/i.test(cmd) &&
       existsSync(join(run.worktreePath, 'package.json'));
 
+    // A generated tsconfig message is not evidence that dependencies were
+    // installed. Track bootstrap explicitly so TS2688 recovery still runs.
+    let dependenciesBootstrapped = false;
+
     // Git worktrees do not carry ignored node_modules from the source checkout.
     // Bootstrap locked dependencies once in the isolated run worktree.
     if (isNpmProject && !existsSync(join(run.worktreePath, 'node_modules'))) {
+      dependenciesBootstrapped = true;
       const installCommand = existsSync(join(run.worktreePath, 'package-lock.json'))
         ? 'npm ci --include=dev --no-audit --no-fund'
         : 'npm install --include=dev --no-audit --no-fund';
@@ -325,7 +330,7 @@ export class ExecutionCertifier {
     );
     // A partially populated node_modules can still miss type packages. If
     // TypeScript reports missing type definitions, repair once from the lockfile.
-    if (isNpmProject && !setupOutput && res.exitCode !== 0 &&
+    if (isNpmProject && !dependenciesBootstrapped && res.exitCode !== 0 &&
         /TS2688|Cannot find module/.test(`${res.stdout}\n${res.stderr}`)) {
       const installCommand = existsSync(join(run.worktreePath, 'package-lock.json'))
         ? 'npm ci --include=dev --no-audit --no-fund'
